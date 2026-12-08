@@ -320,3 +320,32 @@ $summary.pareto_front | Select-Object val_macro_auc_ovr, parameter_count, macs
 ```
 
 Kiểm tra summary có 3 evaluation, 2 warm-up, 1 vòng surrogate và MACs dương trong cả `evaluated` lẫn `pareto_front`. Kết quả mặc định của chế độ ba mục tiêu nằm tại `results/hardware_aware/surrogate_search/run_<timestamp>/seed_<seed>/`.
+
+## 11. Tìm activation cho ResNet
+
+Với `--activation-aware`, chromosome có thêm một gene chung cho các residual block, gồm `relu`, `leaky_relu` (slope 0,01), `silu` hoặc `gelu`. Activation được áp dụng giữa hai convolution và sau phép cộng shortcut. Stem vẫn dùng ReLU và đầu phân loại trả logits. Mặc định GA và Random tiếp tục dùng search space cũ. Log và checkpoint cũ thiếu trường `activation` được dựng với ReLU.
+
+Trước hết, so sánh bốn activation trên cùng một kiến trúc, cùng seed, batch size và số epoch. Lệnh mặc định dùng ResNet-18. Để dùng kiến trúc khác, truyền `--architecture-json` với đường dẫn chromosome JSON hoặc file `result.json` có trường `architecture`. Nếu đổi kiến trúc, dùng thư mục output riêng để giữ cả hai báo cáo.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.activation_compare --seed 42 --epochs 20 --batch-size 16 --device cuda
+$comparison = Get-Content -Raw "results\hardware_aware\activation_search\comparison\seed_42\summary.json" | ConvertFrom-Json
+$comparison.evaluated | Select-Object @{n='activation';e={$_.architecture.activation}}, val_macro_auc_ovr, val_macro_f1, delta_val_auc_vs_relu, parameter_count, macs
+```
+
+Sau đó so sánh GA với Random trong cùng search space 14 gene và cùng ngân sách thực sự train.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.ga_search.run_search --hardware-aware --activation-aware --seed 42 --budget 60 --epochs 20 --population-size 10 --batch-size 16 --device cuda
+.\.venv\Scripts\python.exe -m src.random_search.run_search --hardware-aware --activation-aware --seed 42 --budget 60 --epochs 20 --batch-size 16 --device cuda
+```
+
+Kết quả nằm trong `results/hardware_aware/activation_search/`. Cache ghi phiên bản search space và batch size. Khi thử nhanh, dùng `--epochs 1`, `--budget 3` cho hai lệnh search và `--output-dir` riêng cho từng lệnh. Các lệnh chỉ đọc train và validation. Với kiến trúc cố định, bốn activation giữ nguyên số tham số và MACs theo bộ đếm Conv2d/Linear hiện tại. Muốn so tốc độ thực tế cần đo độ trễ riêng.
+
+Chạy GA ReLU cố định với cùng cấu hình để đối chứng tác động của việc thêm gene activation:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.ga_search.run_search --hardware-aware --seed 42 --budget 60 --population-size 10 --epochs 20 --batch-size 16 --device cuda --output-dir results/hardware_aware/activation_search/ga_relu_control
+```
+
+Xem [bảng so sánh và dữ liệu seed 42](results/hardware_aware/activation_search/README.md).

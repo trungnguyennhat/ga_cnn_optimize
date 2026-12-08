@@ -36,6 +36,14 @@ def set_seed(seed: int) -> None:
     torch.backends.cudnn.benchmark = False
 
 
+class DermaMNISTDataset(TensorDataset):
+    """Keep source images compact in RAM and normalize only requested images."""
+
+    def __getitem__(self, index):
+        images, labels = super().__getitem__(index)
+        return images.to(dtype=torch.float32, copy=True).div_(255).sub_(0.5).div_(0.5), labels
+
+
 def load_data(path: Path = DATA_PATH) -> tuple[TensorDataset, TensorDataset]:
     if not path.is_file():
         raise FileNotFoundError(f"Dataset not found: {path}")
@@ -62,11 +70,8 @@ def load_data(path: Path = DATA_PATH) -> tuple[TensorDataset, TensorDataset]:
             raise ValueError(f"{name} must contain only class IDs 0 through 6")
 
     def dataset(images: np.ndarray, labels: np.ndarray) -> TensorDataset:
-        image_tensor = (
-            torch.from_numpy(images).permute(0, 3, 1, 2).float()
-            .div_(255).sub_(0.5).div_(0.5)
-        )
-        return TensorDataset(image_tensor, torch.from_numpy(labels).long())
+        image_tensor = torch.from_numpy(images).permute(0, 3, 1, 2)
+        return DermaMNISTDataset(image_tensor, torch.from_numpy(labels).long())
 
     return (
         dataset(arrays["train_images"], train_labels),
@@ -177,10 +182,14 @@ def train_model(
         if val_metrics["val_macro_auc_ovr"] > best_auc:
             best_auc = val_metrics["val_macro_auc_ovr"]
             best_epoch = epoch
-            best_state = {
-                key: value.detach().cpu().clone()
-                for key, value in model.state_dict().items()
-            }
+            if best_state is None:
+                best_state = {
+                    key: value.detach().to(device="cpu", copy=True)
+                    for key, value in model.state_dict().items()
+                }
+            else:
+                for key, value in model.state_dict().items():
+                    best_state[key].copy_(value.detach())
         print(
             f"epoch={epoch}/{epochs} lr={current_learning_rate:.6g} "
             f"train_loss={train_loss:.6f} "

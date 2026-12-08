@@ -2,6 +2,7 @@
 
 import json
 from copy import deepcopy
+from math import prod
 
 
 STAGE_BLOCK_CHOICES = (1, 2, 3)
@@ -13,7 +14,16 @@ STAGE_CHANNEL_CHOICES = (
 )
 KERNEL_CHOICES = (3, 5)
 DROPOUT_CHOICES = (0.0, 0.1, 0.2, 0.3, 0.5)
+ACTIVATION_CHOICES = ("relu", "leaky_relu", "silu", "gelu")
+DEFAULT_ACTIVATION = ACTIVATION_CHOICES[0]
 GENES = {"stage_blocks", "stage_channels", "kernel_sizes", "dropout"}
+ACTIVATION_GENES = GENES | {"activation"}
+
+
+def architecture_count(activation_aware: bool = False) -> int:
+    count = (len(STAGE_BLOCK_CHOICES) ** 4 * prod(map(len, STAGE_CHANNEL_CHOICES))
+             * len(KERNEL_CHOICES) ** 4 * len(DROPOUT_CHOICES))
+    return count * len(ACTIVATION_CHOICES) if activation_aware else count
 
 
 def _valid_choice(value, choices) -> bool:
@@ -21,8 +31,10 @@ def _valid_choice(value, choices) -> bool:
 
 
 def validate_architecture(architecture: dict) -> None:
-    if not isinstance(architecture, dict) or set(architecture) != GENES:
-        raise ValueError(f"architecture must contain exactly {sorted(GENES)}")
+    if not isinstance(architecture, dict) or set(architecture) not in (GENES, ACTIVATION_GENES):
+        raise ValueError(f"architecture must contain {sorted(GENES)} with optional activation")
+    if "activation" in architecture and not _valid_choice(architecture["activation"], ACTIVATION_CHOICES):
+        raise ValueError(f"activation must be one of {ACTIVATION_CHOICES}")
 
     stage_blocks = architecture["stage_blocks"]
     if not isinstance(stage_blocks, list) or len(stage_blocks) != 4 or any(
@@ -73,6 +85,11 @@ def repair_architecture(architecture: dict) -> dict:
         ),
         "dropout": dropout if _valid_choice(dropout, DROPOUT_CHOICES) else DROPOUT_CHOICES[0],
     }
+    if "activation" in architecture:
+        activation = architecture["activation"]
+        repaired["activation"] = (
+            activation if _valid_choice(activation, ACTIVATION_CHOICES) else DEFAULT_ACTIVATION
+        )
     validate_architecture(repaired)
     return repaired
 
@@ -82,13 +99,16 @@ def canonical_architecture(architecture: dict) -> str:
     return json.dumps(architecture, sort_keys=True, separators=(",", ":"))
 
 
-def random_architecture(rng) -> dict:
-    return {
+def random_architecture(rng, *, activation_aware: bool = False) -> dict:
+    architecture = {
         "stage_blocks": [rng.choice(STAGE_BLOCK_CHOICES) for _ in range(4)],
         "stage_channels": [rng.choice(choices) for choices in STAGE_CHANNEL_CHOICES],
         "kernel_sizes": [rng.choice(KERNEL_CHOICES) for _ in range(4)],
         "dropout": rng.choice(DROPOUT_CHOICES),
     }
+    if activation_aware:
+        architecture["activation"] = rng.choice(ACTIVATION_CHOICES)
+    return architecture
 
 
 def uniform_crossover(first: dict, second: dict, rng) -> dict:
@@ -99,6 +119,10 @@ def uniform_crossover(first: dict, second: dict, rng) -> dict:
         for name in ("stage_blocks", "stage_channels", "kernel_sizes")
     }
     child["dropout"] = rng.choice((first["dropout"], second["dropout"]))
+    if "activation" in first or "activation" in second:
+        child["activation"] = rng.choice((
+            first.get("activation", DEFAULT_ACTIVATION), second.get("activation", DEFAULT_ACTIVATION),
+        ))
     return child
 
 
@@ -120,6 +144,10 @@ def mutate_architecture(architecture: dict, rng, probability: float = 0.15) -> d
     if rng.random() < probability:
         result["dropout"] = rng.choice(
             [value for value in DROPOUT_CHOICES if value != result["dropout"]]
+        )
+    if "activation" in result and rng.random() < probability:
+        result["activation"] = rng.choice(
+            [name for name in ACTIVATION_CHOICES if name != result["activation"]]
         )
     validate_architecture(result)
     return result
