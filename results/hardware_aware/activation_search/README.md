@@ -2,6 +2,31 @@
 
 Thí nghiệm trên DermaMNIST 64×64, seed 42, CUDA, batch size 16 và 20 epoch mỗi mô hình. Trong không gian 14 gene, gene thứ 14 chọn một hàm kích hoạt dùng chung cho các residual block. Stem luôn dùng ReLU. Ba mục tiêu tìm kiếm là tăng validation macro AUC (one-vs-rest), giảm số tham số và giảm MACs.
 
+## Pipeline thí nghiệm
+
+```mermaid
+flowchart TD
+    data["DermaMNIST 64×64 · train và validation"]
+    fixed["Cố định ResNet-18 · thử 4 activation"]
+    ga["GA 14 gene · chọn lọc, lai ghép, đột biến"]
+    random["Random Search 14 gene · lấy mẫu ngẫu nhiên"]
+    control["GA 13 gene · giữ ReLU cố định"]
+    train["Dựng ResNet từ cá thể · train 20 epoch"]
+    score["Lấy AUC validation tốt nhất · đếm tham số và MACs"]
+    pareto["Xếp hạng Pareto · tối đa 60 đánh giá mỗi phương pháp"]
+    report["So sánh AUC, tham số và MACs"]
+    fixed_report["So sánh AUC và macro F1 với ReLU"]
+    data --> fixed --> fixed_report
+    data --> ga --> train
+    data --> random --> train
+    data --> control --> train
+    train --> score --> pareto --> report
+```
+
+Mỗi cá thể mã hóa số block, số kênh và kích thước kernel cho bốn stage, cùng một giá trị dropout. Với 14 gene, cá thể có thêm lựa chọn activation. GA bắt đầu với quần thể 10 cá thể, dùng xếp hạng Pareto và crowding distance để chọn lọc qua các thế hệ. Random Search lấy mẫu các kiến trúc duy nhất trong cùng không gian 14 gene. Cả hai lượt GA và lượt Random Search hoàn thành đúng 60 đánh giá.
+
+Nhánh ResNet-18 đo tác động của việc đổi activation khi giữ nguyên kiến trúc. Ba lượt tìm kiếm đo kết quả khi mỗi phương pháp được tự chọn kiến trúc. Toàn bộ thí nghiệm dùng tập train để huấn luyện và tập validation để chấm điểm. [Lệnh chạy trong GUIDE](../../../GUIDE.md#11-tìm-activation-cho-resnet)
+
 ## Đối chứng trên cùng ResNet-18
 
 | Hàm kích hoạt | Validation AUC | Validation macro F1 |
