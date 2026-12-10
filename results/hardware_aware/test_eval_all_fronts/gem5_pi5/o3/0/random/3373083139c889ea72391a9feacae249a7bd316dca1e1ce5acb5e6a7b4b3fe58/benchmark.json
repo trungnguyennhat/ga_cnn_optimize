@@ -1,0 +1,22 @@
+{
+  "method": "random",
+  "architecture_sha256": "3373083139c889ea72391a9feacae249a7bd316dca1e1ce5acb5e6a7b4b3fe58",
+  "cpu": "o3",
+  "test_index": 0,
+  "sim_ticks": 89173306620,
+  "sim_freq": 1000000000000,
+  "sim_instructions": 688792472,
+  "inference_ms": 89.17330662,
+  "test_macro_auc_ovr": 0.9400891376366679,
+  "parameters": 5820743,
+  "macs": 2828796800,
+  "logits": [
+    -7.03538942,
+    -3.76492643,
+    -1.70719671,
+    -4.16526747,
+    -1.51042569,
+    5.25085115,
+    -3.58908868
+  ]
+}

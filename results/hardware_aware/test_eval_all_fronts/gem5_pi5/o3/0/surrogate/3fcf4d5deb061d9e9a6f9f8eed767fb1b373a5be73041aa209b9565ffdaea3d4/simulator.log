@@ -1,0 +1,26 @@
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:690: warn: DRAM device capacity (16384 Mbytes) does not match the address range assigned (4096 Mbytes)
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/remote_gdb.cc:418: warn: Sockets disabled, not accepting gdb connections
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.0.0.0
+gem5 compiled Dec 10 2026 04:32:04
+gem5 started Dec 10 2026 05:30:46
+gem5 executing on LONGPC, pid 665
+command line: /root/edge-gem5/gem5-v25.0.0.0/build/ARM/gem5.opt --outdir=/mnt/c/Users/long3/Documents/ga_cnn_optimize/results/hardware_aware/test_eval_all_fronts/gem5_pi5/o3/0/surrogate/3fcf4d5deb061d9e9a6f9f8eed767fb1b373a5be73041aa209b9565ffdaea3d4 /mnt/c/Users/long3/Documents/ga_cnn_optimize/tools/gem5/pi5_se.py --cpu o3 /root/edge-gem5/inference-arm64 /mnt/c/Users/long3/Documents/ga_cnn_optimize/results/hardware_aware/test_eval_all_fronts/gem5_pi5/export/0/surrogate/3fcf4d5deb061d9e9a6f9f8eed767fb1b373a5be73041aa209b9565ffdaea3d4/model.ncnn.param /mnt/c/Users/long3/Documents/ga_cnn_optimize/results/hardware_aware/test_eval_all_fronts/gem5_pi5/export/0/surrogate/3fcf4d5deb061d9e9a6f9f8eed767fb1b373a5be73041aa209b9565ffdaea3d4/model.ncnn.bin /mnt/c/Users/long3/Documents/ga_cnn_optimize/results/hardware_aware/test_eval_all_fronts/gem5_pi5/export/0/input.bin in0 out0
+
+info: Standard input is not a terminal, disabling listeners.
+src/sim/syscall_emul.cc:86: warn: ignoring syscall set_robust_list(...)
+src/sim/syscall_emul.cc:97: warn: ignoring syscall rseq(...)
+      (further warnings will be suppressed)
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+src/sim/syscall_emul.hh:1121: warn: readlink() called on '/proc/self/exe' may yield unexpected results in various settings.
+      Returning '/root/edge-gem5/inference-arm64'
+src/arch/arm/insts/pseudo.cc:174: warn: 	instruction 'bti' unimplemented
+src/sim/syscall_emul.cc:86: warn: ignoring syscall mprotect(...)
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+src/sim/mem_state.cc:443: info: Increasing stack size by one page.
+BENCHMARK_LOGITS -3.98302555 -3.01947045 -2.93106604 -3.89453697 -1.23588443 3.27353621 -3.27573705

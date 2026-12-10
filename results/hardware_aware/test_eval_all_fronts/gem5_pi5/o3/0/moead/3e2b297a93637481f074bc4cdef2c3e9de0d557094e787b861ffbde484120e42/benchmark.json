@@ -1,0 +1,22 @@
+{
+  "method": "moead",
+  "architecture_sha256": "3e2b297a93637481f074bc4cdef2c3e9de0d557094e787b861ffbde484120e42",
+  "cpu": "o3",
+  "test_index": 0,
+  "sim_ticks": 14892938160,
+  "sim_freq": 1000000000000,
+  "sim_instructions": 64745034,
+  "inference_ms": 14.89293816,
+  "test_macro_auc_ovr": 0.9379287357009171,
+  "parameters": 796583,
+  "macs": 333841280,
+  "logits": [
+    -5.15784836,
+    -3.94179773,
+    -1.98316312,
+    -4.02507019,
+    -1.33655441,
+    3.21859169,
+    -2.53070927
+  ]
+}
