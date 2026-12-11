@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
+from sklearn.metrics import accuracy_score, f1_score, recall_score, roc_auc_score
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
@@ -34,6 +34,14 @@ def set_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
+
+
+class DermaMNISTDataset(TensorDataset):
+    """Keep source images compact in RAM and normalize only requested images."""
+
+    def __getitem__(self, index):
+        images, labels = super().__getitem__(index)
+        return images.to(dtype=torch.float32, copy=True).div_(255).sub_(0.5).div_(0.5), labels
 
 
 def load_data(path: Path = DATA_PATH) -> tuple[TensorDataset, TensorDataset]:
@@ -62,11 +70,8 @@ def load_data(path: Path = DATA_PATH) -> tuple[TensorDataset, TensorDataset]:
             raise ValueError(f"{name} must contain only class IDs 0 through 6")
 
     def dataset(images: np.ndarray, labels: np.ndarray) -> TensorDataset:
-        image_tensor = (
-            torch.from_numpy(images).permute(0, 3, 1, 2).float()
-            .div_(255).sub_(0.5).div_(0.5)
-        )
-        return TensorDataset(image_tensor, torch.from_numpy(labels).long())
+        image_tensor = torch.from_numpy(images).permute(0, 3, 1, 2)
+        return DermaMNISTDataset(image_tensor, torch.from_numpy(labels).long())
 
     return (
         dataset(arrays["train_images"], train_labels),
@@ -83,7 +88,7 @@ def resolve_device(name: str) -> torch.device:
     return device
 
 
-def evaluate_model(model, dataset, criterion, *, batch_size, device):
+def evaluate_model(model, dataset, criterion, *, batch_size, device, per_class_recall=False):
     loader = DataLoader(dataset, batch_size=batch_size)
     model.eval()
     loss_sum = 0.0
@@ -99,7 +104,7 @@ def evaluate_model(model, dataset, criterion, *, batch_size, device):
     labels_np = np.concatenate(labels_all)
     probabilities_np = np.concatenate(probabilities_all)
     predictions_np = probabilities_np.argmax(axis=1)
-    return {
+    metrics = {
         "val_loss": loss_sum / len(dataset),
         "val_accuracy": accuracy_score(labels_np, predictions_np),
         "val_macro_f1": f1_score(labels_np, predictions_np, average="macro"),
@@ -107,11 +112,17 @@ def evaluate_model(model, dataset, criterion, *, batch_size, device):
             labels_np, probabilities_np, average="macro", multi_class="ovr"
         ),
     }
+    if per_class_recall:
+        metrics["val_recall_by_class"] = recall_score(
+            labels_np, predictions_np, labels=np.arange(probabilities_np.shape[1]),
+            average=None, zero_division=0,
+        ).tolist()
+    return metrics
 
 
 def train_model(
     model, loaded_data, *, learning_rate, batch_size, optimizer_name, epochs,
-    seed, device, scheduler_step_size=20,
+    seed, device, scheduler_step_size=20, weight_decay=None, class_weights=None,
 ):
     train_data, val_data = loaded_data
     generator = torch.Generator().manual_seed(seed)
@@ -120,11 +131,20 @@ def train_model(
     )
 
     model = model.to(device)
-    criterion = nn.CrossEntropyLoss()
+    val_criterion = nn.CrossEntropyLoss()
+    train_criterion = val_criterion
+    train_loss_denominator = len(train_data)
+    if class_weights is not None:
+        train_loss_denominator = class_weights[train_data.tensors[1]].sum().item()
+        class_weights = class_weights.to(device)
+        train_criterion = nn.CrossEntropyLoss(weight=class_weights, reduction="sum")
     optimizers = {"Adam": torch.optim.Adam, "AdamW": torch.optim.AdamW}
     if optimizer_name not in optimizers:
         raise ValueError(f"optimizer must be one of {sorted(optimizers)}")
-    optimizer = optimizers[optimizer_name](model.parameters(), lr=learning_rate)
+    optimizer_options = {"lr": learning_rate}
+    if weight_decay is not None:
+        optimizer_options["weight_decay"] = weight_decay
+    optimizer = optimizers[optimizer_name](model.parameters(), **optimizer_options)
     scheduler = torch.optim.lr_scheduler.StepLR(
         optimizer, step_size=scheduler_step_size, gamma=0.1,
     )
@@ -141,13 +161,17 @@ def train_model(
         for images, labels in train_loader:
             images, labels = images.to(device), labels.to(device)
             optimizer.zero_grad()
-            loss = criterion(model(images), labels)
+            batch_loss = train_criterion(model(images), labels)
+            if class_weights is None:
+                loss = batch_loss
+            else:
+                loss = batch_loss / class_weights[labels].sum()
             loss.backward()
             optimizer.step()
-            loss_sum += loss.item() * labels.size(0)
-        train_loss = loss_sum / len(train_data)
+            loss_sum += batch_loss.item() * (labels.size(0) if class_weights is None else 1)
+        train_loss = loss_sum / train_loss_denominator
         val_metrics = evaluate_model(
-            model, val_data, criterion, batch_size=batch_size, device=device,
+            model, val_data, val_criterion, batch_size=batch_size, device=device,
         )
         history.append({
             "epoch": epoch,
@@ -158,10 +182,14 @@ def train_model(
         if val_metrics["val_macro_auc_ovr"] > best_auc:
             best_auc = val_metrics["val_macro_auc_ovr"]
             best_epoch = epoch
-            best_state = {
-                key: value.detach().cpu().clone()
-                for key, value in model.state_dict().items()
-            }
+            if best_state is None:
+                best_state = {
+                    key: value.detach().to(device="cpu", copy=True)
+                    for key, value in model.state_dict().items()
+                }
+            else:
+                for key, value in model.state_dict().items():
+                    best_state[key].copy_(value.detach())
         print(
             f"epoch={epoch}/{epochs} lr={current_learning_rate:.6g} "
             f"train_loss={train_loss:.6f} "

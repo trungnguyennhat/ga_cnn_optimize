@@ -1,0 +1,2 @@
+method,architecture_sha256,cpu,test_index,sim_ticks,sim_freq,sim_instructions,inference_ms,test_macro_auc_ovr,parameters,macs
+surrogate,bf784b9afc60e1fac2d80b3fd87ac6ef3c93167ee25dc02bee5f4a8a8e8641ae,atomic,0,7602913719,1000000000000,13565061,7.602913719,0.9268250202554865,308439,64684928

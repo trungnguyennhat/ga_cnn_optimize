@@ -6,6 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 
 from src.search_space import (
+    architecture_count,
     canonical_architecture,
     mutate_architecture,
     random_architecture,
@@ -121,6 +122,7 @@ def run_nsga2(
     mutation_probability: float = 0.15,
     seed: int = 1,
     directions=DEFAULT_DIRECTIONS,
+    activation_aware: bool = False,
 ) -> dict:
     """Callback(architecture, seed) returns AUC and one or more integer costs.
 
@@ -134,8 +136,7 @@ def run_nsga2(
             raise ValueError(f"{name} must be a positive integer")
     if not 0 <= crossover_rate <= 1 or not 0 <= mutation_probability <= 1:
         raise ValueError("crossover and mutation probabilities must be in [0, 1]")
-    # 3^4 block counts, 3^4 channel layouts, 2^4 kernels and 5 dropout values.
-    if evaluation_budget > (3**4) * (3**4) * (2**4) * 5:
+    if evaluation_budget > architecture_count(activation_aware):
         raise ValueError("evaluation budget exceeds the number of unique architectures")
     rng = random.Random(seed)
     evaluated = {}
@@ -163,7 +164,7 @@ def run_nsga2(
                 child = mutate_architecture(child, rng, mutation_probability)
             else:
                 # ponytail: random fallback prevents duplicate-only stalls; enumerate if near exhaustion.
-                child = random_architecture(rng)
+                child = random_architecture(rng, activation_aware=activation_aware)
             individual = evaluate(child)
             if individual is not None:
                 return individual

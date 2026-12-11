@@ -146,6 +146,17 @@ Hiện tại bài toán chỉ tối ưu 2 mục tiêu (`Max Val AUC`, `Min param
 
 ## Đề xuất lộ trình ưu tiên triển khai
 
+### So sánh NSGA-II, MOEA/D và SPEA2
+
+1. **Chốt giao thức chính.** Dùng DermaMNIST 64×64, kiến trúc ResNet 13 gene với ReLU cố định, seed 42, batch 64, 60 kiến trúc × 20 epoch và quần thể 10. Tối ưu đồng thời validation macro AUC, số tham số và MACs.
+2. **Dùng lại hai mốc batch 64 đã có.** NSGA-II ReLU đã chạy lại và tái lập đủ 60 kết quả của bản ba mục tiêu. MOEA/D có kết quả cùng giao thức. Train thêm SPEA2 batch 64 để hoàn tất bảng chính. Lưu lượt mới vào thư mục riêng tại ổ D để giữ kết quả SPEA2 batch 16.
+3. **Chốt tiêu chí báo cáo trước khi xem kết quả mới.** Ghi AUC cao nhất toàn lượt và AUC cao nhất trong nhóm dưới 1 triệu tham số và 500 triệu MACs. Với mỗi mô hình, ghi đủ AUC, tham số và MACs. Báo cáo các kết quả validation ở seed 42. Nếu cần số liệu test, chọn mô hình bằng validation rồi huấn luyện lại theo cùng giao thức.
+4. **Giữ đối chứng activation ở batch 16.** So GA 14 gene và Random Search 14 gene với lượt NSGA-II ReLU batch 16. Dùng mốc batch 64 cho câu hỏi so sánh thuật toán ở cùng giao thức.
+
+[NSGA-II ReLU batch 64](results/hardware_aware/activation_search/ga_relu_control/seed_42/summary.json) · [MOEA/D batch 64](results/hardware_aware/moead_search/seed_42/summary.json) · [Thí nghiệm activation](results/hardware_aware/activation_search/README.md)
+
+### Lộ trình các hướng còn lại
+
 Tùy theo mục tiêu (đồ án môn học, khóa luận hay bài báo nghiên cứu), có thể chọn theo thứ tự ưu tiên sau:
 
 | Mức ưu tiên | Hướng mở rộng | Độ khó triển khai | Chi phí GPU | Giá trị mang lại |

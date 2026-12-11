@@ -1,0 +1,22 @@
+{
+  "method": "ga",
+  "architecture_sha256": "af7356ed6121a8ab091ff025ae561e3966d1c064c91931c6eb030293d8c5fa6c",
+  "cpu": "o3",
+  "test_index": 0,
+  "sim_ticks": 8511244386,
+  "sim_freq": 1000000000000,
+  "sim_instructions": 64596093,
+  "inference_ms": 8.511244386000001,
+  "test_macro_auc_ovr": 0.9359714456674683,
+  "parameters": 895255,
+  "macs": 238748544,
+  "logits": [
+    -6.21964693,
+    -5.84196472,
+    -1.89150488,
+    -3.88719916,
+    -2.23661304,
+    4.15428829,
+    -3.7327857
+  ]
+}

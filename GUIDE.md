@@ -294,6 +294,7 @@ Thư mục `results/hardware_aware/analysis/` có `search_metrics.csv`, `analysi
 Mỗi seed GA có thêm `generational_progression_seed_<seed>.png` và mục `by_seed.<seed>.ga_search.ga_generations` trong JSON. Quần thể sống sót được tái dựng từ thứ tự đánh giá và đủ ba mục tiêu, kể cả MACs. Độ đa dạng tại mỗi vị trí gene là tỷ lệ cặp cá thể mang giá trị khác nhau. Trung bình 13 tỷ lệ là khoảng cách Hamming chuẩn hóa của quần thể.
 
 Sau khi đã chốt seed, giao thức và tiêu chí chọn bằng validation, chạy đánh giá cuối bằng lệnh riêng. Mỗi phương pháp chọn kiến trúc theo validation AUC cao nhất, ưu tiên ít tham số khi hòa, rồi train lại 60 epoch. ResNet-18 được train theo cùng seed nếu chưa có checkpoint trong thư mục mới. Test split chỉ được đọc ở pha đánh giá cuối:
+Sau khi đã chốt seed, giao thức và tiêu chí chọn bằng validation, chạy đánh giá cuối bằng lệnh riêng. Mỗi phương pháp train lại 60 epoch cho từng kiến trúc khác nhau trên Pareto front của seed tương ứng. ResNet-18 được train theo cùng seed nếu chưa có checkpoint trong thư mục mới. Test split chỉ được đọc ở pha đánh giá cuối:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.run_multiseed --phase test --seeds 42 43 44 --device auto
@@ -302,3 +303,88 @@ Get-Content -Raw "results\hardware_aware\analysis\test_analysis.json" | ConvertF
 ```
 
 Các file `test_metrics.csv` và `test_analysis.json` ghi kết quả test theo seed và thống kê gộp cho GA, Random và baseline, gồm test AUC, macro F1, Params, MACs và GFLOPs theo quy ước trên. Đây là thống kê mô tả cho các seed trên cùng split DermaMNIST.
+
+### Surrogate search ba mục tiêu
+
+Dùng `--hardware-aware` để tối đa hóa validation macro AUC, đồng thời tối thiểu hóa số tham số và MACs. XGBoost dự đoán AUC để sàng lọc ứng viên. Số tham số và MACs được tính từ kiến trúc. Pareto front cuối dùng AUC đo được sau khi train. Quy đổi sang GFLOPs bằng `2 * macs / 1e9`.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.surrogate_search.run_search --hardware-aware --seed 42 --budget 60 --epochs 20 --device auto
+```
+
+Kiểm thử thủ công với budget 3 gồm 2 warm-up và 1 ứng viên do vòng surrogate chọn. Kết quả kiểm thử được lưu riêng.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.surrogate_search.run_search --hardware-aware --seed 42 --budget 3 --warmup-size 2 --acquisition-batch-size 1 --candidate-pool-size 4 --population-size 2 --exploration-fraction 0 --epochs 1 --output-dir "results\surrogate_hardware_smoke"
+$run = Get-ChildItem "results\surrogate_hardware_smoke" -Directory -Filter "run_*" | Sort-Object Name -Descending | Select-Object -First 1
+$summary = Get-Content -Raw (Join-Path $run.FullName "seed_42\summary.json") | ConvertFrom-Json
+$summary | Select-Object evaluations, warmup_evaluations, surrogate_iterations
+$summary.config.objectives
+$summary.evaluated | Select-Object val_macro_auc_ovr, parameter_count, macs
+$summary.pareto_front | Select-Object val_macro_auc_ovr, parameter_count, macs
+```
+
+Kiểm tra summary có 3 evaluation, 2 warm-up, 1 vòng surrogate và MACs dương trong cả `evaluated` lẫn `pareto_front`. Kết quả mặc định của chế độ ba mục tiêu nằm tại `results/hardware_aware/surrogate_search/run_<timestamp>/seed_<seed>/`.
+
+## 11. Tìm activation cho ResNet
+
+Với `--activation-aware`, chromosome có thêm một gene chung cho các residual block, gồm `relu`, `leaky_relu` (slope 0,01), `silu` hoặc `gelu`. Activation được áp dụng giữa hai convolution và sau phép cộng shortcut. Stem vẫn dùng ReLU và đầu phân loại trả logits. Mặc định GA và Random tiếp tục dùng search space cũ. Log và checkpoint cũ thiếu trường `activation` được dựng với ReLU.
+
+Trước hết, so sánh bốn activation trên cùng một kiến trúc, cùng seed, batch size và số epoch. Lệnh mặc định dùng ResNet-18. Để dùng kiến trúc khác, truyền `--architecture-json` với đường dẫn chromosome JSON hoặc file `result.json` có trường `architecture`. Nếu đổi kiến trúc, dùng thư mục output riêng để giữ cả hai báo cáo.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.activation_compare --seed 42 --epochs 20 --batch-size 16 --device cuda
+$comparison = Get-Content -Raw "results\hardware_aware\activation_search\comparison\seed_42\summary.json" | ConvertFrom-Json
+$comparison.evaluated | Select-Object @{n='activation';e={$_.architecture.activation}}, val_macro_auc_ovr, val_macro_f1, delta_val_auc_vs_relu, parameter_count, macs
+```
+
+Sau đó so sánh GA với Random trong cùng search space 14 gene và cùng ngân sách thực sự train.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.ga_search.run_search --hardware-aware --activation-aware --seed 42 --budget 60 --epochs 20 --population-size 10 --batch-size 16 --device cuda
+.\.venv\Scripts\python.exe -m src.random_search.run_search --hardware-aware --activation-aware --seed 42 --budget 60 --epochs 20 --batch-size 16 --device cuda
+```
+
+Kết quả nằm trong `results/hardware_aware/activation_search/`. Cache ghi phiên bản search space và batch size. Khi thử nhanh, dùng `--epochs 1`, `--budget 3` cho hai lệnh search và `--output-dir` riêng cho từng lệnh. Các lệnh chỉ đọc train và validation. Với kiến trúc cố định, bốn activation giữ nguyên số tham số và MACs theo bộ đếm Conv2d/Linear hiện tại. Muốn so tốc độ thực tế cần đo độ trễ riêng.
+
+Chạy GA ReLU cố định với cùng cấu hình để đối chứng tác động của việc thêm gene activation:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.ga_search.run_search --hardware-aware --seed 42 --budget 60 --population-size 10 --epochs 20 --batch-size 16 --device cuda --output-dir results/hardware_aware/activation_search/ga_relu_control_batch16
+```
+
+Để tái lập NSGA-II ba mục tiêu của nhóm, dùng batch 64 và lưu lượt chạy mới ngoài thư mục kết quả đã công bố:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.ga_search.run_search --hardware-aware --seed 42 --budget 60 --population-size 10 --epochs 20 --batch-size 64 --device cuda --output-dir 'D:\ga_cnn_results\nsga2_relu_batch64'
+```
+
+Xem [bảng so sánh và dữ liệu seed 42](results/hardware_aware/activation_search/README.md).
+
+## 12. SPEA2 tìm kiến trúc ResNet
+
+[Hướng dẫn chạy SPEA2 từ đầu trên Windows](SPEA2.md).
+
+SPEA2 dùng không gian 13 gene với ReLU cố định và ba mục tiêu là tăng validation macro AUC, giảm số tham số và giảm MACs. Mỗi vòng chấm chung quần thể mới và archive bằng độ lấn át Pareto và mật độ nghiệm. Với phép đo mật độ, chuẩn hóa từng mục tiêu theo min–max của các cá thể đang xét. Archive ưu tiên nghiệm không bị lấn át, bổ sung nghiệm có điểm tốt khi còn chỗ và loại bớt các điểm gần nhau khi đầy. Mỗi cha mẹ được chọn bằng tournament hai cá thể trong archive. Lai ghép và đột biến dùng cùng xác suất với NSGA-II.
+
+Chạy thử một epoch và bốn kiến trúc. Kết quả thử nằm riêng trên ổ D.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.spea2_search.run_search --seed 42 --budget 4 --epochs 1 --population-size 2 --archive-size 2 --batch-size 16 --device cuda --output-dir 'D:\ga_cnn_results\spea2_smoke'
+```
+
+Chạy batch 16 để so trực tiếp với NSGA-II ReLU batch 16.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.spea2_search.run_search --seed 42 --budget 60 --epochs 20 --population-size 10 --archive-size 10 --batch-size 16 --device cuda --output-dir 'D:\ga_cnn_results\spea2_search'
+```
+
+Để so với NSGA-II ba mục tiêu và MOEA/D của nhóm, chạy batch 64 vào thư mục riêng:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.spea2_search.run_search --seed 42 --budget 60 --epochs 20 --population-size 10 --archive-size 10 --batch-size 64 --device cuda --output-dir 'D:\ga_cnn_results\spea2_batch64'
+```
+
+Nếu lượt chạy bị dừng, chạy lại cùng lệnh để đọc các bản ghi cache đã hoàn tất. `summary.json` lưu `selection_archive` dùng trong SPEA2 và `pareto_front` tính trên toàn bộ ứng viên đã đánh giá. Trường `best_compact` là kiến trúc có AUC cao nhất trong nhóm dưới 1 triệu tham số và dưới 500 triệu MACs, hoặc `null` khi chưa tìm được kiến trúc đạt cả hai giới hạn. Kết quả dùng tập validation của seed đã chọn.
+
+[Kết quả SPEA2 batch 16](results/hardware_aware/spea2_search/README.md)
