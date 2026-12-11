@@ -79,6 +79,8 @@ objectives:
 
 [Sơ đồ pipeline và kết quả thực nghiệm](results/hardware_aware/activation_search/README.md) · [Lệnh chạy](GUIDE.md#11-tìm-activation-cho-resnet)
 
+Lượt [NSGA-II ReLU batch 64](results/hardware_aware/activation_search/ga_relu_control/seed_42/summary.json) tái lập kết quả NSGA-II ba mục tiêu của nhóm. Lượt [ReLU batch 16](results/hardware_aware/activation_search/ga_relu_control_batch16/seed_42/summary.json) được dùng cho đối chứng trực tiếp với GA có gene activation. [Kế hoạch so sánh thuật toán](expansion_plan.md)
+
 ## Đánh giá cuối
 
 Từ Pareto front validation của mỗi phương pháp, chọn một ResNet có AUC cao nhất. Train lại kiến trúc GA và Random đủ 60 epoch với seed `42`, giữ normalization/loss nhưng dùng final scheduler step 20 và checkpoint validation tốt nhất; tái sử dụng checkpoint ResNet-18 baseline đã train cùng protocol. Sau khi lựa chọn đã cố định mới đánh giá cả ba mô hình trên test.

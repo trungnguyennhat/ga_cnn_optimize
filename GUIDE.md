@@ -345,7 +345,13 @@ Kết quả nằm trong `results/hardware_aware/activation_search/`. Cache ghi p
 Chạy GA ReLU cố định với cùng cấu hình để đối chứng tác động của việc thêm gene activation:
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.ga_search.run_search --hardware-aware --seed 42 --budget 60 --population-size 10 --epochs 20 --batch-size 16 --device cuda --output-dir results/hardware_aware/activation_search/ga_relu_control
+.\.venv\Scripts\python.exe -m src.ga_search.run_search --hardware-aware --seed 42 --budget 60 --population-size 10 --epochs 20 --batch-size 16 --device cuda --output-dir results/hardware_aware/activation_search/ga_relu_control_batch16
+```
+
+Để tái lập NSGA-II ba mục tiêu của nhóm, dùng batch 64 và lưu lượt chạy mới ngoài thư mục kết quả đã công bố:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.ga_search.run_search --hardware-aware --seed 42 --budget 60 --population-size 10 --epochs 20 --batch-size 64 --device cuda --output-dir 'D:\ga_cnn_results\nsga2_relu_batch64'
 ```
 
 Xem [bảng so sánh và dữ liệu seed 42](results/hardware_aware/activation_search/README.md).

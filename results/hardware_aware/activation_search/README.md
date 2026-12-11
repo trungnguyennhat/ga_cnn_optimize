@@ -44,12 +44,23 @@ Mỗi lượt có 60 đánh giá kiến trúc. Bảng lấy mô hình có valida
 
 | Lượt tìm kiếm | Activation của mô hình đứng đầu | Validation AUC | Tham số | MACs |
 | --- | --- | ---: | ---: | ---: |
-| [GA 13 gene, ReLU cố định](ga_relu_control/seed_42/summary.json) | ReLU | 0,943320 | 1.375.623 | 635.176.704 |
+| [GA 13 gene, ReLU cố định, batch 16](ga_relu_control_batch16/seed_42/summary.json) | ReLU | 0,943320 | 1.375.623 | 635.176.704 |
 | [GA 14 gene](ga_search/seed_42/summary.json) | LeakyReLU | 0,942102 | 902.119 | 897.975.168 |
 | [Random Search 14 gene](random_search/seed_42/summary.json) | LeakyReLU | **0,943997** | 8.047.239 | 1.480.330.752 |
 
 Trong nhóm dưới một triệu tham số, GA ReLU đạt AUC 0,942934 với 952.167 tham số và 187.041.536 MACs. So với mô hình cùng nhóm tốt nhất của GA 14 gene, AUC tăng 0,000832, số tham số tăng 50.048 và MACs giảm khoảng 79%. Khi xét đồng thời cả ba mục tiêu, nghiệm của GA ReLU lấn át 8/10 điểm Pareto của GA 14 gene. Một nghiệm lấn át khi đạt ít nhất ngang bằng ở cả ba mục tiêu và tốt hơn ở ít nhất một mục tiêu.
 
 Đối chứng cố định kiến trúc cho thấy LeakyReLU có thể cải thiện validation AUC trên ResNet-18. Trong hai lượt GA cùng ngân sách, cấu hình ReLU cố định đạt kết quả tốt hơn tại seed 42 theo AUC cao nhất và độ bao phủ Pareto. Các kết quả này đánh giá trên tập validation của một seed.
+
+## Tái lập NSGA-II ReLU ở batch 64
+
+Lượt batch 64 dùng NSGA-II ba mục tiêu, ReLU cố định, seed 42 và 60 kiến trúc × 20 epoch. Cả 60 kiến trúc, validation AUC, số tham số và MACs khớp với [lượt NSGA-II ba mục tiêu ban đầu](../ga_search/seed_42/summary.json).
+
+| Cách chọn mô hình | Validation AUC | Tham số | MACs |
+| --- | ---: | ---: | ---: |
+| AUC cao nhất toàn lượt | 0,943528 | 1.216.231 | 605.422.464 |
+| AUC cao nhất dưới 1 triệu tham số và 500 triệu MACs | 0,942163 | 895.255 | 238.748.544 |
+
+Dùng bảng batch 64 làm mốc so sánh thuật toán với các lượt chạy cùng giao thức. Bảng thí nghiệm activation phía trên dùng batch 16 cho cả ba phương pháp. [Kết quả batch 64](ga_relu_control/seed_42/summary.json)
 
 Các đường dẫn `result` trong mỗi `summary.json` tính từ thư mục chứa tệp đó. Tệp đánh giá ghi kiến trúc, cấu hình, chỉ số và lịch sử 20 epoch của từng lượt. Thời gian trong summary của các lượt chạy tiếp từ cache tính cho tiến trình tiếp tục.
