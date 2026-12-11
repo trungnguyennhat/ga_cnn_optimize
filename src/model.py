@@ -1,11 +1,12 @@
 """ResNet-18 baseline and ResNet architecture builder for DermaMNIST."""
 
 from copy import deepcopy
+from functools import partial
 
 import torch
 from torch import nn
 
-from src.search_space import validate_architecture
+from src.search_space import DEFAULT_ACTIVATION, validate_architecture
 
 
 BASELINE_ARCHITECTURE = {
@@ -16,14 +17,24 @@ BASELINE_ARCHITECTURE = {
 }
 
 
+ACTIVATION_LAYERS = {
+    "relu": partial(nn.ReLU, inplace=True),
+    "leaky_relu": partial(nn.LeakyReLU, negative_slope=0.01, inplace=True),
+    "silu": partial(nn.SiLU, inplace=True),
+    "gelu": nn.GELU,
+}
+
+
 class BasicBlock(nn.Module):
-    def __init__(self, in_channels: int, out_channels: int, kernel_size: int, stride: int) -> None:
+    def __init__(self, in_channels: int, out_channels: int, kernel_size: int, stride: int,
+                 activation: str = DEFAULT_ACTIVATION) -> None:
         super().__init__()
         padding = kernel_size // 2
+        activation_layer = ACTIVATION_LAYERS[activation]
         self.residual = nn.Sequential(
             nn.Conv2d(in_channels, out_channels, kernel_size, stride, padding, bias=False),
             nn.BatchNorm2d(out_channels),
-            nn.ReLU(inplace=True),
+            activation_layer(),
             nn.Conv2d(out_channels, out_channels, kernel_size, 1, padding, bias=False),
             nn.BatchNorm2d(out_channels),
         )
@@ -35,10 +46,10 @@ class BasicBlock(nn.Module):
                 nn.BatchNorm2d(out_channels),
             )
         )
-        self.relu = nn.ReLU(inplace=True)
+        self.activation = activation_layer()
 
     def forward(self, inputs):
-        return self.relu(self.residual(inputs) + self.shortcut(inputs))
+        return self.activation(self.residual(inputs) + self.shortcut(inputs))
 
 
 class ArchitectureResNet(nn.Module):
@@ -47,6 +58,7 @@ class ArchitectureResNet(nn.Module):
         validate_architecture(architecture)
         self.architecture = deepcopy(architecture)
         first_channels = architecture["stage_channels"][0]
+        activation = architecture.get("activation", DEFAULT_ACTIVATION)
         self.stem = nn.Sequential(
             nn.Conv2d(3, first_channels, 3, stride=1, padding=1, bias=False),
             nn.BatchNorm2d(first_channels),
@@ -61,8 +73,11 @@ class ArchitectureResNet(nn.Module):
                 architecture["kernel_sizes"],
             )
         ):
-            blocks = [BasicBlock(in_channels, out_channels, kernel_size, 1 if index == 0 else 2)]
-            blocks.extend(BasicBlock(out_channels, out_channels, kernel_size, 1) for _ in range(block_count - 1))
+            blocks = [BasicBlock(in_channels, out_channels, kernel_size, 1 if index == 0 else 2, activation)]
+            blocks.extend(
+                BasicBlock(out_channels, out_channels, kernel_size, 1, activation)
+                for _ in range(block_count - 1)
+            )
             stages.append(nn.Sequential(*blocks))
             in_channels = out_channels
         self.stages = nn.Sequential(*stages)

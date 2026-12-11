@@ -18,7 +18,7 @@ Baseline mới là ResNet-18 train from scratch. GA-NAS và Random Architecture 
 
 Baseline dùng BasicBlock và cấu hình stage `[2, 2, 2, 2]`, channel `[64, 128, 256, 512]`. Cho ảnh 64×64, stem dùng convolution `3×3`, stride 1 và không có max-pooling đầu mạng. Sau bốn residual stage là global average pooling và classifier 7 lớp.
 
-Mọi mô hình train from scratch, không dùng pretrained weights. Baseline và final retrain dùng 60 epoch với `StepLR(step_size=20, gamma=0.1)`. GA và Random Search dùng proxy training 20 epoch với `StepLR(step_size=15, gamma=0.1)`. Các protocol cùng dùng Adam, learning rate đầu `0.001`, batch size `64`, cross-entropy không class weight, normalize từng kênh với mean/std `0.5/0.5`, chọn checkpoint bằng validation macro AUC và seed `42`.
+Mọi mô hình train from scratch. Baseline và final retrain dùng 60 epoch với `StepLR(step_size=20, gamma=0.1)`. GA và Random Search dùng proxy training 20 epoch với `StepLR(step_size=15, gamma=0.1)`. Giao thức ban đầu dùng batch size `64`; thí nghiệm activation dùng batch size `16`. Cả hai dùng Adam, learning rate đầu `0.001`, cross-entropy không class weight, normalize từng kênh với mean/std `0.5/0.5`, chọn checkpoint bằng validation macro AUC và seed `42`.
 
 Kết quả ResNet-18 baseline được ghi tại `results/baseline/seed_42/result.json` và checkpoint tại `results/baseline/seed_42/checkpoint.pt`.
 
@@ -47,7 +47,7 @@ Chromosome biểu diễn một ResNet bốn stage:
 | Kernel size mỗi stage | `3, 5` |
 | Dropout trước classifier | `0.0, 0.1, 0.2, 0.3, 0.5` |
 
-BasicBlock, BatchNorm, ReLU, bốn stage và residual shortcut được giữ cố định. ResNet-18 baseline tương ứng với block `[2,2,2,2]`, channel `[64,128,256,512]`, kernel `[3,3,3,3]`, dropout 0. GA chỉ tối ưu kiến trúc, không tối ưu optimizer hoặc learning rate.
+Trong không gian mặc định 13 gene, BasicBlock, BatchNorm, ReLU, bốn stage và residual shortcut được giữ cố định. ResNet-18 baseline tương ứng với block `[2,2,2,2]`, channel `[64,128,256,512]`, kernel `[3,3,3,3]`, dropout 0. GA tìm kiến trúc trong không gian này với optimizer và learning rate cố định.
 
 ## NSGA-II và ngân sách
 
@@ -70,6 +70,16 @@ objectives:
 - GA-NAS và Random Architecture Search dùng cùng ResNet search space và ngân sách 60 kiến trúc thực sự được train.
 - GA-NAS và Random Architecture Search cùng chạy một lần với seed `42` để so sánh trực tiếp.
 - Mỗi evaluation được log cùng best AUC, số tham số nhỏ nhất và kích thước Pareto front tính đến thời điểm đó; summary cuối chứa Pareto rank và crowding distance.
+
+## Pipeline tìm hàm kích hoạt
+
+1. **Đối chứng trên ResNet-18.** Giữ nguyên kiến trúc, lần lượt huấn luyện với ReLU, LeakyReLU, SiLU và GELU để đo thay đổi validation AUC và macro F1.
+2. **Tìm kiếm kiến trúc.** Chạy GA và Random Search với `--activation-aware` để thêm gene thứ 14 chọn activation dùng chung cho các residual block. Chạy thêm GA 13 gene dùng ReLU cố định. Ba lượt dùng cùng seed 42, batch size 16, ngân sách 60 kiến trúc và 20 epoch mỗi kiến trúc.
+3. **So sánh trên validation.** Chế độ `--hardware-aware` xếp Pareto theo ba mục tiêu là tăng macro AUC, giảm số tham số và giảm MACs. So GA 14 gene với Random Search để đánh giá cách tìm kiếm. So GA 14 gene với GA ReLU cố định để đánh giá việc mở rộng không gian gene.
+
+[Sơ đồ pipeline và kết quả thực nghiệm](results/hardware_aware/activation_search/README.md) · [Lệnh chạy](GUIDE.md#11-tìm-activation-cho-resnet)
+
+Lượt [NSGA-II ReLU batch 64](results/hardware_aware/activation_search/ga_relu_control/seed_42/summary.json) tái lập kết quả NSGA-II ba mục tiêu của nhóm. Lượt [ReLU batch 16](results/hardware_aware/activation_search/ga_relu_control_batch16/seed_42/summary.json) được dùng cho đối chứng trực tiếp với GA có gene activation. [Kế hoạch so sánh thuật toán](expansion_plan.md)
 
 ## Đánh giá cuối
 

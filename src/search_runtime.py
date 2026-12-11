@@ -7,13 +7,14 @@ import time
 
 from src.ga_search.nsga2 import DEFAULT_DIRECTIONS, HARDWARE_DIRECTIONS, dominates
 from src.model import architecture_cost, build_model, count_parameters
-from src.search_space import canonical_architecture
+from src.search_space import ACTIVATION_CHOICES, canonical_architecture
 from src.train import DATA_PATH, load_data, resolve_device, set_seed, train_model
 
 
 SEARCH_EPOCHS = 20
 SEARCH_SCHEDULER_STEP = 15
 HARDWARE_RESULTS = "hardware_aware"
+ACTIVATION_RESULTS = "activation_search"
 HARDWARE_OBJECTIVES = ("val_macro_auc_ovr", "parameter_count", "macs")
 HARDWARE_CACHE_VERSION = 4
 MAC_CONVENTION = "conv2d_linear_macs_per_64x64_rgb_image_no_bias"
@@ -27,7 +28,8 @@ def save_json(path, value):
 
 class SearchEvaluator:
     def __init__(self, args, *, experiment: str, label: str, search_config: dict,
-                 hardware_aware: bool = False) -> None:
+                 hardware_aware: bool = False, activation_aware: bool = False,
+                 batch_size: int = 64) -> None:
         self.args = args
         self.experiment = experiment
         self.label = label
@@ -38,10 +40,13 @@ class SearchEvaluator:
         self.loaded_data = load_data(DATA_PATH)
         digest = hashlib.sha256()
         for dataset in self.loaded_data[:2]:
-            for tensor in dataset.tensors:
-                digest.update(tensor.numpy().tobytes())
+            # Match the existing cache fingerprint without materializing all float images.
+            for start in range(0, len(dataset), 128):
+                images, _ = dataset[start:start + 128]
+                digest.update(images.numpy().tobytes())
+            digest.update(dataset.tensors[1].numpy().tobytes())
         self.config = {
-            "epochs": args.epochs, "learning_rate": 0.001, "batch_size": 64,
+            "epochs": args.epochs, "learning_rate": 0.001, "batch_size": batch_size,
             "optimizer": "Adam", "seed": args.seed, "device": str(self.device),
             "scheduler": {
                 "name": "StepLR", "step_size": SEARCH_SCHEDULER_STEP, "gamma": 0.1,
@@ -56,6 +61,11 @@ class SearchEvaluator:
                 "training_version": HARDWARE_CACHE_VERSION,
                 "objectives": dict(zip(HARDWARE_OBJECTIVES, self.directions)),
                 "mac_convention": MAC_CONVENTION,
+            })
+        if activation_aware:
+            self.config.update({
+                "architecture_space": "resnet_residual_activation_v1",
+                "activation_choices": list(ACTIVATION_CHOICES),
             })
         self.run_config = {**self.config, **search_config}
         self.output = args.output_dir / f"seed_{args.seed}"
@@ -93,7 +103,7 @@ class SearchEvaluator:
             if self.hardware_aware:
                 _, macs = architecture_cost(architecture)
             metrics, history, runtime = train_model(
-                model, self.loaded_data, learning_rate=0.001, batch_size=64,
+                model, self.loaded_data, learning_rate=0.001, batch_size=self.config["batch_size"],
                 optimizer_name="Adam", epochs=self.args.epochs, seed=seed,
                 device=self.device, scheduler_step_size=SEARCH_SCHEDULER_STEP,
             )
