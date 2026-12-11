@@ -1,0 +1,22 @@
+{
+  "method": "surrogate",
+  "architecture_sha256": "5ea3f3283079bc64da567f4e389d2fb8cde638a2a1d9b573c935ad3ce3e9060b",
+  "cpu": "o3",
+  "test_index": 0,
+  "sim_ticks": 7097522229,
+  "sim_freq": 1000000000000,
+  "sim_instructions": 52049323,
+  "inference_ms": 7.097522229,
+  "test_macro_auc_ovr": 0.9355035443311804,
+  "parameters": 427799,
+  "macs": 175833984,
+  "logits": [
+    -5.6337986,
+    -4.4366293,
+    -1.35528147,
+    -4.35555077,
+    -1.10848188,
+    3.82304263,
+    -2.88919735
+  ]
+}

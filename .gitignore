@@ -3,3 +3,11 @@ __pycache__
 data
 *.xlsx
 PROJECT_IDEA_OUTLINE.md
+
+# Transient gem5 benchmark artifacts
+/results/hardware_aware/test_eval_all_fronts/gem5_pi5/export/
+/results/hardware_aware/test_eval_all_fronts/gem5_pi5/**/config.ini
+/results/hardware_aware/test_eval_all_fronts/gem5_pi5/**/config.json
+/results/hardware_aware/test_eval_all_fronts/gem5_pi5/**/citations.bib
+/results/hardware_aware/test_eval_all_fronts/gem5_pi5/**/conversion.log
+/results/hardware_aware/test_eval_all_fronts/gem5_pi5/**/simulator.log

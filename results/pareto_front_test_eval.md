@@ -4,6 +4,26 @@ Tất cả kết quả dùng seed 42. Mã front là SHA-256 đầy đủ của J
 
 Cả ba cột AUC đều dùng macro OvR. Valid AUC (search) là điểm validation ghi khi tìm kiến trúc. Valid AUC (mô hình test) là điểm validation ghi trong kết quả của mô hình được đánh giá trên tập test.
 
+## Pareto front theo kết quả test hardware-aware
+
+Lọc theo ba mục tiêu: tối đa hóa Test macro AUC OvR, tối thiểu hóa số tham số và MACs. Một lượt test bị loại khi có lượt khác ít nhất ngang bằng ở cả ba mục tiêu và tốt hơn ở ít nhất một mục tiêu. AUC dùng giá trị đầy đủ trong JSON để lọc và hiển thị 6 chữ số thập phân.
+
+Xét 32 lượt test hardware-aware ban đầu của GA, MOEA/D, Random và Surrogate với seed 42. Các bản lưu trùng theo vai trò chọn mẫu được tính một lần.
+
+| Phương pháp | Mã kiến trúc / JSON | Test AUC ↑ | Tham số ↓ | MACs ↓ |
+|---|---|---:|---:|---:|
+| Random | [`a56a6f3b364c`](hardware_aware/test_eval/seed_42/random/random_pareto_a56a6f3b364c641baa50c91362a219dec9ba1bf31b8b50758bedd0a3ade9ed21/seed_42/result.json) | 0.942952 | 8,911,303 | 1,908,149,760 |
+| Random | [`3373083139c8`](hardware_aware/test_eval/seed_42/random/random_pareto_3373083139c889ea72391a9feacae249a7bd316dca1e1ce5acb5e6a7b4b3fe58/seed_42/result.json) | 0.940089 | 5,820,743 | 2,828,796,800 |
+| Surrogate | [`48557b41a887`](hardware_aware/test_eval/seed_42/surrogate/surrogate_pareto_48557b41a887b64374d12248af7d425eb2d557b85d695bef43187a174e18efd1/seed_42/result.json) | 0.938815 | 1,222,151 | 1,794,900,864 |
+| MOEA/D | [`c888593ab6df`](hardware_aware/test_eval/seed_42/moead/moead_pareto_c888593ab6dff9c1ded5bcea1341fbea2c0406630de6fd7f44ec2bbe222701f9/seed_42/result.json) | 0.938265 | 870,567 | 409,338,752 |
+| MOEA/D | [`3e2b297a9363`](hardware_aware/test_eval/seed_42/moead/moead_pareto_3e2b297a93637481f074bc4cdef2c3e9de0d557094e787b861ffbde484120e42/seed_42/result.json) | 0.937929 | 796,583 | 333,841,280 |
+| MOEA/D | [`53a00827992b`](hardware_aware/test_eval/seed_42/moead/moead_pareto_53a00827992b4371d7a5c50a664c68c0eb48ed8dbc1629212901d43e035b61a3/seed_42/result.json) | 0.936254 | 487,047 | 406,586,240 |
+| GA | [`af7356ed6121`](hardware_aware/test_eval/seed_42/ga/ga_pareto_af7356ed6121a8ab091ff025ae561e3966d1c064c91931c6eb030293d8c5fa6c/seed_42/result.json) | 0.935971 | 895,255 | 238,748,544 |
+| Surrogate | [`5ea3f3283079`](hardware_aware/test_eval/seed_42/surrogate/surrogate_pareto_5ea3f3283079bc64da567f4e389d2fb8cde638a2a1d9b573c935ad3ce3e9060b/seed_42/result.json) | 0.935504 | 427,799 | 175,833,984 |
+| Surrogate | [`36550dda5a83`](hardware_aware/test_eval/seed_42/surrogate/surrogate_pareto_36550dda5a83a306fdba0713c711ffea9ce259f229677716445aba6d0b8a3f8a/seed_42/result.json) | 0.933159 | 365,031 | 166,069,120 |
+| Surrogate | [`3fcf4d5deb06`](hardware_aware/test_eval/seed_42/surrogate/surrogate_pareto_3fcf4d5deb061d9e9a6f9f8eed767fb1b373a5be73041aa209b9565ffdaea3d4/seed_42/result.json) | 0.926997 | 728,919 | 161,153,920 |
+| Surrogate | [`bf784b9afc60`](hardware_aware/test_eval/seed_42/surrogate/surrogate_pareto_bf784b9afc60e1fac2d80b3fd87ac6ef3c93167ee25dc02bee5f4a8a8e8641ae/seed_42/result.json) | 0.926825 | 308,439 | 64,684,928 |
+
 ## Hardware-aware
 
 ### GA (5)
