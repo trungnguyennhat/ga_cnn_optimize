@@ -358,6 +358,8 @@ Xem [bảng so sánh và dữ liệu seed 42](results/hardware_aware/activation_
 
 ## 12. SPEA2 tìm kiến trúc ResNet
 
+[Hướng dẫn chạy SPEA2 từ đầu trên Windows](SPEA2.md).
+
 SPEA2 dùng không gian 13 gene với ReLU cố định và ba mục tiêu là tăng validation macro AUC, giảm số tham số và giảm MACs. Mỗi vòng chấm chung quần thể mới và archive bằng độ lấn át Pareto và mật độ nghiệm. Với phép đo mật độ, chuẩn hóa từng mục tiêu theo min–max của các cá thể đang xét. Archive ưu tiên nghiệm không bị lấn át, bổ sung nghiệm có điểm tốt khi còn chỗ và loại bớt các điểm gần nhau khi đầy. Mỗi cha mẹ được chọn bằng tournament hai cá thể trong archive. Lai ghép và đột biến dùng cùng xác suất với NSGA-II.
 
 Chạy thử một epoch và bốn kiến trúc. Kết quả thử nằm riêng trên ổ D.
