@@ -58,7 +58,7 @@ Lệnh đầu kiểm tra pipeline với model ít MACs nhất. Lệnh thứ hai 
 
 ## Kết quả mô phỏng O3
 
-Độ trễ và số lệnh mô phỏng được đo trong một lần gọi ncnn `extract` sau khi mô hình và ảnh đã được nạp. Độ trễ tính bằng `1000 × simTicks / simFreq` từ khối thống kê ghi ngay sau lần gọi. Test AUC trong bảng là macro AUC OvR đã lưu từ lần đánh giá trên tập test. Mỗi mô hình có `benchmark.json`, `simulator.log`, `conversion.log`, `stats.txt` và cấu hình gem5 trong thư mục kết quả. [CSV tổng hợp](../../results/hardware_aware/test_eval_all_fronts/gem5_pi5/o3/0/summary.csv) · [Tài liệu m5ops](https://www.gem5.org/documentation/general_docs/m5ops/)
+Độ trễ và số lệnh mô phỏng được đo trong một lần gọi ncnn `extract` sau khi mô hình và ảnh đã được nạp. Độ trễ tính bằng `1000 × simTicks / simFreq` từ khối thống kê ghi ngay sau lần gọi. Test AUC trong bảng là macro AUC OvR đã lưu từ lần đánh giá trên tập test. Mỗi mô hình có `benchmark.json` và `stats.txt` trong thư mục kết quả. [CSV tổng hợp](../../results/hardware_aware/test_eval_all_fronts/gem5_pi5/o3/0/summary.csv) · [Tài liệu m5ops](https://www.gem5.org/documentation/general_docs/m5ops/)
 
 Bảng liệt kê đủ 11 kiến trúc theo độ trễ tăng dần, với mã SHA-256 rút gọn còn 12 ký tự.
 
@@ -75,6 +75,32 @@ Bảng liệt kê đủ 11 kiến trúc theo độ trễ tăng dần, với mã 
 | Surrogate | `48557b41a887` | 56,251 | 539.816.711 | 0,938815 | 1.222.151 | 1.794.900.864 |
 | Random | `a56a6f3b364c` | 70,458 | 449.325.431 | 0,942952 | 8.911.303 | 1.908.149.760 |
 | Random | `3373083139c8` | 89,173 | 688.792.472 | 0,940089 | 5.820.743 | 2.828.796.800 |
+
+## Kết quả CPU và DRAM mô phỏng O3
+
+Kết quả của 11 kiến trúc trên một nhân ARM O3 và 4 GiB DDR4, theo thứ tự độ trễ tăng dần. Các bộ đếm được reset trước và ghi ngay sau một lần gọi ncnn `extract`. Độ trễ và số lệnh của cùng lần đo nằm trong bảng phía trên.
+
+| Mã kiến trúc | Chu kỳ CPU | Chu kỳ CPU idle | Chu kỳ CPU không idle (%) | IPC | CPI | Đọc DRAM (MiB) | Ghi DRAM (MiB) | Băng thông đọc (MiB/s) | Băng thông ghi (MiB/s) | Mức sử dụng bus DRAM (%) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `bf784b9afc60` | 10.111.048 | 94.493 | 99,07 | 1,342 | 0,745 | 20,33 | 9,45 | 4.822,47 | 2.241,75 | 38,47 |
+| `3fcf4d5deb06` | 17.009.674 | 112.917 | 99,34 | 2,456 | 0,407 | 27,84 | 9,69 | 3.924,43 | 1.365,99 | 28,83 |
+| `5ea3f3283079` | 17.020.442 | 104.841 | 99,38 | 3,058 | 0,327 | 18,44 | 8,58 | 2.597,64 | 1.208,35 | 20,74 |
+| `af7356ed6121` | 20.410.663 | 96.163 | 99,53 | 3,165 | 0,316 | 20,50 | 8,68 | 2.408,49 | 1.020,20 | 18,66 |
+| `36550dda5a83` | 21.121.289 | 105.211 | 99,50 | 1,252 | 0,799 | 44,91 | 19,99 | 5.098,79 | 2.269,43 | 40,14 |
+| `3e2b297a9363` | 35.714.485 | 112.614 | 99,68 | 1,813 | 0,552 | 72,66 | 24,17 | 4.879,04 | 1.622,72 | 35,40 |
+| `53a00827992b` | 39.381.554 | 104.521 | 99,73 | 1,234 | 0,811 | 90,83 | 31,03 | 5.531,17 | 1.889,73 | 40,46 |
+| `c888593ab6df` | 42.214.278 | 114.062 | 99,73 | 1,715 | 0,583 | 90,56 | 29,07 | 5.144,19 | 1.651,39 | 36,98 |
+| `48557b41a887` | 134.893.327 | 82.318 | 99,94 | 4,002 | 0,250 | 119,12 | 24,19 | 2.117,69 | 430,02 | 13,90 |
+| `a56a6f3b364c` | 168.963.293 | 82.683 | 99,95 | 2,659 | 0,376 | 282,88 | 57,39 | 4.014,84 | 814,60 | 26,33 |
+| `3373083139c8` | 213.844.862 | 103.556 | 99,95 | 3,221 | 0,310 | 358,14 | 43,52 | 4.016,21 | 488,01 | 24,54 |
+
+- **Chu kỳ CPU** là số chu kỳ của nhân ARM mô phỏng trong một lần `extract`. Với cùng xung nhịp 2,4 GHz, ít chu kỳ hơn tương ứng với thời gian suy luận ngắn hơn.
+- **Chu kỳ CPU idle** đếm thời gian nhân ở trạng thái rỗi và gem5 không lập lịch cho nhân chạy. **Chu kỳ CPU không idle (%)** được tính bằng `100 × (1 − idleCycles / numCycles)`. Tỷ lệ này vẫn tính những chu kỳ pipeline bị stall, chẳng hạn khi chờ dữ liệu, nên có thể gần 100% ngay cả khi nhiều chu kỳ không hoàn tất lệnh nào.
+- **IPC** là số lệnh kiến trúc hoàn tất trung bình mỗi chu kỳ. **CPI** là số chu kỳ trung bình trên mỗi lệnh. CPU O3 có thể hoàn tất nhiều lệnh trong một chu kỳ, nên IPC có thể lớn hơn 1 và CPI nhỏ hơn 1. IPC cao hơn vẫn có thể đi kèm độ trễ dài hơn nếu mô hình cần thực thi nhiều lệnh hơn.
+- **Đọc DRAM và ghi DRAM (MiB)** là tổng lượng dữ liệu truyền theo mỗi chiều trong khoảng đo. Đọc lặp lại cùng một vùng nhớ vẫn làm tăng lưu lượng. Dung lượng RAM cấu hình là 4 GiB cho cả 11 mô hình. Mức RAM resident và đỉnh bộ nhớ cấp phát của từng mô hình chưa được đo.
+- **Băng thông đọc và ghi (MiB/s)** là lưu lượng tương ứng chia cho thời gian mô phỏng của lần `extract`. **Mức sử dụng bus DRAM (%)** là tỷ lệ băng thông đọc và ghi cộng lại so với băng thông đỉnh lý thuyết của bus dữ liệu DRAM theo bộ đếm gem5.
+
+Ví dụ, `bf784b9afc60` dùng khoảng 10,11 triệu chu kỳ và đạt 1,342 lệnh mỗi chu kỳ. Trong 4,216 ms mô phỏng, lượt suy luận đọc 20,33 MiB và ghi 9,45 MiB, tương ứng với băng thông trung bình khoảng 4.822 MiB/s khi đọc và 2.242 MiB/s khi ghi.
 
 ## Nhận xét
 
