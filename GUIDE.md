@@ -355,3 +355,31 @@ Chạy GA ReLU cố định với cùng cấu hình để đối chứng tác đ
 ```
 
 Xem [bảng so sánh và dữ liệu seed 42](results/hardware_aware/activation_search/README.md).
+
+## 12. SPEA2 tìm kiến trúc ResNet
+
+[Hướng dẫn chạy SPEA2 từ đầu trên Windows](SPEA2.md).
+
+SPEA2 dùng không gian 13 gene với ReLU cố định và ba mục tiêu là tăng validation macro AUC, giảm số tham số và giảm MACs. Mỗi vòng chấm chung quần thể mới và archive bằng độ lấn át Pareto và mật độ nghiệm. Với phép đo mật độ, chuẩn hóa từng mục tiêu theo min–max của các cá thể đang xét. Archive ưu tiên nghiệm không bị lấn át, bổ sung nghiệm có điểm tốt khi còn chỗ và loại bớt các điểm gần nhau khi đầy. Mỗi cha mẹ được chọn bằng tournament hai cá thể trong archive. Lai ghép và đột biến dùng cùng xác suất với NSGA-II.
+
+Chạy thử một epoch và bốn kiến trúc. Kết quả thử nằm riêng trên ổ D.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.spea2_search.run_search --seed 42 --budget 4 --epochs 1 --population-size 2 --archive-size 2 --batch-size 16 --device cuda --output-dir 'D:\ga_cnn_results\spea2_smoke'
+```
+
+Chạy batch 16 để so trực tiếp với NSGA-II ReLU batch 16.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.spea2_search.run_search --seed 42 --budget 60 --epochs 20 --population-size 10 --archive-size 10 --batch-size 16 --device cuda --output-dir 'D:\ga_cnn_results\spea2_search'
+```
+
+Để so với NSGA-II ba mục tiêu và MOEA/D của nhóm, chạy batch 64 vào thư mục riêng:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.spea2_search.run_search --seed 42 --budget 60 --epochs 20 --population-size 10 --archive-size 10 --batch-size 64 --device cuda --output-dir 'D:\ga_cnn_results\spea2_batch64'
+```
+
+Nếu lượt chạy bị dừng, chạy lại cùng lệnh để đọc các bản ghi cache đã hoàn tất. `summary.json` lưu `selection_archive` dùng trong SPEA2 và `pareto_front` tính trên toàn bộ ứng viên đã đánh giá. Trường `best_compact` là kiến trúc có AUC cao nhất trong nhóm dưới 1 triệu tham số và dưới 500 triệu MACs, hoặc `null` khi chưa tìm được kiến trúc đạt cả hai giới hạn. Kết quả dùng tập validation của seed đã chọn.
+
+[Kết quả SPEA2 batch 16](results/hardware_aware/spea2_search/README.md)
