@@ -1,0 +1,62 @@
+{
+  "selected_trial_by_validation": 2,
+  "results": [
+    {
+      "trial": 2,
+      "checkpoint": "results\\hardware_aware\\ga_hyperparameter\\seed_42\\7aa04117b2b0d526a3fb905e9548522bea6bfa625a8af771c510eae46c95834c\\run_20261212_100227_682110\\trial_2.pt",
+      "best_epoch": 21,
+      "hyperparameters": {
+        "learning_rate": 0.001,
+        "weight_decay": 0.01,
+        "class_weight_alpha": 0.0
+      },
+      "val_macro_auc_ovr": 0.9419089985807786,
+      "test_metrics": {
+        "test_loss": 0.5983306985543553,
+        "test_accuracy": 0.7845386533665836,
+        "test_macro_precision": 0.6369990177994735,
+        "test_macro_recall": 0.5480581362308412,
+        "test_macro_f1": 0.5686797808189219,
+        "test_macro_auc_ovr": 0.9364543098900048
+      }
+    },
+    {
+      "trial": 14,
+      "checkpoint": "results\\hardware_aware\\ga_hyperparameter\\seed_42\\7aa04117b2b0d526a3fb905e9548522bea6bfa625a8af771c510eae46c95834c\\run_20261212_100227_682110\\trial_14.pt",
+      "best_epoch": 16,
+      "hyperparameters": {
+        "learning_rate": 0.0001937942222636869,
+        "weight_decay": 1.1885905298319068e-05,
+        "class_weight_alpha": 0.3422713594000164
+      },
+      "val_macro_auc_ovr": 0.9413794485189264,
+      "test_metrics": {
+        "test_loss": 0.6121689467656047,
+        "test_accuracy": 0.774064837905237,
+        "test_macro_precision": 0.5871329223071508,
+        "test_macro_recall": 0.5404590429841722,
+        "test_macro_f1": 0.5447684272276987,
+        "test_macro_auc_ovr": 0.934610042779125
+      }
+    },
+    {
+      "trial": 4,
+      "checkpoint": "results\\hardware_aware\\ga_hyperparameter\\seed_42\\7aa04117b2b0d526a3fb905e9548522bea6bfa625a8af771c510eae46c95834c\\run_20261212_100227_682110\\trial_4.pt",
+      "best_epoch": 16,
+      "hyperparameters": {
+        "learning_rate": 0.0008800572293127846,
+        "weight_decay": 1.1885905298319068e-05,
+        "class_weight_alpha": 0.13751465918455963
+      },
+      "val_macro_auc_ovr": 0.9363015982454982,
+      "test_metrics": {
+        "test_loss": 0.6585481378651616,
+        "test_accuracy": 0.7531172069825436,
+        "test_macro_precision": 0.6485009522364885,
+        "test_macro_recall": 0.5391953555851197,
+        "test_macro_f1": 0.5538919354055452,
+        "test_macro_auc_ovr": 0.929155812301455
+      }
+    }
+  ]
+}

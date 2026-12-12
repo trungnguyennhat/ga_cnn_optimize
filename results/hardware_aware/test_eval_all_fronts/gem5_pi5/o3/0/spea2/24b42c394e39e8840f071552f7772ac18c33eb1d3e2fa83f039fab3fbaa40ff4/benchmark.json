@@ -1,0 +1,22 @@
+{
+  "method": "spea2",
+  "architecture_sha256": "24b42c394e39e8840f071552f7772ac18c33eb1d3e2fa83f039fab3fbaa40ff4",
+  "cpu": "o3",
+  "test_index": 0,
+  "sim_ticks": 34238680299,
+  "sim_freq": 1000000000000,
+  "sim_instructions": 252120266,
+  "inference_ms": 34.238680299,
+  "test_macro_auc_ovr": 0.9420222692509099,
+  "parameters": 3124903,
+  "macs": 872810240,
+  "logits": [
+    -8.24532127,
+    -5.10053921,
+    -2.37397027,
+    -6.40406322,
+    -1.81943178,
+    5.09369612,
+    -3.17850685
+  ]
+}

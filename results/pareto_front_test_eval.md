@@ -8,12 +8,12 @@ Cả ba cột AUC đều dùng macro OvR. Valid AUC (search) là điểm validat
 
 Lọc theo ba mục tiêu: tối đa hóa Test macro AUC OvR, tối thiểu hóa số tham số và MACs. Một lượt test bị loại khi có lượt khác ít nhất ngang bằng ở cả ba mục tiêu và tốt hơn ở ít nhất một mục tiêu. AUC dùng giá trị đầy đủ trong JSON để lọc và hiển thị 6 chữ số thập phân.
 
-Xét 32 lượt test hardware-aware ban đầu của GA, MOEA/D, Random và Surrogate với seed 42. Các bản lưu trùng theo vai trò chọn mẫu được tính một lần.
+Xét 40 lượt test hardware-aware ban đầu với seed 42, gồm 32 lượt của GA, MOEA/D, Random và Surrogate cùng 8 lượt của SPEA2 batch 64. Các bản lưu trùng theo vai trò chọn mẫu được tính một lần. Bảng gồm 11 điểm Pareto.
 
 | Phương pháp | Mã kiến trúc / JSON | Test AUC ↑ | Tham số ↓ | MACs ↓ |
 |---|---|---:|---:|---:|
 | Random | [`a56a6f3b364c`](hardware_aware/test_eval/seed_42/random/random_pareto_a56a6f3b364c641baa50c91362a219dec9ba1bf31b8b50758bedd0a3ade9ed21/seed_42/result.json) | 0.942952 | 8,911,303 | 1,908,149,760 |
-| Random | [`3373083139c8`](hardware_aware/test_eval/seed_42/random/random_pareto_3373083139c889ea72391a9feacae249a7bd316dca1e1ce5acb5e6a7b4b3fe58/seed_42/result.json) | 0.940089 | 5,820,743 | 2,828,796,800 |
+| SPEA2 batch 64 | [`24b42c394e39`](hardware_aware/test_eval/seed_42/spea2_batch64/spea2_pareto_24b42c394e39e8840f071552f7772ac18c33eb1d3e2fa83f039fab3fbaa40ff4/seed_42/result.json) | 0.942022 | 3,124,903 | 872,810,240 |
 | Surrogate | [`48557b41a887`](hardware_aware/test_eval/seed_42/surrogate/surrogate_pareto_48557b41a887b64374d12248af7d425eb2d557b85d695bef43187a174e18efd1/seed_42/result.json) | 0.938815 | 1,222,151 | 1,794,900,864 |
 | MOEA/D | [`c888593ab6df`](hardware_aware/test_eval/seed_42/moead/moead_pareto_c888593ab6dff9c1ded5bcea1341fbea2c0406630de6fd7f44ec2bbe222701f9/seed_42/result.json) | 0.938265 | 870,567 | 409,338,752 |
 | MOEA/D | [`3e2b297a9363`](hardware_aware/test_eval/seed_42/moead/moead_pareto_3e2b297a93637481f074bc4cdef2c3e9de0d557094e787b861ffbde484120e42/seed_42/result.json) | 0.937929 | 796,583 | 333,841,280 |
@@ -77,6 +77,21 @@ Xét 32 lượt test hardware-aware ban đầu của GA, MOEA/D, Random và Surr
 | [`bf784b9afc60e1fac2d80b3fd87ac6ef3c93167ee25dc02bee5f4a8a8e8641ae`](hardware_aware/test_eval/seed_42/surrogate/surrogate_pareto_bf784b9afc60e1fac2d80b3fd87ac6ef3c93167ee25dc02bee5f4a8a8e8641ae/seed_42/result.json) | pareto_front | 0.936153 | 0.933502 | 0.926825 | 0.754613 | 0.453732 | 0.493961 | 0.446080 | 0.657697 | 308,439 | 64,684,928 | 19 | 1,1,1,1 / 16,32,64,128 / 3,3,3,3 / 0.5 |
 | [`841e1042c921511c04b221a787784faf6aaf6129b4caa46cde129fdf842a1e72`](hardware_aware/test_eval/seed_42/surrogate/surrogate_pareto_841e1042c921511c04b221a787784faf6aaf6129b4caa46cde129fdf842a1e72/seed_42/result.json) | pareto_front | 0.942772 | 0.930642 | 0.926090 | 0.765087 | 0.509030 | 0.719223 | 0.476332 | 0.650856 | 1,496,967 | 562,824,064 | 13 | 1,3,1,1 / 64,32,128,128 / 3,3,5,5 / 0.3 |
 | [`4c9602d5d32c0fa7ddad3d3ce155cdd425391158e06899494c1748da3ee8beba`](hardware_aware/test_eval/seed_42/surrogate/surrogate_pareto_4c9602d5d32c0fa7ddad3d3ce155cdd425391158e06899494c1748da3ee8beba/seed_42/result.json) | pareto_front | 0.939150 | 0.931904 | 0.922826 | 0.749626 | 0.493807 | 0.529905 | 0.473244 | 0.648622 | 1,139,031 | 266,011,520 | 12 | 1,2,3,2 / 16,32,64,128 / 5,3,5,3 / 0.2 |
+
+### SPEA2 batch 64 (8)
+
+Cả 8 kiến trúc từ [Pareto front của lượt search](hardware_aware/spea2_search/spea2_batch64/seed_42/summary.json) đã được đánh giá trên tập test.
+
+| Mã front / JSON gốc | Lượt test | Valid AUC (search) | Valid AUC (mô hình test) | Test AUC | Accuracy | Macro F1 | Macro precision | Macro recall | Loss | Tham số | MACs | Epoch tốt nhất | Kiến trúc |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| [`24b42c394e39e8840f071552f7772ac18c33eb1d3e2fa83f039fab3fbaa40ff4`](hardware_aware/test_eval/seed_42/spea2_batch64/spea2_pareto_24b42c394e39e8840f071552f7772ac18c33eb1d3e2fa83f039fab3fbaa40ff4/seed_42/result.json) | pareto_front | 0.944601 | 0.947551 | 0.942022 | 0.785536 | 0.560543 | 0.649698 | 0.539471 | 0.568669 | 3,124,903 | 872,810,240 | 22 | 1,1,2,1 / 32,128,64,256 / 3,5,5,5 / 0.5 |
+| [`79dfd468130322b79f7bcddffa2bc3e44f8b7b3309aeb80856a2be15ef713bf8`](hardware_aware/test_eval/seed_42/spea2_batch64/spea2_pareto_79dfd468130322b79f7bcddffa2bc3e44f8b7b3309aeb80856a2be15ef713bf8/seed_42/result.json) | pareto_front | 0.944709 | 0.939497 | 0.935779 | 0.788529 | 0.603914 | 0.662187 | 0.580890 | 0.619130 | 6,499,719 | 1,733,034,880 | 21 | 1,1,2,1 / 64,32,256,128 / 3,3,5,5 / 0.1 |
+| [`e14ef080acbad0850bab5dad8dc210e063a12e7cdc2ea48bce313e9e7fdb0306`](hardware_aware/test_eval/seed_42/spea2_batch64/spea2_pareto_e14ef080acbad0850bab5dad8dc210e063a12e7cdc2ea48bce313e9e7fdb0306/seed_42/result.json) | pareto_front | 0.942459 | 0.940091 | 0.934900 | 0.779052 | 0.548530 | 0.693482 | 0.519092 | 0.614767 | 852,199 | 212,206,464 | 22 | 1,1,1,1 / 32,32,64,128 / 3,5,5,5 / 0.5 |
+| [`5dab8cd2851de4818b769e72393b70738df957a491553ecaa39d024c692bd775`](hardware_aware/test_eval/seed_42/spea2_batch64/spea2_pareto_5dab8cd2851de4818b769e72393b70738df957a491553ecaa39d024c692bd775/seed_42/result.json) | pareto_front | 0.943701 | 0.940823 | 0.933985 | 0.789027 | 0.581256 | 0.680724 | 0.546865 | 0.603216 | 2,452,967 | 689,308,544 | 21 | 1,2,1,1 / 32,32,256,128 / 3,5,5,3 / 0.1 |
+| [`baa1fc312c3eb06a9cafa1960834ebc32d6fb3dc35a4505d5dbcb281569fe7da`](hardware_aware/test_eval/seed_42/spea2_batch64/spea2_pareto_baa1fc312c3eb06a9cafa1960834ebc32d6fb3dc35a4505d5dbcb281569fe7da/seed_42/result.json) | pareto_front | 0.938482 | 0.937605 | 0.932231 | 0.762594 | 0.479782 | 0.502993 | 0.483971 | 0.617902 | 819,431 | 178,652,032 | 16 | 1,1,1,1 / 32,32,64,128 / 3,3,5,5 / 0.5 |
+| [`7aa04117b2b0d526a3fb905e9548522bea6bfa625a8af771c510eae46c95834c`](hardware_aware/test_eval/seed_42/spea2_batch64/spea2_pareto_7aa04117b2b0d526a3fb905e9548522bea6bfa625a8af771c510eae46c95834c/seed_42/result.json) | pareto_front | 0.942673 | 0.942330 | 0.929467 | 0.771571 | 0.542439 | 0.685462 | 0.514577 | 0.617615 | 903,527 | 264,635,264 | 21 | 1,2,1,1 / 32,32,64,128 / 3,5,5,5 / 0.3 |
+| [`841e1042c921511c04b221a787784faf6aaf6129b4caa46cde129fdf842a1e72`](hardware_aware/test_eval/seed_42/spea2_batch64/spea2_pareto_841e1042c921511c04b221a787784faf6aaf6129b4caa46cde129fdf842a1e72/seed_42/result.json) | pareto_front | 0.942772 | 0.930642 | 0.926090 | 0.765087 | 0.509030 | 0.719223 | 0.476332 | 0.650856 | 1,496,967 | 562,824,064 | 13 | 1,3,1,1 / 64,32,128,128 / 3,3,5,5 / 0.3 |
+| [`51a60b71cba4e7722cc4141f2c76366162ac0e676633643d8a74766776242067`](hardware_aware/test_eval/seed_42/spea2_batch64/spea2_pareto_51a60b71cba4e7722cc4141f2c76366162ac0e676633643d8a74766776242067/seed_42/result.json) | pareto_front | 0.938300 | 0.933486 | 0.924029 | 0.742145 | 0.517813 | 0.565057 | 0.526547 | 0.673206 | 327,911 | 128,320,384 | 17 | 1,1,1,1 / 32,32,64,128 / 3,3,3,3 / 0.1 |
 
 ## Hardware-aware sau khi huấn luyện lại với siêu tham số GA
 

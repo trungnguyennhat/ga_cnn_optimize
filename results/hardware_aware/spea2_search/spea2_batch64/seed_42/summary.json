@@ -1,0 +1,2709 @@
+{
+  "experiment": "spea2_search",
+  "config": {
+    "epochs": 20,
+    "learning_rate": 0.001,
+    "batch_size": 64,
+    "optimizer": "Adam",
+    "seed": 42,
+    "device": "cuda",
+    "scheduler": {
+      "name": "StepLR",
+      "step_size": 15,
+      "gamma": 0.1
+    },
+    "loss": "unweighted_cross_entropy",
+    "normalization": {
+      "mean": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "std": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "architecture_space": "resnet_stage_channels_v1",
+    "train_val_sha256": "9b52e5af2a28cefe8ec8cfec61a346da000c433d23abdb650c2abe5585b41a7d",
+    "training_version": 4,
+    "objectives": {
+      "val_macro_auc_ovr": "max",
+      "parameter_count": "min",
+      "macs": "min"
+    },
+    "mac_convention": "conv2d_linear_macs_per_64x64_rgb_image_no_bias",
+    "budget": 60,
+    "population_size": 10,
+    "archive_size": 10,
+    "tournament_size": 2,
+    "crossover_rate": 0.8,
+    "mutation_probability": 0.15,
+    "distance_normalization": "min_max_over_population_and_archive"
+  },
+  "evaluations": 60,
+  "generations": 5,
+  "new_trainings": 60,
+  "cache_hits": 0,
+  "runtime_seconds": 11315.503963200004,
+  "selection_archive": [
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9426729681413366,
+      "parameter_count": 903527,
+      "pareto_rank": 0,
+      "crowding_distance": 0.37182551454469015,
+      "macs": 264635264,
+      "spea2_fitness": 0.45252096749439746
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9437014028322361,
+      "parameter_count": 2452967,
+      "pareto_rank": 0,
+      "crowding_distance": 0.7422665568516611,
+      "macs": 689308544,
+      "spea2_fitness": 0.46458450754396746
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "stage_channels": [
+          32,
+          128,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9446009772591769,
+      "parameter_count": 3124903,
+      "pareto_rank": 0,
+      "crowding_distance": 1.4633183285664035,
+      "macs": 872810240,
+      "spea2_fitness": 0.4518921264930738
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9384815364063465,
+      "parameter_count": 819431,
+      "pareto_rank": 0,
+      "crowding_distance": 0.7861688433706308,
+      "macs": 178652032,
+      "spea2_fitness": 0.4565083701285567
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9382998368613185,
+      "parameter_count": 327911,
+      "pareto_rank": 0,
+      "crowding_distance": null,
+      "macs": 128320384,
+      "spea2_fitness": 0.45252096749439746
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9424590844115578,
+      "parameter_count": 852199,
+      "pareto_rank": 0,
+      "crowding_distance": 0.7211742170164014,
+      "macs": 212206464,
+      "spea2_fitness": 0.4556438475466352
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9447090797434113,
+      "parameter_count": 6499719,
+      "pareto_rank": 0,
+      "crowding_distance": null,
+      "macs": 1733034880,
+      "spea2_fitness": 0.41818067738818215
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          3,
+          1,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9427722620767419,
+      "parameter_count": 1496967,
+      "pareto_rank": 0,
+      "crowding_distance": 0.6761534333840291,
+      "macs": 562824064,
+      "spea2_fitness": 0.4681030913649986
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0
+      },
+      "val_macro_auc_ovr": 0.9222874140308033,
+      "parameter_count": 1006935,
+      "pareto_rank": 1,
+      "crowding_distance": null,
+      "macs": 165348224,
+      "spea2_fitness": 3.3529184226160917
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9365943938625279,
+      "parameter_count": 1017063,
+      "pareto_rank": 1,
+      "crowding_distance": 0.7807717789157343,
+      "macs": 191234944,
+      "spea2_fitness": 5.440481510097914
+    }
+  ],
+  "pareto_front": [
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          3,
+          1,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9427722620767419,
+      "parameter_count": 1496967,
+      "pareto_rank": 0,
+      "crowding_distance": 0.6761534333840291,
+      "macs": 562824064
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9447090797434113,
+      "parameter_count": 6499719,
+      "pareto_rank": 0,
+      "crowding_distance": null,
+      "macs": 1733034880
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9382998368613185,
+      "parameter_count": 327911,
+      "pareto_rank": 0,
+      "crowding_distance": null,
+      "macs": 128320384
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9424590844115578,
+      "parameter_count": 852199,
+      "pareto_rank": 0,
+      "crowding_distance": 0.7211742170164014,
+      "macs": 212206464
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9384815364063465,
+      "parameter_count": 819431,
+      "pareto_rank": 0,
+      "crowding_distance": 0.7861688433706308,
+      "macs": 178652032
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9426729681413366,
+      "parameter_count": 903527,
+      "pareto_rank": 0,
+      "crowding_distance": 0.37182551454469015,
+      "macs": 264635264
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9437014028322361,
+      "parameter_count": 2452967,
+      "pareto_rank": 0,
+      "crowding_distance": 0.7422665568516611,
+      "macs": 689308544
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "stage_channels": [
+          32,
+          128,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9446009772591769,
+      "parameter_count": 3124903,
+      "pareto_rank": 0,
+      "crowding_distance": 1.4633183285664035,
+      "macs": 872810240
+    }
+  ],
+  "evaluated": [
+    {
+      "evaluation": 1,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\a85c417c19879c59e72deb92c054b195b47e1a52dc99c51ba0e349f8730aea97.json",
+      "best_auc_so_far": 0.9347896480827018,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 1,
+      "macs": 342229888,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0
+      },
+      "val_macro_auc_ovr": 0.9347896480827018,
+      "parameter_count": 1054183,
+      "pareto_rank": 2,
+      "crowding_distance": 0.369959715373106
+    },
+    {
+      "evaluation": 2,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\647f38b01a32b359dc49ddddb9eb8797736f64a48cc60c57de2dca9fa44e7697.json",
+      "best_auc_so_far": 0.9401132845447441,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 1535902592,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.0
+      },
+      "val_macro_auc_ovr": 0.9401132845447441,
+      "parameter_count": 4992391,
+      "pareto_rank": 5,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 3,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\da1e04c251495512232a30bcc6c22a50d7873dd90c8c7cc56518154a1810307a.json",
+      "best_auc_so_far": 0.9401623719457695,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 352716544,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          3,
+          2,
+          2
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.2
+      },
+      "val_macro_auc_ovr": 0.9401623719457695,
+      "parameter_count": 2375015,
+      "pareto_rank": 1,
+      "crowding_distance": 0.28715352420854884
+    },
+    {
+      "evaluation": 4,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\01b5048184315abe03f06744d9e98f5420960a76dbc794008d50fa80921adc29.json",
+      "best_auc_so_far": 0.9401623719457695,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 3363570560,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          3,
+          2,
+          1
+        ],
+        "stage_channels": [
+          64,
+          64,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9337020238805138,
+      "parameter_count": 7245127,
+      "pareto_rank": 6,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 5,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\3aab77e4092b5686d341bb899420932a31968b9521231b58f5e98be6ac855b25.json",
+      "best_auc_so_far": 0.9427722620767419,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 562824064,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          3,
+          1,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9427722620767419,
+      "parameter_count": 1496967,
+      "pareto_rank": 0,
+      "crowding_distance": 0.6761534333840291
+    },
+    {
+      "evaluation": 6,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\f037edb633e25bd6a7e64b2cd1c30617f32c448aef93394422051cb90054c2f7.json",
+      "best_auc_so_far": 0.9427722620767419,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 595986176,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          1,
+          2
+        ],
+        "stage_channels": [
+          32,
+          32,
+          256,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9395756588966863,
+      "parameter_count": 3197287,
+      "pareto_rank": 3,
+      "crowding_distance": 0.45630251612880307
+    },
+    {
+      "evaluation": 7,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\79e10dadb40dfe952e05e16c4473c036083611a6126f64fc783f7f96fc417de0.json",
+      "best_auc_so_far": 0.9427722620767419,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 2069628672,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          5
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9384547069585176,
+      "parameter_count": 13134215,
+      "pareto_rank": 7,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 8,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\78415bb386dd86d2e5e39ef53fd8a85323b6ffab2b60a17b2be489b510792e12.json",
+      "best_auc_so_far": 0.9427722620767419,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 2728136192,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          64,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          5,
+          5,
+          3
+        ],
+        "dropout": 0.2
+      },
+      "val_macro_auc_ovr": 0.9411438570259217,
+      "parameter_count": 12965447,
+      "pareto_rank": 5,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 9,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\c934892fb437ec2e960154cb651c339536aef5d622275c55691a8dda19071584.json",
+      "best_auc_so_far": 0.9427722620767419,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 4104916480,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          3,
+          3
+        ],
+        "stage_channels": [
+          64,
+          64,
+          256,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          5,
+          5,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.939393868230645,
+      "parameter_count": 22155719,
+      "pareto_rank": 7,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 10,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\b8a9026e3c40af2f4d5cab83b3bd210a5daf031bc7e65091df04ee52a3130a1b.json",
+      "best_auc_so_far": 0.9427722620767419,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 747307904,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9344840598789704,
+      "parameter_count": 3188311,
+      "pareto_rank": 4,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 11,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\5f20d63e51953a1ffe377ee2e75dc7a291066f52c45edb6600b9b32b3cfaab5e.json",
+      "best_auc_so_far": 0.9427722620767419,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 3870035456,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          3,
+          2
+        ],
+        "stage_channels": [
+          64,
+          64,
+          256,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9396739262506355,
+      "parameter_count": 17451975,
+      "pareto_rank": 6,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 12,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\fc1504c0a3def52db5eecf9e685342f1c102e52d62d32905a39428863dcfcffb.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 4,
+      "macs": 1733034880,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9447090797434113,
+      "parameter_count": 6499719,
+      "pareto_rank": 0,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 13,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\ac01ad6714956f3d3c537e48ce80c35726d4e9778dfe262206edaff9a3cf8ff9.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 4,
+      "macs": 1767638784,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          1,
+          3
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9427631822841963,
+      "parameter_count": 10846855,
+      "pareto_rank": 3,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 14,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\a596133135f67328cd535ed89d4e6f77cd61e8e1242b61830eda1e6928995966.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 4,
+      "macs": 1312556800,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          3,
+          1,
+          1
+        ],
+        "stage_channels": [
+          64,
+          64,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          3,
+          3
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.936661960606566,
+      "parameter_count": 1604423,
+      "pareto_rank": 2,
+      "crowding_distance": 0.7792989553933829
+    },
+    {
+      "evaluation": 15,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\5f9c6108f7f65d770917e73158bd68278570d9810d10bb2f221d98b52ea645f2.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 4,
+      "macs": 931922816,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          64,
+          32,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.2
+      },
+      "val_macro_auc_ovr": 0.9376337889584816,
+      "parameter_count": 3173255,
+      "pareto_rank": 3,
+      "crowding_distance": 0.6703524452558351
+    },
+    {
+      "evaluation": 16,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\a2241549d38f132649047cf33c8c6bd475f0b43e7a8b58980f389edf4549aaed.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1017063,
+      "pareto_size_so_far": 4,
+      "macs": 191234944,
+      "smallest_macs_so_far": 191234944,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9365943938625279,
+      "parameter_count": 1017063,
+      "pareto_rank": 1,
+      "crowding_distance": 0.7807717789157343
+    },
+    {
+      "evaluation": 17,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\e75648a8b54334a03a93300da42b866300cbdb977664adadfb1e63956afac414.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1017063,
+      "pareto_size_so_far": 5,
+      "macs": 291177344,
+      "smallest_macs_so_far": 191234944,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          5,
+          5,
+          3
+        ],
+        "dropout": 0.0
+      },
+      "val_macro_auc_ovr": 0.937794799245918,
+      "parameter_count": 1056087,
+      "pareto_rank": 1,
+      "crowding_distance": 0.3450723406726729
+    },
+    {
+      "evaluation": 18,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\015722c3f33ff9b8606645ad17595e0e43aeb57ea2ae853ec1a43e2d3a82c282.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1017063,
+      "pareto_size_so_far": 5,
+      "macs": 575406976,
+      "smallest_macs_so_far": 191234944,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.2
+      },
+      "val_macro_auc_ovr": 0.9424098832765537,
+      "parameter_count": 1508999,
+      "pareto_rank": 1,
+      "crowding_distance": 0.31718738020410725
+    },
+    {
+      "evaluation": 19,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\63d3ea4259015a2f30bae51f04146fd832562a566187b1716298b17d156d3470.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1017063,
+      "pareto_size_so_far": 5,
+      "macs": 411763584,
+      "smallest_macs_so_far": 191234944,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          3,
+          1
+        ],
+        "stage_channels": [
+          16,
+          128,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9356481703897447,
+      "parameter_count": 1135447,
+      "pareto_rank": 3,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 20,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\17786040ba5711187d8e4c4686c1d76f7fa1a18b2e1e1a36d871e918dfdb96ed.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1017063,
+      "pareto_size_so_far": 6,
+      "macs": 1050414592,
+      "smallest_macs_so_far": 191234944,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          2
+        ],
+        "stage_channels": [
+          64,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9430420556242451,
+      "parameter_count": 7908679,
+      "pareto_rank": 2,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 21,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\93a8bda0e66e6271017eefd5eb86b1469a818f9d07b3aca4ea9b5b809581ae50.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1006935,
+      "pareto_size_so_far": 7,
+      "macs": 165348224,
+      "smallest_macs_so_far": 165348224,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0
+      },
+      "val_macro_auc_ovr": 0.9222874140308033,
+      "parameter_count": 1006935,
+      "pareto_rank": 1,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 22,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\fd9aded28c8dc786e384688b3471ba8ea9616d992d80ebfecf1f31e2d7e2ee35.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1006935,
+      "pareto_size_so_far": 7,
+      "macs": 721159040,
+      "smallest_macs_so_far": 165348224,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          64,
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9372587608425078,
+      "parameter_count": 2758087,
+      "pareto_rank": 3,
+      "crowding_distance": 0.3245379548906719
+    },
+    {
+      "evaluation": 23,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\9b8887ce905be97cc7c69a0ab9b854434c433831cedff1ee7416b3522d0bf1b6.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1006935,
+      "pareto_size_so_far": 7,
+      "macs": 1922829824,
+      "smallest_macs_so_far": 165348224,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          64,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          3,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.939362727973928,
+      "parameter_count": 12646215,
+      "pareto_rank": 6,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 24,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\7d801d956c1de091809d0e1fcae661ba076510f2601bc2c6a247a5424c964282.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1006935,
+      "pareto_size_so_far": 7,
+      "macs": 2823553920,
+      "smallest_macs_so_far": 165348224,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          3,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9385144741543838,
+      "parameter_count": 9065095,
+      "pareto_rank": 6,
+      "crowding_distance": 1.640709376889415
+    },
+    {
+      "evaluation": 25,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\a82f882b7f0c62503faede76602261f9ef08ee4e4a50b19199670e0a6ca9264a.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1006935,
+      "pareto_size_so_far": 7,
+      "macs": 894174080,
+      "smallest_macs_so_far": 165348224,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9441575542744579,
+      "parameter_count": 3221895,
+      "pareto_rank": 1,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 26,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\989aded66fcacef94c26b7019d898f2a834aeed83970addd652885914ece7a8e.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1006935,
+      "pareto_size_so_far": 7,
+      "macs": 748424704,
+      "smallest_macs_so_far": 165348224,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          64,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9422365030896935,
+      "parameter_count": 3188039,
+      "pareto_rank": 2,
+      "crowding_distance": 0.771523693378922
+    },
+    {
+      "evaluation": 27,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\04a9dbed1117f59d86754807d85994519a69f4112f056171414fe195c2fa80e9.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1006935,
+      "pareto_size_so_far": 7,
+      "macs": 3000700416,
+      "smallest_macs_so_far": 165348224,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          16,
+          128,
+          128,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.940005191259873,
+      "parameter_count": 35808855,
+      "pareto_rank": 6,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 28,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\b7c9f01665e58606acce8babd78b5fcd7f594d345ce33fdef6d0acdfe06775d8.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1006935,
+      "pareto_size_so_far": 7,
+      "macs": 2269905792,
+      "smallest_macs_so_far": 165348224,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9433337213328705,
+      "parameter_count": 6630791,
+      "pareto_rank": 2,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 29,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\c0a9a8e99eecac4a581e1d61c1b6f0ec5f7ce32cecbd2d3a6bc8e77d0a99acb3.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1006935,
+      "pareto_size_so_far": 8,
+      "macs": 713753472,
+      "smallest_macs_so_far": 165348224,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          3,
+          1
+        ],
+        "stage_channels": [
+          16,
+          128,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          3
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9399798775180497,
+      "parameter_count": 1430359,
+      "pareto_rank": 1,
+      "crowding_distance": 0.2555849325045532
+    },
+    {
+      "evaluation": 30,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\de4452bc30dd4dcbea6ed94064b043337c4c267027d55d272990a58a6abb0c07.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 1006935,
+      "pareto_size_so_far": 8,
+      "macs": 665193984,
+      "smallest_macs_so_far": 165348224,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          2
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9424297810646268,
+      "parameter_count": 7700775,
+      "pareto_rank": 1,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 31,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\76afaab6455c5a3dc60082309d924fbdcd65954a5423ab4276991c62606cc0ea.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 6,
+      "macs": 128320384,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9382998368613185,
+      "parameter_count": 327911,
+      "pareto_rank": 0,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 32,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\01e76fda210f04bdb5979d819d4400a27e16eb2870bfcd847895f7847ae9d10f.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 7,
+      "macs": 732627840,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          3,
+          1
+        ],
+        "stage_channels": [
+          16,
+          128,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          3
+        ],
+        "dropout": 0.0
+      },
+      "val_macro_auc_ovr": 0.940176485235982,
+      "parameter_count": 1435031,
+      "pareto_rank": 1,
+      "crowding_distance": 0.2709805024007466
+    },
+    {
+      "evaluation": 33,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\ce60898f77c5959cd0be70a71a483da7331bb63dd3a77bf7a23a74f3e7be4a19.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 8,
+      "macs": 497419136,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          128,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9410296194253647,
+      "parameter_count": 2788135,
+      "pareto_rank": 1,
+      "crowding_distance": 0.49067014156446676
+    },
+    {
+      "evaluation": 34,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\e9c4518643d998313b5f0029a7e08f8bc7db6e8a61e64f000b4ae6da4d2c2dfc.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 5,
+      "macs": 212206464,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9424590844115578,
+      "parameter_count": 852199,
+      "pareto_rank": 0,
+      "crowding_distance": 0.7211742170164014
+    },
+    {
+      "evaluation": 35,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\fa4a2cec92db6b7de776f93bd179d9dd458d12a660c9e1c8ee7ce8a727df6236.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 5,
+      "macs": 213582720,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0
+      },
+      "val_macro_auc_ovr": 0.9336564266181098,
+      "parameter_count": 1018647,
+      "pareto_rank": 2,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 36,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\17483464709ecdd44f0c95dccf41ed5b261f51718d104bfa5e4035fc31dee7ac.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 5,
+      "macs": 1233912704,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          64,
+          32,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.0
+      },
+      "val_macro_auc_ovr": 0.941830370002282,
+      "parameter_count": 3247239,
+      "pareto_rank": 3,
+      "crowding_distance": 0.3855549484084766
+    },
+    {
+      "evaluation": 37,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\1ad4a8769b1320aac6c5c12ece1e7e04eadaa95f125806b7dc4afc0f6b692351.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 5,
+      "macs": 590021504,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9374427709785996,
+      "parameter_count": 3135831,
+      "pareto_rank": 3,
+      "crowding_distance": 0.2195927113165571
+    },
+    {
+      "evaluation": 38,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\ad14b6e0819f476b0b3f747933bfd4a38adc8222cb607d09e07edb5412a370ec.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 5,
+      "macs": 224789376,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          2
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.2
+      },
+      "val_macro_auc_ovr": 0.9375810247952014,
+      "parameter_count": 926695,
+      "pareto_rank": 1,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 39,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\d698b87411cf5b7fe1087c9811a92c79397527ade4e7694ea89b856b10fde34e.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 5,
+      "macs": 210109312,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          2,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9346727835875104,
+      "parameter_count": 1035623,
+      "pareto_rank": 2,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 40,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\13794044adf7e33144e255ef1344e24673ba131693b5630d8c129852552d781f.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 5,
+      "macs": 648807296,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          2,
+          1,
+          3
+        ],
+        "stage_channels": [
+          64,
+          32,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          3,
+          5
+        ],
+        "dropout": 0.2
+      },
+      "val_macro_auc_ovr": 0.936840329212368,
+      "parameter_count": 2872071,
+      "pareto_rank": 3,
+      "crowding_distance": 0.3575809130635702
+    },
+    {
+      "evaluation": 41,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\ee21dad145fd7c37e5f77dc23e3eac6c19f15cef2de664aab3b932a74f13b9b0.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 5,
+      "macs": 946602880,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          2
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9369527856005323,
+      "parameter_count": 4041607,
+      "pareto_rank": 4,
+      "crowding_distance": 0.5856027588473602
+    },
+    {
+      "evaluation": 42,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\5daffab829c86e2716e4ca304f4e796a64feeb2321737853274beaab95bb9f08.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 5,
+      "macs": 1415316352,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          3,
+          1,
+          1
+        ],
+        "stage_channels": [
+          64,
+          128,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.2
+      },
+      "val_macro_auc_ovr": 0.9405636002909163,
+      "parameter_count": 2570439,
+      "pareto_rank": 3,
+      "crowding_distance": 0.6199476888350519
+    },
+    {
+      "evaluation": 43,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\b60511f21b8dcc87b13e1b76156494b8785d0a7f49ac24a1dba0d26fe08e6c5d.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 5,
+      "macs": 1215038336,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.0
+      },
+      "val_macro_auc_ovr": 0.942170030263003,
+      "parameter_count": 3314439,
+      "pareto_rank": 3,
+      "crowding_distance": 1.1363769450278558
+    },
+    {
+      "evaluation": 44,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\77ddc0ff4171f3e39cb7643d535f6842846ff4a70aedb95e1033dbd8e2ce559d.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 5,
+      "macs": 741737344,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          3,
+          3,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.0
+      },
+      "val_macro_auc_ovr": 0.9411999914844974,
+      "parameter_count": 3069799,
+      "pareto_rank": 2,
+      "crowding_distance": 0.35945048509622834
+    },
+    {
+      "evaluation": 45,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\2e09c6fd0e1ee0b179d75b7521ed3d933e6b66933bcd89fbc8c9925498ce17b2.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 5,
+      "macs": 1783366528,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9423295521392652,
+      "parameter_count": 6548871,
+      "pareto_rank": 2,
+      "crowding_distance": 1.0476913487338206
+    },
+    {
+      "evaluation": 46,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\f2f03d1daa5d7c4f18db117c4cc48105262557ee9ba0434f3a863df53265d475.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 6,
+      "macs": 885393152,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          3,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          128,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9443893339928687,
+      "parameter_count": 4707687,
+      "pareto_rank": 1,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 47,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\10694d63cda425ace0a6db3d4f52d38996158150069ad05a94f739159488c950.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 6,
+      "macs": 1281098624,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          3,
+          1,
+          3
+        ],
+        "stage_channels": [
+          64,
+          128,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9405843724028623,
+      "parameter_count": 2034503,
+      "pareto_rank": 2,
+      "crowding_distance": 0.3274796432925457
+    },
+    {
+      "evaluation": 48,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\6aac1aeb721dda91eb67f932bfb91b4965f00b479201c1ae49d77ff25b64b16b.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 6,
+      "macs": 243663744,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9365447773143367,
+      "parameter_count": 1108391,
+      "pareto_rank": 2,
+      "crowding_distance": 0.335791334704914
+    },
+    {
+      "evaluation": 49,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\70f954c9c26fb9ff04376fdc1a350c264ae24d186fb7fb0bf28e14de55099df7.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 7,
+      "macs": 178652032,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9384815364063465,
+      "parameter_count": 819431,
+      "pareto_rank": 0,
+      "crowding_distance": 0.7861688433706308
+    },
+    {
+      "evaluation": 50,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\8c5df2ef1b10cc73794613a8d55c721fe68955929593793ceccd9c756938191e.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 7,
+      "macs": 365626240,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          64,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9406899428279364,
+      "parameter_count": 1595159,
+      "pareto_rank": 1,
+      "crowding_distance": 0.3649846706873087
+    },
+    {
+      "evaluation": 51,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\097259b2ad04a71378a919d9e161ad3773de6503eea2bc13ed0a90be85bcd912.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 7,
+      "macs": 1759249280,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          2,
+          1
+        ],
+        "stage_channels": [
+          64,
+          128,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          3,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9405177018950843,
+      "parameter_count": 2291911,
+      "pareto_rank": 3,
+      "crowding_distance": 0.5464653461467777
+    },
+    {
+      "evaluation": 52,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\7a826fb12f8c38d82303e3ef6a3dc1ef3855ffca7f07877b20af1c003c29e2ee.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 7,
+      "macs": 1495009024,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          2,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          128,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.2
+      },
+      "val_macro_auc_ovr": 0.9412796320967585,
+      "parameter_count": 4133127,
+      "pareto_rank": 4,
+      "crowding_distance": 1.0208000197392348
+    },
+    {
+      "evaluation": 53,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\d77a880083fe221737b71b8242c8d5ba8746e1f9796f1ef835c815f109f45ba9.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 7,
+      "macs": 1086066176,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          3,
+          1,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9373019898482354,
+      "parameter_count": 5672455,
+      "pareto_rank": 4,
+      "crowding_distance": 1.6247989222173476
+    },
+    {
+      "evaluation": 54,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\520c51b0b5660816e95266e9579c84f34c2f53788d7078fc28aadd20e3377c4d.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 8,
+      "macs": 264635264,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.3
+      },
+      "val_macro_auc_ovr": 0.9426729681413366,
+      "parameter_count": 903527,
+      "pareto_rank": 0,
+      "crowding_distance": 0.37182551454469015
+    },
+    {
+      "evaluation": 55,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\e7e53108ad02693e4be602782b2244cf4ddaf1aa44781fa757d56583da68e83a.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 9,
+      "macs": 689308544,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9437014028322361,
+      "parameter_count": 2452967,
+      "pareto_rank": 0,
+      "crowding_distance": 0.7422665568516611
+    },
+    {
+      "evaluation": 56,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\72233c1aa34e12c7647dea213d5d4947323ffae5556c1f9a56ee201091c1f3be.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 9,
+      "macs": 1682703232,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9405585454166319,
+      "parameter_count": 5713287,
+      "pareto_rank": 5,
+      "crowding_distance": 3.0
+    },
+    {
+      "evaluation": 57,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\405890b6ba76b95413528cf285aedb2bbff2bde1042caafd99d867f0b735f4b1.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 8,
+      "macs": 872810240,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "stage_channels": [
+          32,
+          128,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9446009772591769,
+      "parameter_count": 3124903,
+      "pareto_rank": 0,
+      "crowding_distance": 1.4633183285664035
+    },
+    {
+      "evaluation": 58,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\0742a87888fe19f5e04e6188f7a7509ad49f2dbb65859af4823533850ee4685e.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 8,
+      "macs": 1375078144,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          3,
+          1
+        ],
+        "stage_channels": [
+          32,
+          128,
+          128,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          3
+        ],
+        "dropout": 0.5
+      },
+      "val_macro_auc_ovr": 0.9407276051869379,
+      "parameter_count": 3951527,
+      "pareto_rank": 4,
+      "crowding_distance": 0.8603622354597962
+    },
+    {
+      "evaluation": 59,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\e5b17834c534fa7771324bf9e17e0c594f7e7e7e4ffa548b9b364d9f7ac5b405.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 8,
+      "macs": 585500416,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          128,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9404257807293764,
+      "parameter_count": 2432679,
+      "pareto_rank": 2,
+      "crowding_distance": 0.74953589594068
+    },
+    {
+      "evaluation": 60,
+      "status": "trained",
+      "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\6e93dac54e367596132aae3bf741f1b5c61df10fc3e91d54de6067fe883725b4.json",
+      "best_auc_so_far": 0.9447090797434113,
+      "smallest_parameters_so_far": 327911,
+      "pareto_size_so_far": 8,
+      "macs": 2511012736,
+      "smallest_macs_so_far": 128320384,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          3,
+          3
+        ],
+        "stage_channels": [
+          16,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "val_macro_auc_ovr": 0.9420729958907357,
+      "parameter_count": 11364823,
+      "pareto_rank": 4,
+      "crowding_distance": null
+    }
+  ],
+  "compact_limits": {
+    "parameter_count_lt": 1000000,
+    "macs_lt": 500000000
+  },
+  "best_compact": {
+    "evaluation": 54,
+    "status": "trained",
+    "result": "..\\ga_cnn_runs\\spea2_batch64\\seed_42\\evaluations\\520c51b0b5660816e95266e9579c84f34c2f53788d7078fc28aadd20e3377c4d.json",
+    "best_auc_so_far": 0.9447090797434113,
+    "smallest_parameters_so_far": 327911,
+    "pareto_size_so_far": 8,
+    "macs": 264635264,
+    "smallest_macs_so_far": 128320384,
+    "architecture": {
+      "stage_blocks": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "stage_channels": [
+        32,
+        32,
+        64,
+        128
+      ],
+      "kernel_sizes": [
+        3,
+        5,
+        5,
+        5
+      ],
+      "dropout": 0.3
+    },
+    "val_macro_auc_ovr": 0.9426729681413366,
+    "parameter_count": 903527,
+    "pareto_rank": 0,
+    "crowding_distance": 0.37182551454469015
+  }
+}

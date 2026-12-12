@@ -1,0 +1,248 @@
+{
+  "experiment": "test_evaluation",
+  "seed": 42,
+  "selection_uses": "validation_only",
+  "test_uses": "test_evaluation_only",
+  "results": [
+    {
+      "model": "spea2_pareto_841e1042c921511c04b221a787784faf6aaf6129b4caa46cde129fdf842a1e72",
+      "parameter_count": 1496967,
+      "selection": {
+        "rule": "pareto_front",
+        "source": "results\\hardware_aware\\spea2_search\\spea2_batch64\\seed_42\\summary.json",
+        "search_val_macro_auc_ovr": 0.9427722620767419,
+        "search_parameter_count": 1496967,
+        "search_macs": 562824064
+      },
+      "best_epoch": 13,
+      "validation_metrics": {
+        "val_loss": 0.6563386021558927,
+        "val_accuracy": 0.7547357926221336,
+        "val_macro_precision": 0.659718924901367,
+        "val_macro_recall": 0.47218152335248353,
+        "val_macro_f1": 0.49111414891714295,
+        "val_macro_auc_ovr": 0.9306420045956129
+      },
+      "test_metrics": {
+        "test_loss": 0.6508560627030018,
+        "test_accuracy": 0.7650872817955112,
+        "test_macro_precision": 0.7192233799436945,
+        "test_macro_recall": 0.476331835287316,
+        "test_macro_f1": 0.5090301116832029,
+        "test_macro_auc_ovr": 0.9260899845434435
+      },
+      "macs": 562824064,
+      "result": "results\\hardware_aware\\test_eval\\seed_42\\spea2_batch64\\spea2_pareto_841e1042c921511c04b221a787784faf6aaf6129b4caa46cde129fdf842a1e72\\seed_42\\result.json"
+    },
+    {
+      "model": "spea2_pareto_79dfd468130322b79f7bcddffa2bc3e44f8b7b3309aeb80856a2be15ef713bf8",
+      "parameter_count": 6499719,
+      "selection": {
+        "rule": "pareto_front",
+        "source": "results\\hardware_aware\\spea2_search\\spea2_batch64\\seed_42\\summary.json",
+        "search_val_macro_auc_ovr": 0.9447090797434113,
+        "search_parameter_count": 6499719,
+        "search_macs": 1733034880
+      },
+      "best_epoch": 21,
+      "validation_metrics": {
+        "val_loss": 0.6309458875465963,
+        "val_accuracy": 0.7866400797607178,
+        "val_macro_precision": 0.640951335639846,
+        "val_macro_recall": 0.5583509808334165,
+        "val_macro_f1": 0.5777091476183042,
+        "val_macro_auc_ovr": 0.9394973384361016
+      },
+      "test_metrics": {
+        "test_loss": 0.6191304737344347,
+        "test_accuracy": 0.7885286783042394,
+        "test_macro_precision": 0.6621865612403645,
+        "test_macro_recall": 0.580890308867268,
+        "test_macro_f1": 0.6039137029096361,
+        "test_macro_auc_ovr": 0.9357788652396818
+      },
+      "macs": 1733034880,
+      "result": "results\\hardware_aware\\test_eval\\seed_42\\spea2_batch64\\spea2_pareto_79dfd468130322b79f7bcddffa2bc3e44f8b7b3309aeb80856a2be15ef713bf8\\seed_42\\result.json"
+    },
+    {
+      "model": "spea2_pareto_51a60b71cba4e7722cc4141f2c76366162ac0e676633643d8a74766776242067",
+      "parameter_count": 327911,
+      "selection": {
+        "rule": "pareto_front",
+        "source": "results\\hardware_aware\\spea2_search\\spea2_batch64\\seed_42\\summary.json",
+        "search_val_macro_auc_ovr": 0.9382998368613185,
+        "search_parameter_count": 327911,
+        "search_macs": 128320384
+      },
+      "best_epoch": 17,
+      "validation_metrics": {
+        "val_loss": 0.6458464332021483,
+        "val_accuracy": 0.7686939182452642,
+        "val_macro_precision": 0.6804063706251379,
+        "val_macro_recall": 0.5359206009088913,
+        "val_macro_f1": 0.5453891605958031,
+        "val_macro_auc_ovr": 0.9334858115136954
+      },
+      "test_metrics": {
+        "test_loss": 0.6732062022584929,
+        "test_accuracy": 0.74214463840399,
+        "test_macro_precision": 0.5650573422072962,
+        "test_macro_recall": 0.5265465150723301,
+        "test_macro_f1": 0.5178132728590472,
+        "test_macro_auc_ovr": 0.9240288097094239
+      },
+      "macs": 128320384,
+      "result": "results\\hardware_aware\\test_eval\\seed_42\\spea2_batch64\\spea2_pareto_51a60b71cba4e7722cc4141f2c76366162ac0e676633643d8a74766776242067\\seed_42\\result.json"
+    },
+    {
+      "model": "spea2_pareto_e14ef080acbad0850bab5dad8dc210e063a12e7cdc2ea48bce313e9e7fdb0306",
+      "parameter_count": 852199,
+      "selection": {
+        "rule": "pareto_front",
+        "source": "results\\hardware_aware\\spea2_search\\spea2_batch64\\seed_42\\summary.json",
+        "search_val_macro_auc_ovr": 0.9424590844115578,
+        "search_parameter_count": 852199,
+        "search_macs": 212206464
+      },
+      "best_epoch": 22,
+      "validation_metrics": {
+        "val_loss": 0.6078019401249833,
+        "val_accuracy": 0.7856430707876371,
+        "val_macro_precision": 0.6925814558885273,
+        "val_macro_recall": 0.5482575223793023,
+        "val_macro_f1": 0.5640144886600685,
+        "val_macro_auc_ovr": 0.9400909320998009
+      },
+      "test_metrics": {
+        "test_loss": 0.6147674031834353,
+        "test_accuracy": 0.7790523690773067,
+        "test_macro_precision": 0.6934817431246002,
+        "test_macro_recall": 0.5190920988077649,
+        "test_macro_f1": 0.5485298644828617,
+        "test_macro_auc_ovr": 0.9349000178080179
+      },
+      "macs": 212206464,
+      "result": "results\\hardware_aware\\test_eval\\seed_42\\spea2_batch64\\spea2_pareto_e14ef080acbad0850bab5dad8dc210e063a12e7cdc2ea48bce313e9e7fdb0306\\seed_42\\result.json"
+    },
+    {
+      "model": "spea2_pareto_baa1fc312c3eb06a9cafa1960834ebc32d6fb3dc35a4505d5dbcb281569fe7da",
+      "parameter_count": 819431,
+      "selection": {
+        "rule": "pareto_front",
+        "source": "results\\hardware_aware\\spea2_search\\spea2_batch64\\seed_42\\summary.json",
+        "search_val_macro_auc_ovr": 0.9384815364063465,
+        "search_parameter_count": 819431,
+        "search_macs": 178652032
+      },
+      "best_epoch": 16,
+      "validation_metrics": {
+        "val_loss": 0.6127186436001825,
+        "val_accuracy": 0.7716849451645065,
+        "val_macro_precision": 0.5099538414838678,
+        "val_macro_recall": 0.4766287671439896,
+        "val_macro_f1": 0.47442827142002997,
+        "val_macro_auc_ovr": 0.9376046871666871
+      },
+      "test_metrics": {
+        "test_loss": 0.6179017011810122,
+        "test_accuracy": 0.7625935162094764,
+        "test_macro_precision": 0.5029927890855594,
+        "test_macro_recall": 0.4839707723721525,
+        "test_macro_f1": 0.47978219567570474,
+        "test_macro_auc_ovr": 0.9322309477480125
+      },
+      "macs": 178652032,
+      "result": "results\\hardware_aware\\test_eval\\seed_42\\spea2_batch64\\spea2_pareto_baa1fc312c3eb06a9cafa1960834ebc32d6fb3dc35a4505d5dbcb281569fe7da\\seed_42\\result.json"
+    },
+    {
+      "model": "spea2_pareto_7aa04117b2b0d526a3fb905e9548522bea6bfa625a8af771c510eae46c95834c",
+      "parameter_count": 903527,
+      "selection": {
+        "rule": "pareto_front",
+        "source": "results\\hardware_aware\\spea2_search\\spea2_batch64\\seed_42\\summary.json",
+        "search_val_macro_auc_ovr": 0.9426729681413366,
+        "search_parameter_count": 903527,
+        "search_macs": 264635264
+      },
+      "best_epoch": 21,
+      "validation_metrics": {
+        "val_loss": 0.5878031878980065,
+        "val_accuracy": 0.7886340977068793,
+        "val_macro_precision": 0.5388914192624237,
+        "val_macro_recall": 0.5260357550755678,
+        "val_macro_f1": 0.5313010560072453,
+        "val_macro_auc_ovr": 0.9423303268035843
+      },
+      "test_metrics": {
+        "test_loss": 0.6176154894424496,
+        "test_accuracy": 0.771571072319202,
+        "test_macro_precision": 0.6854619053812037,
+        "test_macro_recall": 0.5145771506686556,
+        "test_macro_f1": 0.5424390276214482,
+        "test_macro_auc_ovr": 0.9294665433189391
+      },
+      "macs": 264635264,
+      "result": "results\\hardware_aware\\test_eval\\seed_42\\spea2_batch64\\spea2_pareto_7aa04117b2b0d526a3fb905e9548522bea6bfa625a8af771c510eae46c95834c\\seed_42\\result.json"
+    },
+    {
+      "model": "spea2_pareto_5dab8cd2851de4818b769e72393b70738df957a491553ecaa39d024c692bd775",
+      "parameter_count": 2452967,
+      "selection": {
+        "rule": "pareto_front",
+        "source": "results\\hardware_aware\\spea2_search\\spea2_batch64\\seed_42\\summary.json",
+        "search_val_macro_auc_ovr": 0.9437014028322361,
+        "search_parameter_count": 2452967,
+        "search_macs": 689308544
+      },
+      "best_epoch": 21,
+      "validation_metrics": {
+        "val_loss": 0.5960841559817047,
+        "val_accuracy": 0.7906281156530409,
+        "val_macro_precision": 0.6034517862654535,
+        "val_macro_recall": 0.5224301227814109,
+        "val_macro_f1": 0.5366704437942709,
+        "val_macro_auc_ovr": 0.9408225934086406
+      },
+      "test_metrics": {
+        "test_loss": 0.6032156712842404,
+        "test_accuracy": 0.7890274314214464,
+        "test_macro_precision": 0.6807238927925281,
+        "test_macro_recall": 0.5468649529608658,
+        "test_macro_f1": 0.5812561380646867,
+        "test_macro_auc_ovr": 0.9339848805731588
+      },
+      "macs": 689308544,
+      "result": "results\\hardware_aware\\test_eval\\seed_42\\spea2_batch64\\spea2_pareto_5dab8cd2851de4818b769e72393b70738df957a491553ecaa39d024c692bd775\\seed_42\\result.json"
+    },
+    {
+      "model": "spea2_pareto_24b42c394e39e8840f071552f7772ac18c33eb1d3e2fa83f039fab3fbaa40ff4",
+      "parameter_count": 3124903,
+      "selection": {
+        "rule": "pareto_front",
+        "source": "results\\hardware_aware\\spea2_search\\spea2_batch64\\seed_42\\summary.json",
+        "search_val_macro_auc_ovr": 0.9446009772591769,
+        "search_parameter_count": 3124903,
+        "search_macs": 872810240
+      },
+      "best_epoch": 22,
+      "validation_metrics": {
+        "val_loss": 0.5551317381716202,
+        "val_accuracy": 0.7996011964107677,
+        "val_macro_precision": 0.5715418854917288,
+        "val_macro_recall": 0.53567143766207,
+        "val_macro_f1": 0.5499830284700925,
+        "val_macro_auc_ovr": 0.9475507872342862
+      },
+      "test_metrics": {
+        "test_loss": 0.5686693016430386,
+        "test_accuracy": 0.7855361596009975,
+        "test_macro_precision": 0.6496975412985856,
+        "test_macro_recall": 0.5394705361589062,
+        "test_macro_f1": 0.560543072065883,
+        "test_macro_auc_ovr": 0.9420222692509099
+      },
+      "macs": 872810240,
+      "result": "results\\hardware_aware\\test_eval\\seed_42\\spea2_batch64\\spea2_pareto_24b42c394e39e8840f071552f7772ac18c33eb1d3e2fa83f039fab3fbaa40ff4\\seed_42\\result.json"
+    }
+  ]
+}

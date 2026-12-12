@@ -233,7 +233,8 @@ def main():
     parser.add_argument("--random-summary", type=Path)
     parser.add_argument("--surrogate-summary", type=Path)
     parser.add_argument("--moead-summary", type=Path)
-    parser.add_argument("--method", choices=("ga", "random", "surrogate", "moead"),
+    parser.add_argument("--spea2-summary", type=Path)
+    parser.add_argument("--method", choices=("ga", "random", "surrogate", "moead", "spea2"),
                         help="Evaluate one hardware-aware search method")
     parser.add_argument("--baseline-dir", type=Path)
     parser.add_argument("--output-dir", type=Path)
@@ -263,6 +264,12 @@ def main():
         searches.append((
             "moead", args.moead_summary or results_root / "moead_search" / seed_dir / "summary.json",
         ))
+    if args.spea2_summary or args.method == "spea2":
+        if not args.hardware_aware:
+            parser.error("SPEA2 test evaluation requires --hardware-aware")
+        if not args.spea2_summary:
+            parser.error("--method spea2 requires --spea2-summary")
+        searches.append(("spea2", args.spea2_summary))
     if args.method:
         if not args.hardware_aware:
             parser.error("--method requires --hardware-aware")

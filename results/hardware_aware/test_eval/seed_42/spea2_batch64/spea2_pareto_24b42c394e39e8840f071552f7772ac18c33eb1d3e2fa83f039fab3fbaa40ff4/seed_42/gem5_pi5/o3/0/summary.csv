@@ -1,0 +1,2 @@
+method,architecture_sha256,cpu,test_index,sim_ticks,sim_freq,sim_instructions,inference_ms,test_macro_auc_ovr,parameters,macs
+spea2,24b42c394e39e8840f071552f7772ac18c33eb1d3e2fa83f039fab3fbaa40ff4,o3,0,34238680299,1000000000000,252120266,34.238680299,0.9420222692509099,3124903,872810240
