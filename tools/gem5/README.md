@@ -2,12 +2,11 @@
 
 ## Các kiến trúc được chọn
 
-Benchmark gồm 11 checkpoint seed 42 từ Pareto front ban đầu (2 Random, 5 Surrogate, 3 MOEA/D và 1 GA) và một checkpoint SPEA2 seed 42 từ lượt tìm kiếm batch size 64. Front ban đầu được lọc từ 32 lượt test hardware-aware sau khi gộp các bản lưu trùng. Ba mục tiêu là tối đa hóa test macro AUC OvR, tối thiểu hóa số tham số và tối thiểu hóa MACs. Một kiến trúc được giữ nếu không có kiến trúc khác ngang bằng hoặc tốt hơn ở cả ba mục tiêu và tốt hơn ở ít nhất một mục tiêu. [Báo cáo Pareto front](../../results/pareto_front_test_eval.md)
+Benchmark gồm 10 checkpoint seed 42 từ Pareto front ban đầu (1 Random, 5 Surrogate, 3 MOEA/D và 1 GA) và một checkpoint SPEA2 seed 42 từ lượt tìm kiếm batch size 64. SPEA2 `24b42c394e39` thay thế một mẫu Random nhờ AUC cao hơn, ít tham số hơn và ít MACs hơn. Front ban đầu được lọc từ 32 lượt test hardware-aware sau khi gộp các bản lưu trùng. Ba mục tiêu là tối đa hóa test macro AUC OvR, tối thiểu hóa số tham số và tối thiểu hóa MACs. Một kiến trúc được giữ nếu không có kiến trúc khác ngang bằng hoặc tốt hơn ở cả ba mục tiêu và tốt hơn ở ít nhất một mục tiêu. [Báo cáo Pareto front](../../results/pareto_front_test_eval.md)
 | Phương thức tìm kiếm | Mã kiến trúc | Test AUC ↑ | Tham số ↓ | MACs ↓ |
 |---|---|---:|---:|---:|
 | Random | `a56a6f3b364c` | 0,942952 | 8.911.303 | 1.908.149.760 |
 | SPEA2 | `24b42c394e39` | 0,942022 | 3.124.903 | 872.810.240 |
-| Random | `3373083139c8` | 0,940089 | 5.820.743 | 2.828.796.800 |
 | Surrogate | `48557b41a887` | 0,938815 | 1.222.151 | 1.794.900.864 |
 | MOEA/D | `c888593ab6df` | 0,938265 | 870.567 | 409.338.752 |
 | MOEA/D | `3e2b297a9363` | 0,937929 | 796.583 | 333.841.280 |
@@ -55,13 +54,13 @@ bash tools/gem5/run.sh --cpu atomic --limit 1
 bash tools/gem5/run.sh --cpu o3
 ```
 
-Lệnh đầu kiểm tra pipeline với model ít MACs nhất. Lệnh thứ hai chạy cả 11 model, tối đa ba tiến trình gem5 đồng thời trên máy chủ. Mỗi tiến trình vẫn mô phỏng một nhân ARM. Dùng `--jobs 1` để chạy tuần tự hoặc `--input-index N` ở cả bước export và bước run để chọn ảnh test khác.
+Lệnh đầu kiểm tra pipeline với model ít MACs nhất. Lệnh thứ hai chạy toàn bộ mô hình đã export, tối đa ba tiến trình gem5 đồng thời trên máy chủ. Mỗi tiến trình vẫn mô phỏng một nhân ARM. Dùng `--jobs 1` để chạy tuần tự hoặc `--input-index N` ở cả bước export và bước run để chọn ảnh test khác.
 
 ## Kết quả mô phỏng O3
 
 Độ trễ và số lệnh mô phỏng được đo trong một lần gọi ncnn `extract` sau khi mô hình và ảnh đã được nạp. Độ trễ tính bằng `1000 × simTicks / simFreq` từ khối thống kê ghi ngay sau lần gọi. Test AUC trong bảng là macro AUC OvR đã lưu từ lần đánh giá trên tập test. Mỗi mô hình có `benchmark.json` và `stats.txt` trong thư mục kết quả. [CSV tổng hợp](../../results/hardware_aware/test_eval_all_fronts/gem5_pi5/o3/0/summary.csv) · [Tài liệu m5ops](https://www.gem5.org/documentation/general_docs/m5ops/)
 
-Bảng liệt kê 12 kiến trúc theo độ trễ tăng dần, gồm 11 mẫu từ Pareto front ban đầu và checkpoint SPEA2 bổ sung từ lượt tìm kiếm batch size 64. Mã SHA-256 được rút gọn còn 12 ký tự.
+Bảng liệt kê 11 kiến trúc theo độ trễ tăng dần, gồm 10 mẫu từ Pareto front ban đầu và checkpoint SPEA2 bổ sung từ lượt tìm kiếm batch size 64. Mã SHA-256 được rút gọn còn 12 ký tự.
 
 | Phương pháp | Mã kiến trúc | Độ trễ (ms) ↓ | Số lệnh | Test AUC ↑ | Tham số ↓ | MACs ↓ |
 |---|---|---:|---:|---:|---:|---:|
@@ -76,11 +75,10 @@ Bảng liệt kê 12 kiến trúc theo độ trễ tăng dần, gồm 11 mẫu t
 | SPEA2 | `24b42c394e39` | 34,239 | 252.120.266 | 0,942022 | 3.124.903 | 872.810.240 |
 | Surrogate | `48557b41a887` | 56,251 | 539.816.711 | 0,938815 | 1.222.151 | 1.794.900.864 |
 | Random | `a56a6f3b364c` | 70,458 | 449.325.431 | 0,942952 | 8.911.303 | 1.908.149.760 |
-| Random | `3373083139c8` | 89,173 | 688.792.472 | 0,940089 | 5.820.743 | 2.828.796.800 |
 
 ## Kết quả CPU và DRAM mô phỏng O3
 
-Kết quả của 12 kiến trúc trên một nhân ARM O3 và 4 GiB DDR4, theo thứ tự độ trễ tăng dần. Các bộ đếm được reset trước và ghi ngay sau một lần gọi ncnn `extract`. Độ trễ và số lệnh của cùng lần đo nằm trong bảng phía trên.
+Kết quả của 11 kiến trúc trên một nhân ARM O3 và 4 GiB DDR4, theo thứ tự độ trễ tăng dần. Các bộ đếm được reset trước và ghi ngay sau một lần gọi ncnn `extract`. Độ trễ và số lệnh của cùng lần đo nằm trong bảng phía trên.
 
 | Mã kiến trúc | Chu kỳ CPU | Chu kỳ CPU idle | Chu kỳ CPU không idle (%) | IPC | CPI | Đọc DRAM (MiB) | Ghi DRAM (MiB) | Băng thông đọc (MiB/s) | Băng thông ghi (MiB/s) | Mức sử dụng bus DRAM (%) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -95,12 +93,11 @@ Kết quả của 12 kiến trúc trên một nhân ARM O3 và 4 GiB DDR4, theo 
 | `24b42c394e39` | 82.107.149 | 78.341 | 99,90 | 3,071 | 0,326 | 119,81 | 23,53 | 3.499,24 | 687,27 | 22,83 |
 | `48557b41a887` | 134.893.327 | 82.318 | 99,94 | 4,002 | 0,250 | 119,12 | 24,19 | 2.117,69 | 430,02 | 13,90 |
 | `a56a6f3b364c` | 168.963.293 | 82.683 | 99,95 | 2,659 | 0,376 | 282,88 | 57,39 | 4.014,84 | 814,60 | 26,33 |
-| `3373083139c8` | 213.844.862 | 103.556 | 99,95 | 3,221 | 0,310 | 358,14 | 43,52 | 4.016,21 | 488,01 | 24,54 |
 
 - **Chu kỳ CPU** là số chu kỳ của nhân ARM mô phỏng trong một lần `extract`. Với cùng xung nhịp 2,4 GHz, ít chu kỳ hơn tương ứng với thời gian suy luận ngắn hơn.
 - **Chu kỳ CPU idle** đếm thời gian nhân ở trạng thái rỗi và gem5 không lập lịch cho nhân chạy. **Chu kỳ CPU không idle (%)** được tính bằng `100 × (1 − idleCycles / numCycles)`. Tỷ lệ này vẫn tính những chu kỳ pipeline bị stall, chẳng hạn khi chờ dữ liệu, nên có thể gần 100% ngay cả khi nhiều chu kỳ không hoàn tất lệnh nào.
 - **IPC** là số lệnh kiến trúc hoàn tất trung bình mỗi chu kỳ. **CPI** là số chu kỳ trung bình trên mỗi lệnh. CPU O3 có thể hoàn tất nhiều lệnh trong một chu kỳ, nên IPC có thể lớn hơn 1 và CPI nhỏ hơn 1. IPC cao hơn vẫn có thể đi kèm độ trễ dài hơn nếu mô hình cần thực thi nhiều lệnh hơn.
-- **Đọc DRAM và ghi DRAM (MiB)** là tổng lượng dữ liệu truyền theo mỗi chiều trong khoảng đo. Đọc lặp lại cùng một vùng nhớ vẫn làm tăng lưu lượng. Dung lượng RAM cấu hình là 4 GiB cho cả 12 mô hình. Mức RAM resident và đỉnh bộ nhớ cấp phát của từng mô hình chưa được đo.
+- **Đọc DRAM và ghi DRAM (MiB)** là tổng lượng dữ liệu truyền theo mỗi chiều trong khoảng đo. Đọc lặp lại cùng một vùng nhớ vẫn làm tăng lưu lượng. Dung lượng RAM cấu hình là 4 GiB cho cả 11 mô hình. Mức RAM resident và đỉnh bộ nhớ cấp phát của từng mô hình chưa được đo.
 - **Băng thông đọc và ghi (MiB/s)** là lưu lượng tương ứng chia cho thời gian mô phỏng của lần `extract`. **Mức sử dụng bus DRAM (%)** là tỷ lệ băng thông đọc và ghi cộng lại so với băng thông đỉnh lý thuyết của bus dữ liệu DRAM theo bộ đếm gem5.
 
 Ví dụ, `bf784b9afc60` dùng khoảng 10,11 triệu chu kỳ và đạt 1,342 lệnh mỗi chu kỳ. Trong 4,216 ms mô phỏng, lượt suy luận đọc 20,33 MiB và ghi 9,45 MiB, tương ứng với băng thông trung bình khoảng 4.822 MiB/s khi đọc và 2.242 MiB/s khi ghi.
@@ -109,8 +106,8 @@ Với SPEA2 `24b42c394e39`, tỷ lệ miss trên tổng lượt truy cập L1D l
 
 ## Nhận xét
 
-- Độ trễ trải từ 4,216 đến 89,173 ms. Surrogate `bf784b9afc60` nhanh nhất và có ít tham số, MACs và lệnh mô phỏng nhất. Random `a56a6f3b364c` đạt AUC cao nhất (0,942952) với độ trễ 70,458 ms.
+- Độ trễ trải từ 4,216 đến 70,458 ms. Surrogate `bf784b9afc60` nhanh nhất và có ít tham số, MACs và lệnh mô phỏng nhất. Random `a56a6f3b364c` đạt AUC cao nhất (0,942952) với độ trễ 70,458 ms.
 - Trong nhóm dưới 10 ms, GA `af7356ed6121` có AUC cao nhất (0,935971). Surrogate `5ea3f3283079` giảm khoảng 16,6% độ trễ so với mẫu GA này, với AUC thấp hơn khoảng 0,000468 tính từ số liệu gốc. Ba mẫu MOEA/D nằm trong khoảng 14,893–17,603 ms và đạt AUC từ 0,936254 đến 0,938265.
-- MACs và số lệnh có thể cho thứ hạng khác độ trễ. Surrogate `36550dda5a83` có ít MACs và ít lệnh hơn `5ea3f3283079` nhưng mất 8,808 ms so với 7,098 ms. Nếu chỉ xét AUC và độ trễ, Random `3373083139c8` kém hơn `a56a6f3b364c` ở cả hai mục tiêu. Mẫu này vẫn có mặt trên front ban đầu nhờ số tham số thấp hơn.
+- MACs và số lệnh có thể cho thứ hạng khác độ trễ. Surrogate `36550dda5a83` có ít MACs và ít lệnh hơn `5ea3f3283079` nhưng mất 8,808 ms so với 7,098 ms.
 - SPEA2 `24b42c394e39` đạt AUC 0,942022 với độ trễ mô phỏng 34,239 ms.
 - Kết quả phản ánh một lần suy luận trên cùng một ảnh và cấu hình O3 một nhân. Đo trên Raspberry Pi 5 thực tế sẽ cần một thí nghiệm riêng.
