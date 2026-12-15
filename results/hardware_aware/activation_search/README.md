@@ -25,7 +25,7 @@ flowchart TD
 
 Mỗi cá thể mã hóa số block, số kênh và kích thước kernel cho bốn stage, cùng một giá trị dropout. Với 14 gene, cá thể có thêm lựa chọn activation. GA bắt đầu với quần thể 10 cá thể, dùng xếp hạng Pareto và crowding distance để chọn lọc qua các thế hệ. Random Search lấy mẫu các kiến trúc duy nhất trong cùng không gian 14 gene. Cả hai lượt GA và lượt Random Search hoàn thành đúng 60 đánh giá.
 
-Nhánh ResNet-18 đo tác động của việc đổi activation khi giữ nguyên kiến trúc. Ba lượt tìm kiếm đo kết quả khi mỗi phương pháp được tự chọn kiến trúc. Toàn bộ thí nghiệm dùng tập train để huấn luyện và tập validation để chấm điểm. [Lệnh chạy trong GUIDE](../../../GUIDE.md#11-tìm-activation-cho-resnet)
+Nhánh ResNet-18 đo tác động của việc đổi activation khi giữ nguyên kiến trúc. Ba lượt tìm kiếm đo kết quả khi mỗi phương pháp được tự chọn kiến trúc. Ở bước tìm kiếm và đối chứng, mô hình học trên tập train và được chấm điểm trên tập validation. [Lệnh chạy trong GUIDE](../../../GUIDE.md#11-tìm-activation-cho-resnet)
 
 ## Đối chứng trên cùng ResNet-18
 
@@ -51,6 +51,16 @@ Mỗi lượt có 60 đánh giá kiến trúc. Bảng lấy mô hình có valida
 Trong nhóm dưới một triệu tham số, GA ReLU đạt AUC 0,942934 với 952.167 tham số và 187.041.536 MACs. So với mô hình cùng nhóm tốt nhất của GA 14 gene, AUC tăng 0,000832, số tham số tăng 50.048 và MACs giảm khoảng 79%. Khi xét đồng thời cả ba mục tiêu, nghiệm của GA ReLU lấn át 8/10 điểm Pareto của GA 14 gene. Một nghiệm lấn át khi đạt ít nhất ngang bằng ở cả ba mục tiêu và tốt hơn ở ít nhất một mục tiêu.
 
 Đối chứng cố định kiến trúc cho thấy LeakyReLU có thể cải thiện validation AUC trên ResNet-18. Trong hai lượt GA cùng ngân sách, cấu hình ReLU cố định đạt kết quả tốt hơn tại seed 42 theo AUC cao nhất và độ bao phủ Pareto. Các kết quả này đánh giá trên tập validation của một seed.
+
+## Đánh giá trên tập test
+
+Trong lượt GA 14 gene, kiến trúc LeakyReLU ở lượt 59 (`bc5580700c98`) có validation AUC cao nhất (0,942102), với 902.119 tham số và 897.975.168 MACs. Kiến trúc này được huấn luyện lại từ đầu trong 60 epoch, batch 64, seed 42, dùng Adam và StepLR với bước 20. Checkpoint ở epoch 36 có validation macro AUC cao nhất (0,943897) và được dùng để suy luận trên 2.005 ảnh test.
+
+| Test macro AUC (OvR) | Accuracy | Macro precision | Macro recall | Macro F1 |
+| ---: | ---: | ---: | ---: | ---: |
+| **0,940398** | 78,45% | 0,629139 | 0,546240 | 0,573953 |
+
+Bảng báo cáo một mô hình GA 14 gene được chọn bằng validation ở seed 42. [Kết quả và lịch sử huấn luyện](test_eval/ga_activation_bc5580700c98/seed_42/result.json) · [Checkpoint epoch 36](test_eval/ga_activation_bc5580700c98/seed_42/checkpoint.pt)
 
 ## Tái lập NSGA-II ReLU ở batch 64
 
