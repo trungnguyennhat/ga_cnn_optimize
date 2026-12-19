@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAS Studio · DermaMNIST</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="wrap bar">
+  <strong class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M2 9 16 2 30 9 16 16Z M2 16 16 23 30 16 M2 23 16 30 30 23"/></svg> NAS Studio</strong>
+  <nav id="nav"></nav><small>DermaMNIST &nbsp; / &nbsp; 64² &nbsp; · &nbsp; Seed 42</small>
+</div></header>
+<main class="wrap">
+  <div class="bar intro"><div><small id="tag"></small><h1 id="title"></h1></div><div id="actions" class="bar"></div></div>
+  <div id="cards"></div>
+  <section id="player" class="bar panel">
+    <button id="reset" title="Về đầu">↺</button><button id="prev" title="Lùi một lượt">−1</button>
+    <button id="play"></button><button id="next" title="Tiến một lượt">+1</button>
+    <input id="time" type="range" min="0" aria-label="Lượt đánh giá">
+    <b id="step"></b>
+    <select id="speed" aria-label="Tốc độ"><option>0.5×</option><option selected>1×</option><option>2×</option><option>5×</option><option>10×</option></select>
+    <label><input type="checkbox" id="pauseBest"> Dừng khi có kỷ lục</label>
+  </section>
+  <div id="content"></div>
+  <footer>ResNet · 13 gene &nbsp; / &nbsp; Batch 64 &nbsp; / &nbsp; 20 epoch tìm kiếm · 60 epoch huấn luyện lại &nbsp; / &nbsp; Dữ liệu thực nghiệm ngoại tuyến</footer>
+</main>
+<dialog id="modal"></dialog>
+<script src="replay.js"></script>
+<script src="app.js"></script>
+</html>

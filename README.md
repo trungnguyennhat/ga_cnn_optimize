@@ -1,5 +1,7 @@
 # Tối ưu kiến trúc ResNet đa mục tiêu bằng Genetic Algorithm trên DermaMNIST
 
+Mở [NAS Studio](demo/index.html) từ bản sao repo trên máy để phát lại 5 thuật toán và xem kết quả test của từng Pareto front. Xem [hướng dẫn demo ngoại tuyến](demo/README.md).
+
 ## Mục tiêu
 
 Xây dựng Neural Architecture Search dùng NSGA-II để đồng thời tối đa hóa validation macro ROC AUC và tối thiểu hóa số tham số của các biến thể ResNet phân loại tổn thương da trên DermaMNIST 64×64.

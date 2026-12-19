@@ -11,3 +11,20 @@ PROJECT_IDEA_OUTLINE.md
 /results/hardware_aware/test_eval_all_fronts/gem5_pi5/**/citations.bib
 /results/hardware_aware/test_eval_all_fronts/gem5_pi5/**/conversion.log
 /results/hardware_aware/test_eval_all_fronts/gem5_pi5/**/simulator.log
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.toc
+*.bcf
+*.run.xml
+*.synctex.gz
+*.xdv
+report/*.log
