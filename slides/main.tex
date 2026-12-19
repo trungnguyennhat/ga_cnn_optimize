@@ -1,0 +1,594 @@
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+\input{../preamble}
+
+% ------------------------------------------------------------------------------
+% Thông tin bài trình bày (chỉ hiển thị trên Trang bìa; footermeta=off ở preamble)
+% ------------------------------------------------------------------------------
+\title[Tối ưu ResNet đa mục tiêu trên DermaMNIST]{%
+  {\small MÔN TÍNH TOÁN TIẾN HÓA}\\[3pt]
+  {\large\bfseries Tối ưu kiến trúc ResNet đa mục tiêu bằng thuật toán tiến hóa trên \mbox{DermaMNIST}}%
+}
+\subtitle{Tìm kiếm kiến trúc 3 mục tiêu (AUC, Tham số, MACs), tối ưu siêu tham số, hàm kích hoạt và kiểm chứng thiết bị biên}
+\author[Vũ Hải Long · Nguyễn Nhật Trung · Trương Minh Trang]{%
+  {\footnotesize Vũ Hải Long (20235146) · Nguyễn Nhật Trung (20235236) · Trương Minh Trang (20235233)}\\[2pt]
+  {\normalfont\scriptsize GVHD: GS.TS. Huỳnh Thị Thanh Bình}%
+}
+
+% ==============================================================================
+\begin{document}
+% ==============================================================================
+
+% ------------------------------------------------------------------------------
+% Slide 1: Trang bìa chuẩn HUST (giữ đầy đủ tên nhóm, GVHD, đơn vị, ngày tháng)
+% ------------------------------------------------------------------------------
+\hustsetup{slogantext={}}
+\begin{frame}[plain, noframenumbering]
+  \titlepage
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Slide 2: Nội dung trình bày (chia 2 cột 3+3 chuẩn HUST theme)
+% ------------------------------------------------------------------------------
+\begin{frame}[noprogressbar]{Nội dung trình bày}
+  \tableofcontents[split=4, hideallsubsections]
+\end{frame}
+
+% ==============================================================================
+% PHẦN 1: ĐẶT VẤN ĐỀ & ĐỘNG LỰC NGHIÊN CỨU
+% ==============================================================================
+\section[Đặt vấn đề]{Đặt vấn đề và Động lực nghiên cứu}
+
+% Slide 3: Lý do chọn đề tài & Dữ liệu DermaMNIST
+\begin{frame}{Lý do chọn đề tài và bài toán DermaMNIST}
+  \centering
+  \includegraphics[width=0.88\textwidth, height=0.42\textheight, keepaspectratio]{fig_dermamnist.png}
+
+  \vspace{0.25em}
+  \raggedright
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{2.5pt}
+    \item \navyb{Bài toán lâm sàng trên thiết bị biên:} Phân loại 7 nhóm tổn thương da trên máy soi da cầm tay / phòng khám cơ sở đòi hỏi đồng thời \textbf{chất lượng phân loại cao}, \textbf{bộ nhớ nhỏ} và \textbf{độ trễ thấp}.
+    \item \navyb{Sự dư thừa của ResNet-18 thủ công:} Trên ảnh $64\times 64$, ResNet-18 tiêu tốn tới \highlight{11,17M tham số} và \highlight{2,22 tỷ MACs}, dễ \textit{overfitting} trên 7.007 ảnh train và khó triển khai nhúng.
+    \item \navyb{Mất cân bằng lớp ($58{,}7 : 1$):} Lớp đa số NV chiếm \textbf{66,95\%}, trong khi DF (\textbf{1,15\%}) và VASC (\textbf{1,42\%}) rất hiếm $\Rightarrow$ dùng \textbf{Macro ROC AUC OvR} thay vì chỉ nhìn Accuracy.
+  \end{itemize}
+\end{frame}
+
+% Slide 4: Nghiên cứu nền tảng & Đề xuất hướng đi 3 mục tiêu
+\begin{frame}{Nghiên cứu nền tảng và đề xuất hướng đi}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Nghiên cứu gốc: Su và cộng sự (2021)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item Ứng dụng \navyb{Modified NSGA-II} tối ưu kiến trúc CNN đa mục tiêu (cùng nền tảng \textit{NSGA-Net}, Lu et al., 2019).
+          \item Tối ưu đồng thời 2 mục tiêu:
+            \begin{itemize}\footnotesize
+              \item $\uparrow$ \textbf{Accuracy} (độ chính xác phân loại)
+              \item $\downarrow$ \textbf{Inference Time} (thời gian suy luận thực)
+            \end{itemize}
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{Vấn đề thực tế khi nhóm triển khai}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item \navyb{Cấu hình máy khác nhau:} Thực nghiệm chạy trên nhiều máy $\Rightarrow$ \highlight{Inference Time dao động, không đáng tin cậy} để so sánh công bằng giữa các lần chạy.
+          \item \navyb{Lệch lớp $58{,}7 : 1$:} \textbf{Accuracy} bị chi phối bởi lớp đa số NV (66,95\%), che khuất lỗi ở lớp hiếm.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.4em}
+  \begin{exampleblock}{Đề xuất hướng đi: Bài toán NAS 3 mục tiêu độc lập phần cứng}
+    \footnotesize
+    Thay cặp $(\text{Accuracy},\ \text{Inference Time})$ bằng 3 mục tiêu đo nhất quán trên mọi cấu hình máy:
+    \begin{itemize}\footnotesize\setlength{\itemsep}{1.5pt}
+      \item \navyb{$\uparrow$ Validation Macro ROC AUC OvR:} Đánh giá công bằng trên dữ liệu mất cân bằng lớp nghiêm trọng.
+      \item \navyb{$\downarrow$ Số tham số (Params) \& $\downarrow$ MACs:} Kiểm soát đồng thời dung lượng bộ nhớ mô hình và chi phí tính toán thực tế theo độ phân giải \textit{feature map} (tránh bẫy ít tham số nhưng nặng tính toán).
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+% ==============================================================================
+% PHẦN 2: TÌM KIẾM KIẾN TRÚC 3 MỤC TIÊU & 4 PHƯƠNG PHÁP
+% ==============================================================================
+\section[NAS 3 mục tiêu]{Tìm kiếm kiến trúc 3 mục tiêu \& 4 phương pháp}
+
+% Slide 5: Phát biểu bài toán NAS 3 mục tiêu & Vai trò của MACs
+\begin{frame}{Phát biểu bài toán NAS 3 mục tiêu (AUC, Params, MACs)}
+  \centering
+  \resizebox{0.70\textwidth}{!}{\input{figures/feature_map_macs}}
+
+  \vspace{0.2em}
+  {\small
+  \[\min_{a \in \mathcal{A}}\ F(a) = \Bigl(\, 1 - \mathrm{AUC}_{\mathrm{val}}(a),\ \ \mathrm{Params}(a),\ \ \mathrm{MACs}(a) \,\Bigr)\]}
+
+  \raggedright
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{2.5pt}
+    \item \navyb{Vì sao cần cả Params và MACs?} \textbf{Params} kiểm soát bộ nhớ trọng số, còn \textbf{MACs} (tổng phép nhân--cộng của \texttt{Conv2d} và \texttt{Linear} cho 1 ảnh $1\times 3\times 64\times 64$) phạt trực tiếp kernel lớn / nhiều kênh ở các stage đầu có \textit{feature map} lớn.
+    \item \navyb{Giao thức đánh giá chặt chẽ:} Ngân sách chung $B=60$ kiến trúc duy nhất, proxy 20 epoch (Adam $\text{lr}=10^{-3}$, batch 64, \texttt{seed 42}); sau đó retrain \textbf{toàn bộ mặt Pareto} đủ 60 epoch trước khi đo trên $D_{\text{test}}$.
+  \end{itemize}
+\end{frame}
+
+% Slide 6: Không gian tìm kiếm & Mã hóa 13 gene
+\begin{frame}{Mã hóa kiến trúc 13 gene và không gian tìm kiếm}
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/resnet_chromosome}}
+
+  \vspace{0.45em}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.56\textwidth}
+      {\scriptsize
+      \setlength{\tabcolsep}{4pt}
+      \renewcommand{\arraystretch}{1.20}
+      \begin{tabular}{@{} l c >{\raggedright\arraybackslash}p{4.1cm} @{}}
+        \toprule
+        \navyb{Nhóm gene} & \navyb{SL} & \navyb{Miền giá trị hợp lệ} \\
+        \midrule
+        BasicBlock ($b_1..b_4$) & 4 & $\{1,\,2,\,3\}$ mỗi stage \\
+        Số kênh ($c_1..c_4$)    & 4 & 16/32/64 · 32/64/128 · 64/128/256 · 128/256/512 \\
+        Kernel ($k_1..k_4$)     & 4 & $\{3\times 3,\,5\times 5\}$ mỗi stage \\
+        Dropout ($d$)           & 1 & $\{0;\,0{,}1;\,0{,}2;\,0{,}3;\,0{,}5\}$ \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+
+    \begin{column}{0.41\textwidth}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{2.5pt}
+        \item \navyb{Không gian:} $3^4\!\times\!3^4\!\times\!2^4\!\times\!5 = \mathbf{524.880}$ cấu hình ($308\text{K}$–$48{,}1\text{M}$ params).
+        \item \navyb{ResNet-18 Baseline:} $b=[2,2,2,2]$, $c=[64,128,256,512]$, $k=[3,3,3,3]$, $d=0$ (\textbf{11,17M} params; \textbf{2,22B} MACs).
+        \item \navyb{Khử trùng lặp:} Chuỗi JSON + băm SHA-256 bảo đảm ngân sách $B$ không lặp.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 8: Giao thức chung, Toán tử di truyền & Đối chứng Random Search
+\begin{frame}{Giao thức đánh giá chung, toán tử di truyền và Random Search}
+  \centering
+  \resizebox{0.96\textwidth}{!}{\input{figures/nas_common_protocol}}
+
+  \vspace{0.55em}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.51\textwidth}
+      \begin{block}{Toán tử biến dị chung (3 thuật toán tiến hóa)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item \navyb{Lai ghép đồng nhất ($p_c = 0{,}8$):} Từng vị trí trong 13 gene chọn độc lập xác suất 50\% từ cha hoặc mẹ.
+          \item \navyb{Đột biến rời rạc ($p_m = 0{,}15$/gene):} Thay thế đều bằng một giá trị hợp lệ khác giá trị hiện tại.
+          \item \navyb{Khử trùng lặp SHA-256:} Chuẩn hóa JSON + cache bảo đảm 60 lượt đều là kiến trúc khác nhau.
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.46\textwidth}
+      \begin{exampleblock}{Phương pháp 1 — Random Search (Đối chứng)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item Lấy mẫu \textbf{độc lập, phân bố đều} từng gene trên không gian 13 gene với cùng ngân sách $B=60$ và \texttt{seed = 42}.
+          \item Lọc không trội 3 chiều trên toàn bộ 60 điểm đã đánh giá.
+          \item \navyb{Vai trò:} Kiểm định liệu mặt Pareto cải thiện nhờ \textbf{chọn lọc tiến hóa} hay chỉ do thử nhiều cấu hình.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 9: Phương pháp 2 — NSGA-II
+\begin{frame}{Phương pháp 2 — Thuật toán NSGA-II (Phân tầng trội Pareto)}
+  \centering
+  \resizebox{0.94\textwidth}{!}{\input{figures/nsga2_flow}}
+
+  \vspace{0.5em}
+  \raggedright
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \navyb{Bước 1 — Tournament Selection ($k=3$):} Chọn ngẫu nhiên 3 cá thể, ưu tiên hạng tầng Pareto $F_r$ nhỏ hơn; nếu đồng hạng thì ưu tiên cá thể có \textbf{Crowding Distance} lớn hơn để giữ đa dạng biên.
+    \item \navyb{Bước 2 — Sinh thế hệ con ($Q_t$):} Áp dụng lai ghép đồng nhất ($p_c=0{,}8$) và đột biến ($p_m=0{,}15$) tạo $N=10$ kiến trúc mới chưa từng xuất hiện trong bộ nhớ đệm.
+    \item \navyb{Bước 3 — Chọn lọc sinh tồn ($P_t \cup Q_t \to P_{t+1}$):} Phân tầng không trội 3 chiều trên $2N=20$ cá thể và lấy lần lượt từ $F_0, F_1, \dots$ cho đủ $N=10$ cá thể; cuối cùng lọc Pareto toàn cục trên toàn bộ 60 điểm.
+    \item \navyb{Lưu ý cơ chế trong không gian 3D:} Với quần thể nhỏ $N=10$, đa số cá thể nhanh chóng không trội nhau (cùng vào $F_0$), làm giảm áp lực chọn lọc và phải phụ thuộc mạnh vào \textit{Crowding Distance}.
+  \end{itemize}
+\end{frame}
+
+% Slide 10: Phương pháp 3 — MOEA/D
+\begin{frame}{Phương pháp 3 — Thuật toán MOEA/D (Phân rã theo trọng số)}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.38\textwidth}
+      \centering
+      \vspace{0.25em}
+      \resizebox{0.95\textwidth}{!}{\input{figures/moead_mechanism}}
+
+      \vspace{0.25em}
+      {\tiny\color{TextMuted}\textit{Minh họa tia trọng số $\vect{w}^{(i)}$, điểm lý tưởng $\vect{z}^*$ và lân cận $B(i)$.}}
+    \end{column}
+
+    \begin{column}{0.59\textwidth}
+      \footnotesize
+      \navyb{Hàm tổng hợp Tchebycheff có chuẩn hóa:}
+      {\scriptsize
+      \[
+        g^{\mathrm{te}}\!\bigl(a \mid \vect{w}^{(i)}, \vect{z}^*, \vect{z}^{\mathrm{nad}}\bigr)
+        = \max_{m \in \{1,2,3\}} \!\left\{
+          \max\!\bigl(w_m^{(i)}, 10^{-6}\bigr) \cdot \frac{f_m(a) - z_m^*}{\max(z_m^{\mathrm{nad}} - z_m^*,\, 1)}
+        \right\}
+      \]}
+      \begin{itemize}\setlength{\itemsep}{2.5pt}
+        \item \navyb{1. Khởi tạo $N=10$ hướng trọng số:} Giữ cố định \textbf{3 hướng cực trị} (mỗi mục tiêu đơn lẻ) + 7 hướng cân bằng tối đa hóa khoảng cách tối thiểu trên đơn hình 3D; mỗi hướng có lân cận $B(i)$ gồm \textbf{$T=4$} hướng gần nhất.
+        \item \navyb{2. Lai tạo trong lân cận:} Chọn 2 cha mẹ từ $B(i)$ $\to$ sinh con chưa trùng lặp $\to$ cập nhật động điểm lý tưởng $\vect{z}^*$ và điểm cận trên $\vect{z}^{\mathrm{nad}}$.
+        \item \navyb{3. Cập nhật có giới hạn:} Con mới thay thế \highlight{tối đa 2 cá thể} trong $B(i)$ có $g^{\mathrm{te}}$ tệ hơn $\Rightarrow$ tránh một nghiệm cục bộ chiếm lĩnh cả quần thể.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 11: Phương pháp 4 — SPEA2
+\begin{frame}{Phương pháp 4 — Thuật toán SPEA2 (Archive \& Mật độ $k$-NN)}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Độ thích nghi trên $P_t \cup \bar{P}_t$ (chuẩn hóa $[0,1]^3$)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \navyb{Cường độ trội:} $S(i) = \bigl|\{j \in P_t \cup \bar{P}_t \mid i \prec j\}\bigr|$ (số cá thể bị $i$ trội).
+          \item \navyb{Độ thích nghi thô:} $R(i) = \sum_{j \prec i} S(j)$ (cá thể không bị trội có $R(i)=0$).
+          \item \navyb{Ước lượng mật độ $k$-NN:}
+            \[
+              D(i) = \frac{1}{\sigma_i^{(k)} + 2}, \quad k = \bigl\lfloor\sqrt{|P_t \cup \bar{P}_t|}\bigr\rfloor = 4
+            \]
+            ($\sigma_i^{(k)}$: khoảng cách Euclid tới láng giềng thứ $k$).
+          \item \navyb{Điểm tổng:} $F(i) = R(i) + D(i)$ (\textbf{càng nhỏ càng tốt}).
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.47\textwidth}
+      \begin{exampleblock}{Cơ chế Archive ($\bar{N}=10$) \& Sinh sản}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3.5pt}
+          \item \navyb{Cập nhật archive $\bar{P}_{t+1}$:} Đưa toàn bộ cá thể không bị trội ($R(i)=0$) vào archive.
+          \item \navyb{Cắt tỉa bảo toàn độ phủ (Truncation):} Nếu số nghiệm không trội $> \bar{N}=10$, loại tuần tự cá thể có khoảng cách tới láng giềng gần nhất nhỏ nhất $\Rightarrow$ mặt Pareto 3D trải đều hơn \textit{Crowding Distance}.
+          \item \navyb{Chọn lọc \& Biến dị:} \textit{Binary Tournament Selection} ($k=2$) trực tiếp trên $\bar{P}_t$ theo $F(i)$, kết hợp \textit{crossover} $p_c=0{,}8$ và \textit{mutation} $p_m=0{,}15$.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 12: Tổng hợp so sánh 4 phương pháp & Chỉ số đánh giá Pareto 3D
+\begin{frame}{Tổng hợp cơ chế 4 phương pháp và chỉ số đánh giá 3D}
+  \centering
+  {\scriptsize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{} >{\bfseries\color{hustmain}}l >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.9cm} @{}}
+    \toprule
+    \navyb{Phương pháp} & \navyb{Cơ chế chọn lọc} & \navyb{Cơ chế giữ đa dạng trong 3D} \\
+    \midrule
+    Random Search & Lấy mẫu đều không lặp (đối chứng) & Không chọn lọc; trích lọc không trội cuối cùng. \\
+    NSGA-II       & Phân tầng trội Pareto + Tournament $k=3$ & \textit{Crowding Distance} (dễ suy yếu khi $N=10$ trong 3D). \\
+    MOEA/D        & Phân rã Tchebycheff trên 10 bài toán con & 10 vector trọng số phủ đơn hình + lân cận $T=4$ (thay $\le 2$). \\
+    SPEA2         & Cường độ trội $S(i) \to R(i)$ + Tournament $k=2$ & Mật độ $k$-NN $D(i)$ + cắt tỉa archive $\bar{N}=10$ tuần tự. \\
+    \bottomrule
+  \end{tabular}}
+
+  \vspace{0.55em}
+  \raggedright
+  \footnotesize
+  \navyb{Hai chỉ số đánh giá mặt Pareto 3 chiều (trên không gian chuẩn hóa $[0,1]^3$):}
+  \begin{itemize}\setlength{\itemsep}{2.5pt}
+    \item \navyb{3D Hypervolume (HV $\uparrow$):} Thể tích vùng không gian mục tiêu bị trội bởi mặt Pareto so với gốc $(0,0,0)$ — đo đồng thời độ hội tụ và độ rộng của mặt Pareto.
+    \item \navyb{Two-set Coverage $C(A, B)$:} Tỷ lệ nghiệm trên mặt Pareto của $B$ bị ít nhất một nghiệm của $A$ trội; $C(A,B) > C(B,A)$ chứng tỏ $A$ ưu thế hơn $B$.
+  \end{itemize}
+\end{frame}
+
+% Slide 13: Kết quả Validation 3 mục tiêu (Bảng 5 — bỏ cột Thời gian)
+\begin{frame}{Kết quả tìm kiếm 3 mục tiêu trên tập Validation}
+  \centering
+  {\small
+  \setlength{\tabcolsep}{7pt}
+  \renewcommand{\arraystretch}{1.26}
+  \begin{tabular}{@{} l c r r c r r @{}}
+    \toprule
+    \navyb{Phương pháp} & \navyb{Budget} & \navyb{3D HV \up} & \navyb{Best Val AUC \up} & \navyb{$|$Front$|$} & \navyb{Min Params \down} & \navyb{Min MACs \down} \\
+    \midrule
+    Random (đối chiếu) & 60 & 0,9204 & 0,943950 & 7  & 666.007 & 226,17M \\
+    NSGA-II            & 60 & 0,9181 & 0,943528 & 5  & 740.199 & 233,51M \\
+    MOEA/D             & 60 & 0,9257 & \best{0,946080} & \best{10} & 487.047 & 228,98M \\
+    SPEA2              & 60 & \highlight{0,9376} & 0,944709 & 8  & \highlight{327.911} & \highlight{128,32M} \\
+    \bottomrule
+  \end{tabular}}
+
+  \vspace{0.65em}
+  \raggedright
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \navyb{SPEA2 và MOEA/D vượt trội Random Search:} SPEA2 đạt 3D HV cao nhất (\highlight{0,9376}) với mẫu nén sâu nhất (\textbf{328K} params, \textbf{128,3M} MACs); MOEA/D đạt Best Val AUC cao nhất (\best{0,946080}) và mặt Pareto lớn nhất (\textbf{10 điểm}).
+    \item \navyb{Hạn chế của NSGA-II khi $N=10$ trong 3D:} Áp lực chọn lọc suy giảm do nhiều cá thể đồng hạng $F_0$ và \textit{crowding distance} kém ổn định $\Rightarrow$ 3D HV (\textbf{0,9181}) thấp hơn cả đối chứng Random Search và chỉ giữ lại được 5 điểm không trội.
+  \end{itemize}
+\end{frame}
+
+% Slide 14: Ma trận Coverage & Phân tích nhận thức phần cứng (Hình 4)
+\begin{frame}{Two-set Coverage và hành vi nhận thức phần cứng}
+  \centering
+  \includegraphics[width=0.90\textwidth, height=0.47\textheight, keepaspectratio]{fig_coverage_kernel.png}
+
+  \vspace{0.25em}
+  \raggedright
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{2.5pt}
+    \item \navyb{Ưu thế trội hai chiều:} Cả MOEA/D và SPEA2 trội \highlight{57,1\%} mặt Pareto của Random Search và \highlight{60,0\%} mặt Pareto của NSGA-II (chiều ngược lại từ NSGA-II sang SPEA2 bằng \textbf{0,000}).
+    \item \navyb{Nguyên lý thiết kế nhận thức phần cứng:} MOEA/D (10\%) và SPEA2 (0\%) loại bỏ kernel $5\times 5$ ở Stage 1 ($64\times 64$) và chuyển sang Stage 3--4 ($16\times 16, 8\times 8$). Ngược lại, NSGA-II mắc kẹt ở cực tiểu cục bộ \textbf{100\% kernel $5\times 5$ tại Stage 1}, khiến khó giảm MACs xuống dưới 233M.
+  \end{itemize}
+\end{frame}
+
+% Slide 15: Mặt Pareto hợp nhất trên tập Test (Bảng 7 — 12 kiến trúc)
+\begin{frame}{Mặt Pareto hợp nhất trên tập Test (12 kiến trúc không bị trội)}
+  \centering
+  {\scriptsize
+  \setlength{\tabcolsep}{4.8pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{} l l r r r r r r @{}}
+    \toprule
+    \navyb{Phương pháp} & \navyb{Mã kiến trúc} & \navyb{Test AUC \up} & \navyb{Acc (\%)} & \navyb{Macro F1} & \navyb{Params \down} & \navyb{MACs \down} & \navyb{Giảm P / MACs} \\
+    \midrule
+    Baseline & ResNet-18             & 0,937435 & 77,71 & 0,5519 & 11.172.423 & 2.221,67M & 0\% / 0\% \\
+    \midrule
+    Random   & \archid{a56a6f3b364c} & \best{0,942952} & \best{79,85} & \best{0,6057} & 8.911.303 & 1.908,15M & −20,2\% / −14,1\% \\
+    SPEA2    & \archid{24b42c394e39} & \highlight{0,942022} & 78,55 & 0,5605 & 3.124.903 & 872,81M & −72,0\% / −60,7\% \\
+    MOEA/D   & \archid{c888593ab6df} & \highlight{0,938265} & 78,90 & \best{0,5985} & 870.567 & 409,34M & \best{−92,2\% / −81,6\%} \\
+    MOEA/D   & \archid{3e2b297a9363} & \highlight{0,937929} & 78,80 & 0,5843 & 796.583 & 333,84M & \best{−92,9\% / −85,0\%} \\
+    MOEA/D   & \archid{53a00827992b} & 0,936254 & 77,51 & 0,5260 & 487.047 & 406,59M & −95,6\% / −81,7\% \\
+    NSGA-II  & \archid{af7356ed6121} & 0,935971 & 77,41 & 0,5618 & 895.255 & 238,75M & −92,0\% / −89,3\% \\
+    SPEA2    & \archid{e14ef080acba} & 0,934900 & 77,91 & 0,5485 & 852.199 & 212,21M & −92,4\% / −90,4\% \\
+    Random   & \archid{4ef80a59c6f1} & 0,933665 & 78,25 & 0,5496 & 666.007 & 325,78M & −94,0\% / −85,3\% \\
+    SPEA2    & \archid{baa1fc312c3e} & 0,932231 & 76,26 & 0,4798 & 819.431 & 178,65M & −92,7\% / −92,0\% \\
+    MOEA/D   & \archid{3e8abf470082} & 0,931546 & 77,56 & 0,5465 & 688.871 & 314,97M & −93,8\% / −85,8\% \\
+    MOEA/D   & \archid{2b6b1451941d} & 0,927449 & 75,96 & 0,5053 & 805.735 & 258,34M & −92,8\% / −88,4\% \\
+    SPEA2    & \archid{51a60b71cba4} & 0,924029 & 74,21 & 0,5178 & \highlight{327.911} & \highlight{128,32M} & \highlight{−97,1\% / −94,2\%} \\
+    \bottomrule
+  \end{tabular}}
+\end{frame}
+
+% Slide 16: Trực quan hóa mặt Pareto Test & Dịch chuyển thứ hạng (Hình 5)
+\begin{frame}{Trực quan hóa mặt Pareto Test và phân vùng thuật toán}
+  \centering
+  \includegraphics[width=0.90\textwidth, height=0.47\textheight, keepaspectratio]{fig_pareto_test.png}
+
+  \vspace{0.25em}
+  \raggedright
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{2.5pt}
+    \item \navyb{Phân vùng rõ rệt theo tài nguyên:} \textbf{SPEA2} chiếm trọn vùng siêu nhẹ ($<220\text{M}$ MACs, giảm tới 97,1\% params) và hiệu năng đỉnh (\archid{24b42c39}: 0,9420 AUC, nhẹ hơn $3\times$ params so với Random); \textbf{MOEA/D} dẫn đầu vùng cân bằng ($230$--$410\text{M}$ MACs, \archid{c888593a} vượt ResNet-18 cả AUC lẫn Macro F1 +4,66\%).
+    \item \navyb{Dịch chuyển thứ hạng Proxy $\to$ Test:} Mẫu \texttt{best\_val\_auc} của MOEA/D (\archid{cda754d5}: Val 0,9461 $\to$ Test 0,9276) tụt hạng do $D_{\text{val}}$ nhỏ (1.003 ảnh) $\Rightarrow$ khẳng định phải retrain \textbf{toàn bộ Pareto front} thay vì chỉ lấy 1 điểm.
+  \end{itemize}
+\end{frame}
+
+% ==============================================================================
+% PHẦN 4: TỐI ƯU SIÊU THAM SỐ (HPO) & TÌM HÀM KÍCH HOẠT
+% ==============================================================================
+\section[HPO \& Activation]{Tối ưu siêu tham số \& Hàm kích hoạt}
+
+% Slide 17: Thiết kế GA tối ưu siêu tham số hậu NAS
+\begin{frame}{Tối ưu siêu tham số hậu NAS bằng Real-valued GA}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.49\textwidth}
+      \navyb{1. Kiến trúc đầu vào (từ Validation):}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Điều kiện: $\mathrm{Val\ AUC} > 0{,}935$, $\mathrm{Params} < 1\text{M}$, $\mathrm{MACs} < 500\text{M}$.
+        \item Gồm \textbf{ResNet-18} và 4 đại diện từ 4 PP: \archid{4ef80a59} (Random), \archid{af7356ed} (NSGA-II), \archid{c888593a} (MOEA/D), \archid{7aa04117} (SPEA2).
+      \end{itemize}
+
+      \vspace{0.35em}
+      \navyb{2. Không gian liên tục 3 gene:}
+      {\scriptsize
+      \setlength{\tabcolsep}{4pt}
+      \renewcommand{\arraystretch}{1.20}
+      \begin{tabular}{@{} l l l @{}}
+        \toprule
+        \navyb{Siêu tham số} & \navyb{Gene} & \navyb{Miền giá trị} \\
+        \midrule
+        Learning rate & $\log_{10}(\mathrm{lr})$ & $[-4{,}0,\ \log_{10}(3\times 10^{-3})]$ \\
+        Weight decay  & $\log_{10}(\mathrm{wd})$ & $[-5{,}0,\ -2{,}0]$ \\
+        Cân bằng lớp  & $\alpha$                 & $[0{,}0,\ 0{,}5]$ \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \navyb{3. Trọng số lớp mềm (tính từ $D_{\text{train}}$):}
+      {\small
+      \[w_c = \left(\frac{N_{\text{train}}}{7 \cdot N_c}\right)^{\!\alpha}, \quad c \in \{0,\dots,6\}\]}
+      \footnotesize
+      ($\alpha=0$: đồng đều; $\alpha=0{,}5$: căn bậc hai nghịch đảo tần suất, tăng phạt lớp hiếm DF/VASC mà giữ ổn định gradient).
+
+      \vspace{0.3em}
+      \navyb{4. Quy trình Real-valued GA \& 2 kịch bản:}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item \textbf{30 lượt proxy 20 ep:} 1 Adam đối chứng + 29 AdamW (10 + 10 + 9); Tournament $k=3$, Bounded SBX 90\% ($\eta_c=15$), đột biến đa thức $1/3$ ($\eta_m=20$).
+        \item Retrain top-3 đủ 60 ep; thử \textbf{Shared HPO} (12 mẫu) và \textbf{Per-Architecture HPO} (5 mẫu).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 18: Kết quả GA HPO & Phân tích đánh đổi lâm sàng (Hình 6)
+\begin{frame}{Kết quả GA HPO và đánh đổi giữa Recall lớp hiếm với Test AUC}
+  \centering
+  \includegraphics[width=0.90\textwidth, height=0.45\textheight, keepaspectratio]{fig_hpo_tradeoff.png}
+
+  \vspace{0.25em}
+  \raggedright
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{2pt}
+    \item \navyb{Kết quả tổng hợp:} \textbf{Shared HPO} (12 mẫu) tăng Test AUC ở \textbf{9/12} mẫu ($+0{,}0015$), nâng \highlight{Macro Recall +5,04\%} và \textbf{Macro F1 +2,14\%} (Acc $-1{,}16\%$); \textbf{Per-Arch HPO} tăng Test AUC ở \textbf{4/5} mẫu (SPEA2 \archid{7aa04117} \highlight{+0,006988} với $\alpha=0$, Random \archid{4ef80a59} \textbf{+0,005655}).
+    \item \navyb{Nguyên nhân MOEA/D \archid{c888593a} giảm nhẹ ($-0{,}00084$):} (i) \textit{Overfitting} trên $D_{\text{val}}$ 1.003 ảnh (DF chỉ 12 ảnh); (ii) $\alpha\approx 0{,}31$ tăng Recall lớp hiếm nhưng lệch hiệu chuẩn lớp NV; (iii) $\text{lr}\approx 2{,}1\times 10^{-4}$ nhỏ gây hội tụ sớm ở \textbf{epoch 16} (trước mốc StepLR epoch 20).
+    \item \navyb{Giá trị lâm sàng:} Đánh đổi $<0{,}001$ AUC để nâng $>5\%$ Macro Recall rất hữu ích cho sàng lọc tránh bỏ sót tổn thương ác tính.
+  \end{itemize}
+\end{frame}
+
+% Slide 19: Mở rộng gene thứ 14 — Tìm hàm kích hoạt (Hình 7)
+\begin{frame}{Mở rộng gene thứ 14: Tìm kiếm hàm kích hoạt}
+  \centering
+  \includegraphics[width=0.90\textwidth, height=0.45\textheight, keepaspectratio]{fig_activation.png}
+
+  \vspace{0.25em}
+  \raggedright
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{2pt}
+    \item \navyb{Thiết lập 14 gene:} Thêm gene $\mathrm{activation} \in \{\text{ReLU}, \text{LeakyReLU}, \text{SiLU}, \text{GELU}\}$ cho mọi BasicBlock (stem giữ ReLU) $\Rightarrow$ không gian tăng $4\times$ lên \textbf{2.099.520} kiến trúc.
+    \item \navyb{Đối chứng cố định vs. tìm chung ($B=60$, batch 16):} Trên ResNet-18, \textbf{LeakyReLU} dẫn Val AUC (\textbf{0,9381}), \textbf{GELU} dẫn Macro F1 (\textbf{0,5301}). Khi tìm chung, do \textbf{pha loãng ngân sách}, GA 13 gene cố định ReLU tốt hơn ở nhóm $<1\text{M}$ params (Val AUC 0,9429; \highlight{187,0M MACs, giảm 79\% MACs}).
+    \item \navyb{Kiểm chứng Test (60 ep, batch 64):} Mẫu đỉnh GA 14 gene (\archid{bc5580700c98}, LeakyReLU, 902K params) đạt \highlight{Test AUC 0,9404} \& Macro F1 \textbf{0,5740} — vượt ResNet-18 ($-91{,}9\%$ params) và mọi mẫu $<1\text{M}$ params 13 gene (đổi lại MACs 898,0M).
+  \end{itemize}
+\end{frame}
+
+% ==============================================================================
+% PHẦN 5: KIỂM CHỨNG TRÊN THIẾT BỊ BIÊN (GEM5 RASPBERRY PI 5)
+% ==============================================================================
+\section[gem5 Edge]{Kiểm chứng trên thiết bị biên (gem5)}
+
+% Slide 20: Quy trình mô phỏng vi kiến trúc mức chu kỳ trên gem5
+\begin{frame}{Quy trình kiểm chứng suy luận mức chu kỳ trên gem5}
+  \centering
+  \vspace{0.2em}
+  \resizebox{0.96\textwidth}{!}{\input{figures/gem5_pipeline}}
+
+  \vspace{0.6em}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Cấu hình phần cứng mô phỏng (bảo thủ)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item \navyb{Trình mô phỏng:} \texttt{gem5 v25.0.0.0}, ARM AArch64 Syscall Emulation (Ubuntu 24.04 / WSL2).
+          \item \navyb{CPU:} 1 nhân thực thi ngoài thứ tự \texttt{ArmO3CPU} xung nhịp \textbf{2,4 GHz}.
+          \item \navyb{Bộ nhớ đệm \& RAM:} L1I/L1D 64 KiB, L2 riêng 512 KiB (chưa có L3 2 MiB), \textbf{4 GiB DDR4-2400} đơn kênh.
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Đảm bảo tính chính xác phép đo}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item \navyb{6 đại diện Pareto Test} ($\mathrm{Test\ AUC} \ge 0{,}935$): 1 NSGA-II, 3 MOEA/D, 1 SPEA2, 1 Random.
+          \item \navyb{Tương đương số học:} Xuất sang \texttt{ncnn} FP32 (1 luồng) và đối chiếu khớp hoàn toàn \textbf{7 logit} với PyTorch trước khi đo.
+          \item \navyb{Cô lập vùng đo (ROI):} Bọc đúng 1 lệnh \texttt{extract} bằng \texttt{m5\_reset\_stats} / \texttt{m5\_dump\_stats}.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 21: Bảng kết quả mô phỏng gem5 ARM O3 (Bảng 13)
+\begin{frame}{Kết quả mô phỏng gem5 ARM O3 trên 6 kiến trúc đại diện}
+  \centering
+  {\scriptsize
+  \setlength{\tabcolsep}{4.8pt}
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabular}{@{} l l r r r r r r r @{}}
+    \toprule
+    \navyb{PP} & \navyb{Mã kiến trúc} & \navyb{Trễ (ms) \down} & \navyb{Test AUC \up} & \navyb{MACs (M)} & \navyb{Lệnh (M)} & \navyb{IPC \up} & \navyb{DRAM R/W (MiB)} & \navyb{Bus (\%)} \\
+    \midrule
+    NSGA-II & \archid{af7356ed6121} & \highlight{8,511} & 0,935971 & 238,75 & 64,60 & \best{3,165} & \best{20,50 / 8,68} & \best{18,66} \\
+    MOEA/D  & \archid{3e2b297a9363} & 14,893 & 0,937929 & 333,84 & 64,75 & 1,813 & 72,66 / 24,17 & 35,40 \\
+    MOEA/D  & \archid{53a00827992b} & 16,422 & 0,936254 & 406,59 & 48,57 & 1,234 & 90,83 / 31,03 & 40,46 \\
+    MOEA/D  & \archid{c888593ab6df} & 17,603 & 0,938265 & 409,34 & 72,38 & 1,715 & 90,56 / 29,07 & 36,98 \\
+    SPEA2   & \archid{24b42c394e39} & 34,239 & 0,942022 & 872,81 & 252,12 & 3,071 & 119,81 / 23,53 & 22,83 \\
+    Random  & \archid{a56a6f3b364c} & 70,458 & \best{0,942952} & 1.908,15 & 449,33 & 2,659 & 282,88 / 57,39 & 26,33 \\
+    \bottomrule
+  \end{tabular}}
+
+  \vspace{0.55em}
+  \raggedright
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \navyb{Khẳng định vai trò của mục tiêu MACs:} Thứ tự tăng của MACs ($238{,}8 \to 1.908{,}2\text{M}$) trùng khớp hoàn toàn thứ tự độ trễ ($8{,}51 \to 70{,}46\text{ ms}$) với \highlight{Spearman $\rho = 1{,}000$} và \textbf{Pearson $r = 0{,}9987$}, vượt xa số tham số ($\rho = 0{,}600$) và số lệnh CPU ($\rho = 0{,}829$).
+    \item \navyb{Lợi ích thực tiễn rõ rệt:} Ở cùng ngưỡng Test AUC $\approx 0{,}942$, SPEA2 \archid{24b42c39} giảm \textbf{54,3\% MACs} và giảm tương ứng \highlight{51,4\% độ trễ} so với Random \archid{a56a6f3b} (34,24 ms vs. 70,46 ms).
+  \end{itemize}
+\end{frame}
+
+% Slide 22: Khả năng triển khai trên thiết bị biên thực tế (thời gian xử lý & tài nguyên)
+\begin{frame}{Khả năng triển khai trên thiết bị biên thực tế}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \vspace{0.15em}
+      \includegraphics[width=\textwidth, height=0.66\textheight, keepaspectratio]{fig_gem5_latency_fps.png}
+    \end{column}
+
+    \begin{column}{0.53\textwidth}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \navyb{Dung lượng mô hình nhỏ (FP32):} Nhóm kiến trúc nhẹ (487K--895K params) chỉ chiếm \highlight{1,9--3,6 MiB}; mẫu \archid{24b42c39} (3,12M params) chỉ \textbf{12,5 MiB} (so với $\sim 42{,}6\text{ MiB}$ của ResNet-18) $\Rightarrow$ gọn nhẹ cho thiết bị biên không có GPU rời.
+        \item \navyb{Tài nguyên bộ nhớ khi suy luận:} Lưu lượng đọc/ghi DRAM mỗi ảnh chỉ từ \textbf{29,2 MiB} (\archid{af7356ed}) đến \textbf{143,3 MiB} (\archid{24b42c39}), thấp hơn nhiều so với mẫu Random lớn (\textbf{340,3 MiB}).
+        \item \navyb{Thời gian xử lý đạt thời gian thực (1 nhân CPU, FP32):}
+          \begin{itemize}\scriptsize\setlength{\itemsep}{1.5pt}
+            \item \textbf{Siêu nhanh ($>115$ FPS):} NSGA-II \archid{af7356ed} — \highlight{8,51 ms/ảnh} (238,8M MACs, AUC 0,9360).
+            \item \textbf{Cân bằng (56--67 FPS):} MOEA/D \archid{3e2b297a} / \archid{c888593a} — \textbf{14,89--17,60 ms/ảnh} (333,8--409,3M MACs, AUC 0,9379--0,9383).
+            \item \textbf{Độ chính xác cao ($\sim 29$ FPS):} SPEA2 \archid{24b42c39} — \textbf{34,24 ms/ảnh} (872,8M MACs, AUC 0,9420 — nhanh gấp đôi Random 70,46 ms).
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% PHẦN 6: HẠN CHẾ, HƯỚNG PHÁT TRIỂN & KẾT LUẬN
+% ==============================================================================
+\section[Kết luận]{Hạn chế, Hướng phát triển \& Kết luận}
+
+% Slide 23: Hạn chế & Hướng phát triển
+\begin{frame}{Hạn chế và hướng phát triển tiếp theo}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Hạn chế hiện tại}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3.5pt}
+          \item \navyb{Chỉ chạy trên 1 seed (\texttt{seed 42}):} Chưa đánh giá độ ổn định của các phương pháp qua nhiều lần chạy độc lập.
+          \item \navyb{Tập validation nhỏ (1.003 ảnh):} Dễ xảy ra \textit{overfitting} do chưa dùng \textit{Data Augmentation}, làm dịch chuyển thứ hạng giữa validation và test.
+          \item \navyb{Không gian tìm kiếm \& mô phỏng:} Mới giới hạn ở \texttt{BasicBlock} với ngân sách $B=60$, và mới đo độ trễ trên mô phỏng \texttt{gem5} thay vì thiết bị thật.
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{exampleblock}{Hướng phát triển tiếp theo}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3.5pt}
+          \item \navyb{Tăng độ ổn định thực nghiệm:} Chạy lặp lại với nhiều \texttt{seed} (như \texttt{seed 43, 44}), bổ sung \textit{Data Augmentation} và mở rộng ngân sách tìm kiếm.
+          \item \navyb{Mở rộng không gian kiến trúc:} Thử nghiệm thêm các block gọn nhẹ hơn (như \texttt{MBConv}, \texttt{SE block}) và tăng ngân sách khi tìm \textit{activation}.
+          \item \navyb{Triển khai thực tế:} Chạy thử trực tiếp các mô hình tối ưu trên \textbf{Raspberry Pi 5 thật} để đo tốc độ xử lý, tài nguyên thực tế và đối chiếu với kết quả mô phỏng \texttt{gem5}.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 24: Kết luận
+\begin{frame}{Kết luận}
+  \footnotesize
+  \begin{enumerate}\setlength{\itemsep}{5.5pt}
+    \item \navyb{Bài toán NAS 3 mục tiêu độc lập phần cứng (AUC, Params, MACs):} Khắc phục sai lệch đo \textit{Inference Time} giữa các máy, đồng thời kiểm soát bộ nhớ và chi phí tính toán. Trên tập test, \highlight{4 kiến trúc vượt ResNet-18 ở cả 3 mục tiêu} — nổi bật MOEA/D \archid{c888593a} (Test AUC 0,9383, Macro F1 0,5985, \textbf{−92,2\% Params / −81,6\% MACs}) và SPEA2 \archid{51a60b71} (\textbf{−97,1\% / −94,2\%}).
+    \item \navyb{Ưu thế của SPEA2 và MOEA/D trong 4 phương pháp:} Với ngân sách $B=60$, SPEA2 dẫn đầu 3D HV (\textbf{0,9376}), MOEA/D dẫn Best Val AUC (\textbf{0,9461}), cùng đóng góp \highlight{9/12 điểm (75\%)} mặt Pareto Test và tự tránh kernel $5\times 5$ ở stage 1.
+    \item \navyb{Đánh đổi từ HPO và Activation:} GA HPO + trọng số lớp mềm nâng \textbf{Macro Recall +5,04\%} (hữu ích cho sàng lọc lớp hiếm); với $B=60$, cố định ReLU (13 gene) hội tụ tốt hơn (−79\% MACs ở nhóm $<1\text{M}$ params), nhưng mẫu 14 gene LeakyReLU (\archid{bc558070}) vẫn đạt Test AUC \textbf{0,9404} với 902K params.
+    \item \navyb{Khả thi triển khai trên thiết bị biên (gem5 ARM O3):} MACs phản ánh chính xác thứ hạng độ trễ ($\rho = 1{,}000$), trọng số FP32 chỉ \textbf{1,9--12,5 MiB} (đã xác thực khớp 7 logit trên \texttt{ncnn}) và đạt suy luận thời gian thực \highlight{29--117 FPS} ngay trên cấu hình đơn nhân bảo thủ.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Slide kết thúc chuẩn HUST
+% ------------------------------------------------------------------------------
+\begin{hustdarkframe}
+  \centering
+  \vspace*{0.22\paperheight}
+  {\Huge\bfseries\color{white} CẢM ƠN CÔ\\VÀ CÁC BẠN ĐÃ LẮNG NGHE!\par}
+  \vspace{1.4em}
+  {\large\color{white!85} Q \& A\par}
+\end{hustdarkframe}
+
+\end{document}

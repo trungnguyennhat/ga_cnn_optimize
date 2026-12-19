@@ -1,0 +1,34 @@
+% Sơ đồ vector TikZ: Minh họa ý tưởng phân rã hướng trọng số & lân cận của MOEA/D
+\begin{tikzpicture}[scale=0.92]
+  % Hệ trục 2D minh họa không gian mục tiêu chuẩn hóa (đại diện cho 3D)
+  \draw[->, line width=0.9pt, draw=TextDark] (0,0) -- (4.3,0) node[below left, font=\scriptsize, text=TextDark] {Chi phí (Params / MACs)};
+  \draw[->, line width=0.9pt, draw=TextDark] (0,0) -- (0,3.2) node[above right, font=\scriptsize, text=TextDark] {$1 - \mathrm{AUC}_{\mathrm{val}}$};
+
+  % Điểm lý tưởng z*
+  \fill[AccentCrimson] (0.25, 0.25) circle (2.6pt);
+  \node[font=\scriptsize\bfseries, text=AccentCrimson, below right] at (0.22, 0.30) {$\vect{z}^*$};
+
+  % Các tia hướng trọng số w^(i)
+  \foreach \ang/\col in {12/PrimaryNavy!45, 28/AccentTeal, 45/AccentTeal, 62/AccentTeal, 78/PrimaryNavy!45} {
+    \draw[dashed, line width=0.8pt, draw=\col] (0.25, 0.25) -- +(\ang:3.35);
+  }
+
+  % Đường cong Pareto minh họa
+  \draw[line width=1.1pt, draw=PrimaryNavy] (0.65,2.75) .. controls (1.1,1.35) and (1.9,0.75) .. (3.55,0.55);
+
+  % Các điểm đại diện trên tia trọng số
+  \fill[PrimaryNavy] (0.85, 2.38) circle (2.4pt);
+  \fill[AccentTeal]  (1.42, 1.55) circle (2.8pt);
+  \fill[AccentTeal]  (1.88, 1.15) circle (2.8pt);
+  \fill[AccentTeal]  (2.45, 0.85) circle (2.8pt);
+  \fill[PrimaryNavy] (3.25, 0.62) circle (2.4pt);
+
+  % Vùng lân cận B(i) quanh 3 hướng gần nhau
+  \draw[rounded corners=6pt, draw=AccentTeal, fill=TealTint, fill opacity=0.35, line width=0.85pt]
+    (1.15, 0.65) rectangle (2.75, 1.85);
+  \node[font=\scriptsize\bfseries, text=AccentTeal, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt, anchor=west] at (2.05, 2.02) {Lân cận $B(i)$ ($T=4$)};
+
+  % Chú thích hướng cực trị
+  \node[font=\tiny, text=TextMuted, anchor=west] at (3.20, 0.92) {Hướng cực trị};
+  \node[font=\tiny, text=TextMuted, anchor=west] at (0.85, 2.86) {Hướng cực trị};
+\end{tikzpicture}

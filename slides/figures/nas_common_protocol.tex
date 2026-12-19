@@ -1,0 +1,18 @@
+% Sơ đồ vector TikZ: Giao thức đánh giá chung & khử trùng lặp cho cả 4 phương pháp
+\begin{tikzpicture}[node distance=0.38cm]
+  \node[hust box, minimum width=2.25cm, minimum height=1.18cm] (gen)
+    {Sinh ứng viên\\{\scriptsize\normalfont 13 gene rời rạc}\\{\scriptsize\normalfont ($|\mathcal{A}|=524.880$)}};
+  \node[control box, right=of gen, minimum width=2.25cm, minimum height=1.18cm] (hash)
+    {Khử trùng lặp\\{\scriptsize\normalfont Chuẩn hóa JSON}\\{\scriptsize\normalfont + băm SHA-256}};
+  \node[hust box, right=of hash, minimum width=2.35cm, minimum height=1.18cm] (proxy)
+    {Proxy Training\\{\scriptsize\normalfont 20 epoch · Adam}\\{\scriptsize\normalfont StepLR(15), seed 42}};
+  \node[alert box, right=of proxy, minimum width=2.45cm, minimum height=1.18cm] (obj)
+    {Đánh giá 3D\\{\scriptsize\normalfont $\uparrow$Val AUC · $\downarrow$Params}\\{\scriptsize\normalfont $\downarrow$MACs (ngân sách 60)}};
+  \node[result box, right=of obj, minimum width=2.30cm, minimum height=1.18cm] (test)
+    {Retrain \& Test\\{\scriptsize\normalfont Toàn bộ Pareto}\\{\scriptsize\normalfont 60 ep $\to$ đo $D_{\text{test}}$}};
+
+  \draw[flow arrow] (gen) -- (hash);
+  \draw[flow arrow] (hash) -- (proxy);
+  \draw[flow arrow] (proxy) -- (obj);
+  \draw[flow arrow] (obj) -- (test);
+\end{tikzpicture}

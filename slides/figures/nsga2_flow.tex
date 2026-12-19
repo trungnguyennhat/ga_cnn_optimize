@@ -1,0 +1,21 @@
+% Sơ đồ vector TikZ: Cơ chế tiến hóa của NSGA-II trong không gian 3 mục tiêu
+\begin{tikzpicture}[node distance=0.40cm]
+  \node[hust box, minimum width=1.95cm, minimum height=1.15cm] (pt)
+    {Quần thể $P_t$\\{\scriptsize\normalfont $N = 10$ cá thể}};
+  \node[control box, right=of pt, minimum width=2.45cm, minimum height=1.15cm] (breed)
+    {Tournament $k=3$\\{\scriptsize\normalfont Crossover $p_c=0{,}8$}\\{\scriptsize\normalfont Mutation $p_m=0{,}15$}};
+  \node[hust box, right=of breed, minimum width=2.15cm, minimum height=1.15cm] (merge)
+    {Gộp $P_t \cup Q_t$\\{\scriptsize\normalfont $2N = 20$ cá thể}\\{\scriptsize\normalfont không trùng lặp}};
+  \node[alert box, right=of merge, minimum width=2.65cm, minimum height=1.15cm] (sort)
+    {Phân tầng Pareto 3D\\{\scriptsize\normalfont $F_0 \prec F_1 \prec F_2 \dots$}\\{\scriptsize\normalfont + Crowding Distance}};
+  \node[result box, right=of sort, minimum width=1.95cm, minimum height=1.15cm] (next)
+    {Chọn $P_{t+1}$\\{\scriptsize\normalfont Giữ $N=10$ tốt nhất}};
+
+  \draw[flow arrow] (pt) -- (breed);
+  \draw[flow arrow] (breed) -- (merge);
+  \draw[flow arrow] (merge) -- (sort);
+  \draw[flow arrow] (sort) -- (next);
+
+  % Vòng lặp 5 thế hệ phía dưới
+  \draw[dashed arrow] (next.south) -- ++(0,-0.48) -| node[pos=0.25, below, font=\scriptsize, text=TextMuted] {Lặp 5 thế hệ con ($10 + 5\times 10 = 60$ kiến trúc) $\to$ trích lọc Pareto toàn cục trên toàn bộ archive 60 điểm} (pt.south);
+\end{tikzpicture}
