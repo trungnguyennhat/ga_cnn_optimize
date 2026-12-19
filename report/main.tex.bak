@@ -1,0 +1,828 @@
+\documentclass[12pt, a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+    \usepackage[utf8]{inputenc}
+    \IfFileExists{vietnam.sty}{\usepackage[utf8]{vietnam}}{}
+\else
+    \usepackage{fontspec}
+    \setmainfont{DejaVu Serif}
+    \setsansfont{DejaVu Sans}
+    \setmonofont{DejaVu Sans Mono}
+\fi
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{calc}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% Page setup
+\geometry{left=2.5cm, right=2.5cm, top=2cm, bottom=2.5cm}
+
+\setlist[itemize]{leftmargin=1.2cm}
+\setlist[enumerate]{leftmargin=1.2cm}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\newcommand{\passthrough}[1]{#1}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    columns=fullflexible,
+    frame=single,
+    backgroundcolor=\color{gray!8},
+    inputencoding=utf8,
+    extendedchars=true,
+}
+
+\begin{document}
+
+% --- TITLE PAGE ---
+\begin{titlepage}
+    \centering
+    \vspace*{0.8cm}
+
+    {\textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\[0.1cm]
+    {Trường Công nghệ Thông tin và Truyền thông}\\[1.0cm]
+
+    \IfFileExists{logo.png}{%
+        \includegraphics[width=0.35\textwidth]{logo.png}
+    }{%
+        \fbox{\parbox[c][3cm][c]{0.35\textwidth}{\centering Logo}}
+    }
+
+    \vspace{1.2cm}
+
+    {\LARGE \textbf{Đề tài: Tối ưu kiến trúc mạng ResNet đa mục tiêu bằng thuật toán tiến hóa trên tập dữ liệu DermaMNIST}}\\[1.0cm]
+
+    \textbf{Sinh viên thực hiện:}\\[0.3cm]
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{|c|p{6.5cm}|c|}
+        \hline
+        \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} \\
+        \hline
+        1 & Vũ Hải Long & 20235146 \\
+        \hline
+        2 & Nguyễn Nhật Trung & 20235236 \\
+        \hline
+        3 & Trương Minh Trang & [MSSV 3] \\
+        \hline
+    \end{tabular}
+
+    \vspace{0.8cm}
+
+    \textbf{Giảng viên hướng dẫn: GS.TS. Huỳnh Thị Thanh Bình}
+
+    \vfill
+    {Hà Nội, \today}
+\end{titlepage}
+
+% --- TABLE OF CONTENTS ---
+\newpage
+\tableofcontents
+\newpage
+
+% --- MAIN CONTENT ---
+
+\section{Đặt vấn đề và động lực nghiên cứu}
+\label{sec:motivation}
+
+Phân loại tự động các tổn thương da liễu từ ảnh soi da là một bài toán quan trọng trong hỗ trợ chẩn đoán sớm ung thư da, đặc biệt là u hắc tố ác tính. Trong thực tế lâm sàng, đặc biệt tại các phòng khám tuyến cơ sở hoặc các thiết bị soi da cầm tay tích hợp vi xử lý nhúng, mô hình học sâu không chỉ cần đạt độ chính xác phân loại cao trên dữ liệu mất cân bằng lớp mà còn phải đáp ứng các ràng buộc nghiêm ngặt về dung lượng bộ nhớ (số tham số), chi phí tính toán (MACs) và độ trễ suy luận.
+
+Các kiến trúc mạng nơ-ron tích chập (CNN) thiết kế thủ công tiêu chuẩn như ResNet-18~\cite{he2016deep} tuy đạt hiệu năng tốt nhưng lại dư thừa tham số nghiêm trọng khi áp dụng lên các bộ dữ liệu ảnh y tế kích thước nhỏ như DermaMNIST $64\times 64$~\cite{yang2023medmnist}. Cụ thể, ResNet-18 với stem $3\times 3$ (không dùng max-pooling đầu mạng) có tới $11{,}17$ triệu tham số và tiêu tốn $2{,}22$ tỷ phép tính nhân--cộng (MACs) cho mỗi ảnh đầu vào, dẫn đến nguy cơ quá khớp cao trên tập huấn luyện chỉ có $7\,007$ ảnh, đồng thời gây khó khăn khi triển khai trên phần cứng biên.
+
+Để giải quyết bài toán tìm kiếm kiến trúc tối ưu cân bằng giữa hiệu năng và tài nguyên, hướng nghiên cứu Tìm kiếm Kiến trúc Mạng Nơ-ron đa mục tiêu (MO-NAS) đã được hình thành và phát triển. Nghiên cứu này kế thừa trực tiếp công trình của Su và cộng sự (2021)~\cite{su2021cnn}, đồng thời dựa trên các công trình nền tảng sau:
+\begin{itemize}
+    \item \textbf{Su và cộng sự}~\cite{su2021cnn}: ứng dụng thuật toán NSGA-II cải tiến để tối ưu kiến trúc CNN theo bài toán đa mục tiêu nhằm cân bằng giữa độ chính xác và thời gian suy luận phục vụ triển khai trên các thiết bị nhúng có năng lực tính toán khác nhau.
+    \item \textbf{NSGA-Net}~\cite{lu2019nsganet}: ứng dụng thuật toán di truyền đa mục tiêu (NSGA-II~\cite{deb2002nsga2}) để tìm tập mặt Pareto kiến trúc thay vì tối ưu một hàm gộp trọng số đơn lẻ.
+    \item \textbf{MnasNet}~\cite{tan2019mnasnet}: nhấn mạnh vai trò của tối ưu nhận thức phần cứng, chứng minh rằng số lượng tham số hoặc FLOPs lý thuyết không luôn phản ánh đúng độ trễ suy luận thực tế trên phần cứng mục tiêu.
+\end{itemize}
+
+Trên cơ sở đó, nghiên cứu đề xuất bốn đóng góp chính như sau:
+\begin{enumerate}
+    \item \textbf{Mở rộng từ bài toán 2 mục tiêu sang NAS 3 mục tiêu nhận thức phần cứng:} Khác với bài toán gốc trong~\cite{su2021cnn} đặt mục tiêu là độ chính xác và thời gian suy luận, do các thành viên nhóm thực nghiệm trên các máy tính có cấu hình phần cứng khác nhau, thời gian suy luận đo trực tiếp biến thiên theo từng máy và không thể được sử dụng làm hàm mục tiêu nhất quán. Do đó, ở giai đoạn đầu, nhóm nghiên cứu thay thời gian suy luận bằng số lượng tham số (độc lập với phần cứng), đồng thời sử dụng Macro ROC AUC OvR thay cho Accuracy do DermaMNIST mất cân bằng lớp nghiêm trọng. Tuy nhiên, kết quả thực nghiệm hai mục tiêu (AUC và số tham số) cho thấy số tham số chưa phản ánh sát thời gian suy luận và chi phí tính toán thực tế: thuật toán tiến hóa có xu hướng khai thác điểm yếu của hàm mục tiêu bằng cách cắt giảm số kênh ở tầng cuối ($8\times 8$, nhiều tham số nhưng ít phép tính), trong khi tăng kernel $5\times 5$ hoặc số kênh ở các tầng đầu ($64\times 64$, $32\times 32$, ít tham số nhưng chi phí tính toán lớn). Vì vậy, nghiên cứu bổ sung mục tiêu thứ ba là số phép tính nhân--cộng (MACs, với $1\text{ MAC} \approx 2\text{ FLOPs}$) và đánh giá toàn bộ mặt Pareto 3 chiều nhằm khắc phục hiện tượng này.
+    \item \textbf{Khảo sát so sánh có hệ thống 4 phương pháp tìm kiếm trên cùng không gian và ngân sách:} Đặt Random Search làm phép đối chứng đầu tiên bên cạnh ba thuật toán tiến hóa đa mục tiêu tiêu biểu gồm NSGA-II~\cite{deb2002nsga2}, MOEA/D~\cite{zhang2007moead} và SPEA2~\cite{zitzler2001spea2}, dùng chung quy trình huấn luyện và đánh giá toàn bộ mặt Pareto trên tập test tách biệt hoàn toàn.
+    \item \textbf{Mở rộng không gian tìm kiếm theo hai hướng -- Tối ưu siêu tham số hậu NAS và Tìm kiếm hàm kích hoạt:} Áp dụng thuật toán di truyền giá trị thực (Bounded SBX~\cite{deb1995sbx} và đột biến đa thức) kết hợp bộ tối ưu AdamW~\cite{loshchilov2019adamw} và trọng số lớp mềm nhằm xử lý mất cân bằng lớp; đồng thời mở rộng nhiễm sắc thể lên 14 gene để khảo sát ảnh hưởng của hàm kích hoạt (ReLU, LeakyReLU, SiLU, GELU) và phân tích nguyên nhân của các đánh đổi hiệu năng quan sát được trong cả hai thí nghiệm.
+    \item \textbf{Kiểm chứng độ trễ và hành vi vi kiến trúc ở mức chu kỳ trên phần cứng biên:} Mô phỏng suy luận 6 kiến trúc đại diện (Test AUC $\ge 0{,}935$) trên mặt Pareto hợp nhất bằng \texttt{gem5}~\cite{lowepower2020gem5} (nhân ARM AArch64 O3 tham chiếu Raspberry Pi 5) kết hợp thư viện suy luận \texttt{ncnn}, qua đó làm rõ bằng số liệu định lượng sự khác biệt giữa chi phí lý thuyết (tham số, MACs, số lệnh) và độ trễ thực tế do giới hạn băng thông bộ nhớ DRAM.
+\end{enumerate}
+
+\section{Phát biểu bài toán}
+\label{sec:problem-statement}
+
+Xét bộ dữ liệu ảnh soi da DermaMNIST gồm tập huấn luyện $\mathcal{D}_{\text{train}}$, tập kiểm định $\mathcal{D}_{\text{val}}$ và tập kiểm tra độc lập $\mathcal{D}_{\text{test}}$, mỗi ảnh có kích thước $64\times 64\times 3$ thuộc $K = 7$ lớp bệnh lý. Gọi $\mathcal{A}$ là không gian các kiến trúc ResNet khả thi. Bài toán tìm kiếm kiến trúc đa mục tiêu nhận thức phần cứng được phát biểu như sau:
+\begin{equation}
+    \min_{a \in \mathcal{A}} \mathbf{F}(a) = \Big( -\operatorname{AUC}_{\text{val}}(a),\; \operatorname{Params}(a),\; \operatorname{MACs}(a) \Big),
+\end{equation}
+trong đó $\operatorname{AUC}_{\text{val}}(a) \in [0, 1]$ là chỉ số Macro ROC AUC theo chiến lược One-vs-Rest (OvR) đo trên $\mathcal{D}_{\text{val}}$ sau quá trình huấn luyện đại diện, $\operatorname{Params}(a) \in \mathbb{Z}^+$ là tổng số tham số huấn luyện được, và $\operatorname{MACs}(a) \in \mathbb{Z}^+$ là tổng số phép nhân--cộng của các lớp tích chập (\texttt{Conv2d}) và kết nối đầy đủ (\texttt{Linear}) cho một ảnh đầu vào $1\times 3\times 64\times 64$.
+
+Một kiến trúc $a_1$ được gọi là trội Pareto so với kiến trúc $a_2$, ký hiệu $a_1 \prec a_2$, khi và chỉ khi:
+\begin{equation}
+    \forall m \in \{1, 2, 3\},\; F_m(a_1) \le F_m(a_2)
+    \quad \text{và} \quad
+    \exists m \in \{1, 2, 3\},\; F_m(a_1) < F_m(a_2).
+\end{equation}
+Mục tiêu của quá trình tìm kiếm là xấp xỉ mặt Pareto $\mathcal{P}^* = \{a \in \mathcal{A} \mid \nexists a' \in \mathcal{A},\; a' \prec a\}$ trong cùng một ngân sách đánh giá giới hạn $B = 60$ kiến trúc duy nhất cho tất cả các phương pháp, sau đó huấn luyện lại đầy đủ và đánh giá các điểm trên mặt Pareto trên tập $\mathcal{D}_{\text{test}}$ cũng như mô phỏng suy luận trên thiết bị biên.
+
+Bảng~\ref{tab:problem-statement} tóm tắt các thành phần chính của bài toán.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tóm tắt bài toán tối ưu kiến trúc ResNet đa mục tiêu trên DermaMNIST}
+    \label{tab:problem-statement}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{
+        >{\raggedright\arraybackslash}p{0.26\textwidth}
+        >{\raggedright\arraybackslash}X
+    }
+        \toprule
+        \textbf{Thành phần} & \textbf{Mô tả} \\
+        \midrule
+        Mục tiêu chính & Đồng thời tối đa hóa Macro ROC AUC OvR và tối thiểu hóa số tham số cùng chi phí tính toán MACs. \\
+        Dữ liệu & DermaMNIST $64\times 64$ (7 lớp tổn thương da), chia tách cố định: $7\,007$ train, $1\,003$ validation, $2\,005$ test. Tập test không được truy cập trong quá trình tìm kiếm. \\
+        Không gian tìm kiếm & Các biến thể ResNet 4 stage sử dụng \texttt{BasicBlock}, biểu diễn bằng 13 gene rời rạc ($524\,880$ kiến trúc duy nhất). \\
+        Đường cơ sở & ResNet-18 huấn luyện từ đầu ($11{,}17$M tham số, $2{,}22$B MACs) và Random Search cùng ngân sách đánh giá ($B = 60$). \\
+        Các thuật toán khảo sát & Random Search (đối chiếu), NSGA-II, MOEA/D, SPEA2, và Real-valued GA tối ưu siêu tham số hậu NAS. \\
+        Chỉ số đánh giá & 3D Hypervolume, Two-set Coverage, Test Macro AUC OvR, Accuracy, Macro F1, Macro Recall, Params, MACs, và độ trễ/IPC/DRAM trên gem5 ARM O3. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Phương pháp nghiên cứu}
+\label{sec:methodology}
+
+\subsection{Dữ liệu và tiền xử lý}
+\label{subsec:data}
+
+Nghiên cứu sử dụng bộ dữ liệu DermaMNIST phiên bản độ phân giải $64\times 64$ thuộc bộ chuẩn MedMNIST v2~\cite{yang2023medmnist}, có nguồn gốc từ tập ảnh soi da HAM10000~\cite{tschandl2018ham10000} (ảnh gốc $600\times 450$ được thu nhỏ trực tiếp xuống $64\times 64$). Dữ liệu được lưu cục bộ tại tệp \texttt{data/dermamnist\_64.npz} với tổng cộng $10\,015$ ảnh RGB và phân chia chính thức theo tỷ lệ $70/10/20$: $7\,007$ ảnh huấn luyện, $1\,003$ ảnh kiểm định và $2\,005$ ảnh kiểm tra.
+
+Một đặc trưng quan trọng của DermaMNIST là sự mất cân bằng lớp rất nghiêm trọng, được thống kê chi tiết trong Bảng~\ref{tab:dermamnist-stats}. Lớp 5 (Melanocytic nevi) chiếm tới $67{,}0\%$ tổng số mẫu, trong khi lớp 3 (Dermatofibroma) và lớp 6 (Vascular lesions) chỉ chiếm lần lượt $1{,}14\%$ và $1{,}41\%$ (tỷ lệ chênh lệch giữa lớp lớn nhất và nhỏ nhất xấp xỉ $58{,}7:1$). Do sự mất cân bằng này, độ chính xác tổng thể có thể không phản ánh đúng chất lượng mô hình khi mô hình thiên lệch về lớp đa số; vì vậy, Macro ROC AUC OvR được lựa chọn làm mục tiêu chính trong quá trình tìm kiếm, đồng thời Macro F1 và Macro Recall được theo dõi bổ sung ở bước đánh giá cuối.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Phân bố 7 lớp bệnh lý trong bộ dữ liệu DermaMNIST $64\times 64$}
+    \label{tab:dermamnist-stats}
+    \renewcommand{\arraystretch}{1.2}
+    \small
+    \begin{tabularx}{\textwidth}{c X r r r r}
+        \toprule
+        \textbf{ID} & \textbf{Tên lớp tổn thương da} & \textbf{Train} & \textbf{Val} & \textbf{Test} & \textbf{Tỷ lệ (\%)} \\
+        \midrule
+        0 & Actinic keratoses \& intraepithelial carcinoma (AKIEC) & $228$ & $33$ & $66$ & $3{,}27\%$ \\
+        1 & Basal cell carcinoma (BCC) & $359$ & $52$ & $103$ & $5{,}13\%$ \\
+        2 & Benign keratosis-like lesions (BKL) & $769$ & $110$ & $220$ & $10{,}97\%$ \\
+        3 & Dermatofibroma (DF) & $80$ & $12$ & $23$ & $1{,}15\%$ \\
+        4 & Melanoma (MEL) & $779$ & $111$ & $223$ & $11{,}11\%$ \\
+        5 & Melanocytic nevi (NV) & $4\,693$ & $671$ & $1\,341$ & $66{,}95\%$ \\
+        6 & Vascular lesions (VASC) & $99$ & $14$ & $29$ & $1{,}42\%$ \\
+        \midrule
+        & \textbf{Tổng cộng} & $\mathbf{7\,007}$ & $\mathbf{1\,003}$ & $\mathbf{2\,005}$ & $\mathbf{100{,}00\%}$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_dermamnist_overview.png}
+    \caption{Ảnh soi da minh họa $64\times 64$ đại diện cho 7 lớp bệnh lý (trái) và biểu đồ phân bố mất cân bằng nghiêm trọng $58{,}7:1$ của bộ dữ liệu DermaMNIST (phải).}
+    \label{fig:dermamnist-overview}
+\end{figure}
+
+Hình~\ref{fig:dermamnist-overview} minh họa ảnh mẫu của cả 7 lớp tổn thương da và mức độ chênh lệch lớn giữa lớp đa số NV với hai lớp thiểu số DF, VASC.
+
+Về tiền xử lý, mỗi ảnh RGB đầu vào được đưa về miền $[0, 1]$ bằng cách chia cho $255$, sau đó chuẩn hóa tuyến tính từng kênh theo trung bình $\mu = (0{,}5, 0{,}5, 0{,}5)$ và độ lệch chuẩn $\sigma = (0{,}5, 0{,}5, 0{,}5)$ để đưa giá trị pixel về đoạn $[-1, 1]$. Quá trình huấn luyện tuân thủ nghiêm ngặt nguyên tắc chống rò rỉ dữ liệu: tập $\mathcal{D}_{\text{test}}$ không được sử dụng trong các bước tìm kiếm kiến trúc và tối ưu siêu tham số, và chỉ được đánh giá một lần sau khi mọi cấu hình ứng viên đã được cố định.
+
+\subsection{Các thuật toán tìm kiếm kiến trúc}
+\label{subsec:nas-methods}
+
+\subsubsection{Mã hóa lời giải, không gian tìm kiếm và giao thức huấn luyện}
+\label{subsubsec:search-space}
+
+Mỗi kiến trúc ứng viên thuộc họ ResNet bốn giai đoạn được mã hóa thành một nhiễm sắc thể rời rạc gồm 13 gene:
+\begin{equation}
+    a = \big(b_1, b_2, b_3, b_4,\; c_1, c_2, c_3, c_4,\; k_1, k_2, k_3, k_4,\; d\big),
+\end{equation}
+trong đó $b_i$ là số khối \texttt{BasicBlock} tại stage $i$, $c_i$ là số kênh đầu ra tại stage $i$, $k_i$ là kích thước nhân tích chập tại stage $i$, và $d$ là tỷ lệ \texttt{Dropout} ngay trước lớp phân loại tuyến tính 7 lớp. Vì ảnh đầu vào có độ phân giải $64\times 64$, tầng stem sử dụng tích chập $3\times 3$, stride $1$, padding $1$ (không dùng max-pooling đầu mạng) nhằm bảo toàn đặc trưng không gian; các stage 2, 3, 4 thực hiện giảm kích thước không gian bằng stride $2$ ở khối đầu tiên (cho ra bản đồ đặc trưng kích thước $64\times 64 \rightarrow 32\times 32 \rightarrow 16\times 16 \rightarrow 8\times 8$). Các thành phần \texttt{BatchNorm2d}, hàm kích hoạt \texttt{ReLU} và kết nối tắt được giữ cố định trong không gian 13 gene chuẩn.
+
+Bảng~\ref{tab:search-space} mô tả miền giá trị của từng gene. Tổng kích thước không gian tìm kiếm đạt:
+\begin{equation}
+    |\mathcal{A}| = 3^4 \times (3 \times 3 \times 3 \times 3) \times 2^4 \times 5 = 524\,880 \text{ kiến trúc duy nhất.}
+\end{equation}
+Cận chi phí tính toán trên toàn không gian trải rộng từ cấu hình nhỏ nhất ($308\,439$ tham số; $64{,}68\times 10^6$ MACs) đến cấu hình lớn nhất ($48\,113\,991$ tham số; $9{,}47\times 10^9$ MACs). Đường cơ sở ResNet-18 nằm đúng trong không gian này với mã hóa $b = [2,2,2,2]$, $c = [64,128,256,512]$, $k = [3,3,3,3]$, $d = 0{,}0$ ($11\,172\,423$ tham số; $2\,221\,673\,984$ MACs).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Miền giá trị các gene trong không gian kiến trúc ResNet (13 gene)}
+    \label{tab:search-space}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{Nhóm gene} & \textbf{Ký hiệu} & \textbf{Miền giá trị hợp lệ} \\
+        \midrule
+        Số BasicBlock mỗi stage & $b_1, b_2, b_3, b_4$ & $\{1, 2, 3\}$ cho mỗi stage \\
+        Số kênh stage 1 & $c_1$ & $\{16, 32, 64\}$ \\
+        Số kênh stage 2 & $c_2$ & $\{32, 64, 128\}$ \\
+        Số kênh stage 3 & $c_3$ & $\{64, 128, 256\}$ \\
+        Số kênh stage 4 & $c_4$ & $\{128, 256, 512\}$ \\
+        Kích thước kernel mỗi stage & $k_1, k_2, k_3, k_4$ & $\{3, 5\}$ cho mỗi stage \\
+        Tỷ lệ Dropout & $d$ & $\{0{,}0,\; 0{,}1,\; 0{,}2,\; 0{,}3,\; 0{,}5\}$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Hình~\ref{fig:resnet-search-space} trực quan hóa cấu trúc khung mạng ResNet 4 stage cùng ánh xạ trực tiếp từ nhiễm sắc thể 13 gene.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        node distance=0.45cm,
+        box/.style={rectangle, rounded corners=3pt, draw=#1!75!black, fill=#1!10, thick, minimum height=1.25cm, align=center, font=\footnotesize},
+        gene/.style={rectangle, draw=black!65, fill=#1!15, minimum width=0.82cm, minimum height=0.58cm, align=center, font=\scriptsize\bfseries},
+        arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+    ]
+        % Top row: Network architecture
+        \node[box=gray, minimum width=1.45cm] (inp) {\textbf{Input}\\$64{\times}64{\times}3$};
+        \node[box=cyan, right=of inp, minimum width=1.65cm] (stem) {\textbf{Stem}\\Conv $3{\times}3$, s1\\BN + ReLU};
+        \node[box=blue, right=of stem, minimum width=1.95cm] (s1) {\textbf{Stage 1}\\$64{\times}64$, s1\\$b_1{\times}$Block($c_1, k_1$)};
+        \node[box=blue, right=of s1, minimum width=1.95cm] (s2) {\textbf{Stage 2}\\$32{\times}32$, s2\\$b_2{\times}$Block($c_2, k_2$)};
+        \node[box=blue, right=of s2, minimum width=1.95cm] (s3) {\textbf{Stage 3}\\$16{\times}16$, s2\\$b_3{\times}$Block($c_3, k_3$)};
+        \node[box=blue, right=of s3, minimum width=1.95cm] (s4) {\textbf{Stage 4}\\$8{\times}8$, s2\\$b_4{\times}$Block($c_4, k_4$)};
+        \node[box=teal, right=of s4, minimum width=1.95cm] (head) {\textbf{Classifier}\\GAP $\rightarrow$ Drop($d$)\\FC(7 lớp)};
+
+        \draw[arr] (inp) -- (stem);
+        \draw[arr] (stem) -- (s1);
+        \draw[arr] (s1) -- (s2);
+        \draw[arr] (s2) -- (s3);
+        \draw[arr] (s3) -- (s4);
+        \draw[arr] (s4) -- (head);
+
+        % Bottom row: 13-gene chromosome strip
+        \node[font=\footnotesize\bfseries, anchor=west] (clbl) at ($(inp.south west) + (0, -1.15cm)$) {Chromosome 13 gene:};
+        \node[gene=orange, right=0.25cm of clbl] (g1) {$b_1$};
+        \node[gene=orange, right=0pt of g1] (g2) {$b_2$};
+        \node[gene=orange, right=0pt of g2] (g3) {$b_3$};
+        \node[gene=orange, right=0pt of g3] (g4) {$b_4$};
+        \node[gene=blue, right=0.15cm of g4] (g5) {$c_1$};
+        \node[gene=blue, right=0pt of g5] (g6) {$c_2$};
+        \node[gene=blue, right=0pt of g6] (g7) {$c_3$};
+        \node[gene=blue, right=0pt of g7] (g8) {$c_4$};
+        \node[gene=green!70!black, right=0.15cm of g8] (g9) {$k_1$};
+        \node[gene=green!70!black, right=0pt of g9] (g10) {$k_2$};
+        \node[gene=green!70!black, right=0pt of g10] (g11) {$k_3$};
+        \node[gene=green!70!black, right=0pt of g11] (g12) {$k_4$};
+        \node[gene=teal, right=0.15cm of g12] (g13) {$d$};
+
+        % Group labels under chromosome
+        \node[font=\scriptsize, text=orange!80!black, below=0.12cm of $(g2.south)!0.5!(g3.south)$] {Số Block $\in\{1,2,3\}$};
+        \node[font=\scriptsize, text=blue!80!black, below=0.12cm of $(g6.south)!0.5!(g7.south)$] {Số kênh $c_i$};
+        \node[font=\scriptsize, text=green!50!black, below=0.12cm of $(g10.south)!0.5!(g11.south)$] {Kernel $\in\{3,5\}$};
+        \node[font=\scriptsize, text=teal!80!black, below=0.12cm of g13.south] {Dropout};
+
+        % Dashed mapping arrows
+        \draw[dashed, thick, draw=orange!75!black, ->] ($(g2.north)!0.5!(g3.north)$) -- (s1.south);
+        \draw[dashed, thick, draw=blue!75!black, ->] ($(g6.north)!0.5!(g7.north)$) -- (s2.south);
+        \draw[dashed, thick, draw=green!55!black, ->] ($(g10.north)!0.5!(g11.north)$) -- (s3.south);
+        \draw[dashed, thick, draw=teal!75!black, ->] (g13.north) -- (head.south);
+    \end{tikzpicture}%
+    }
+    \caption{Kiến trúc khung mạng ResNet 4 stage cho ảnh DermaMNIST $64\times 64$ và cơ chế mã hóa nhiễm sắc thể 13 gene ($524\,880$ kiến trúc duy nhất).}
+    \label{fig:resnet-search-space}
+\end{figure}
+
+\textbf{Toán tử di truyền dùng chung:} Tất cả các thuật toán tiến hóa trong nghiên cứu chia sẻ chung bộ toán tử biến dị trên nhiễm sắc thể 13 gene gồm:
+\begin{itemize}
+    \item \textit{Lai ghép đồng nhất theo gene} với xác suất $p_c = 0{,}8$: từng vị trí trong 13 gene của cá thể con được chọn ngẫu nhiên với xác suất $0{,}5$ từ cha hoặc mẹ.
+    \item \textit{Đột biến rời rạc theo gene} với xác suất $p_m = 0{,}15$ trên mỗi gene: khi xảy ra đột biến, gene được thay thế đều bằng một giá trị hợp lệ khác giá trị hiện tại.
+    \item \textit{Khử trùng lặp và lưu bộ nhớ đệm}: mỗi kiến trúc được chuẩn hóa thành chuỗi JSON duy nhất và băm SHA-256 để bảo đảm ngân sách $B$ chỉ tính trên các kiến trúc khác nhau thực sự được huấn luyện.
+\end{itemize}
+
+\textbf{Giao thức huấn luyện:} Mọi mô hình được huấn luyện từ đầu với hạt giống cố định \texttt{seed = 42}, bộ tối ưu \texttt{Adam} ($\text{lr} = 10^{-3}$), hàm mất mát Cross-Entropy không trọng số và batch size $64$. Trong pha tìm kiếm, mỗi kiến trúc được huấn luyện đại diện $20$ epoch với \texttt{StepLR(step\_size=15, gamma=0.1)}. Ở pha đánh giá cuối, mọi kiến trúc thuộc Pareto front và ResNet-18 baseline được huấn luyện đầy đủ $60$ epoch với \texttt{StepLR(step\_size=20, gamma=0.1)}, chọn checkpoint đạt \texttt{val\_macro\_auc\_ovr} cao nhất để suy luận trên tập test.
+
+\subsubsection{Tìm kiếm ngẫu nhiên}
+\label{subsubsec:random-search}
+
+Random Search được sử dụng làm phương pháp đối chứng nhằm xác định liệu sự cải thiện về chất lượng mặt Pareto xuất phát từ cơ chế chọn lọc tiến hóa hay chỉ đơn thuần từ việc khảo sát nhiều cấu hình trong không gian tìm kiếm.
+
+Với cùng ngân sách đánh giá $B = 60$ kiến trúc duy nhất, cùng hạt giống \texttt{seed = 42} và cùng giao thức huấn luyện proxy 20 epoch, thuật toán lấy mẫu độc lập và phân bố đều từng gene trên miền giá trị hợp lệ của Bảng~\ref{tab:search-space}, loại bỏ mọi kiến trúc trùng lặp nhờ bảng băm chuẩn hóa JSON, sau đó sắp xếp không trội 3 chiều trên toàn bộ $60$ điểm đã đánh giá để trích xuất mặt Pareto đối chứng.
+
+\subsubsection{Thuật toán NSGA-II}
+\label{subsubsec:nsga2}
+
+NSGA-II~\cite{deb2002nsga2} là thuật toán tiến hóa đa mục tiêu dựa trên thứ hạng trội Pareto và tính bảo toàn ưu tú. Ở mỗi thế hệ với kích thước quần thể $N = 10$ (ngân sách $B = 60$, tương ứng 5 thế hệ con sau quần thể khởi tạo):
+\begin{enumerate}
+    \item \textbf{Chọn lọc giải đấu:} Chọn cha mẹ bằng đấu loại trực tiếp kích thước $k = 3$, ưu tiên cá thể có hạng Pareto nhỏ hơn; nếu đồng hạng thì ưu tiên cá thể có khoảng cách đám đông lớn hơn nhằm duy trì sự đa dạng trên mặt Pareto.
+    \item \textbf{Sinh thế hệ con:} Áp dụng lai ghép đồng nhất ($p_c = 0{,}8$) và đột biến ($p_m = 0{,}15$) để tạo $N$ cá thể con chưa từng xuất hiện.
+    \item \textbf{Chọn lọc sinh tồn:} Gộp quần thể cha mẹ và con thành $2N$ cá thể, phân tầng theo quan hệ trội Pareto 3 chiều ($\mathcal{F}_0, \mathcal{F}_1, \dots$) và chọn $N$ cá thể tốt nhất theo thứ tự tầng và khoảng cách đám đông.
+\end{enumerate}
+Cuối quá trình tìm kiếm, toàn bộ kho lưu trữ 60 cá thể đã đánh giá được sắp xếp không trội để trích xuất tập Pareto toàn cục.
+
+\subsubsection{Thuật toán MOEA/D}
+\label{subsubsec:moead}
+
+Khác với cách sắp xếp theo quan hệ trội của NSGA-II, MOEA/D~\cite{zhang2007moead} phân rã bài toán tối ưu 3 mục tiêu thành $N = 10$ bài toán con vô hướng thông qua tập vector trọng số tham chiếu $\mathbf{w}^{(1)}, \dots, \mathbf{w}^{(N)}$ phân bố đều trên đơn hình 3 chiều (luôn giữ lại 3 vector cực trị ứng với từng mục tiêu đơn lẻ và tối đa hóa khoảng cách tối thiểu cho các vector còn lại).
+
+Mỗi bài toán con thứ $i$ tối thiểu hóa hàm tổng hợp Tchebycheff có chuẩn hóa:
+\begin{equation}
+    g^{\text{te}}\big(a \mid \mathbf{w}^{(i)}, \mathbf{z}^*, \mathbf{z}^{\text{nad}}\big)
+    = \max_{m \in \{1, 2, 3\}} \left\{ \max\!\big(w^{(i)}_m, 10^{-6}\big) \cdot \frac{f_m(a) - z_m^*}{\max\!\big(z_m^{\text{nad}} - z_m^*,\, 1\big)} \right\},
+\end{equation}
+trong đó $\mathbf{f}(a) = (1 - \operatorname{AUC}_{\text{val}}(a),\, \operatorname{Params}(a),\, \operatorname{MACs}(a))$, còn $\mathbf{z}^*$ và $\mathbf{z}^{\text{nad}}$ lần lượt là điểm lý tưởng (tốt nhất) và điểm cận trên (xấu nhất) cập nhật động qua quá trình tìm kiếm.
+
+Mỗi bài toán con liên kết với một lân cận $B(i)$ gồm $T = 4$ bài toán con có vector trọng số gần nhất theo khoảng cách Euclid. Khi sinh ra cá thể con mới từ hai cha mẹ trong lân cận $B(i)$, cá thể con được phép thay thế tối đa $2$ cá thể trong lân cận nếu đạt giá trị $g^{\text{te}}$ nhỏ hơn. Giới hạn số lần thay thế giúp tránh việc một cá thể cục bộ chiếm lĩnh toàn bộ quần thể quá sớm.
+
+\subsubsection{Thuật toán SPEA2}
+\label{subsubsec:spea2}
+
+SPEA2~\cite{zitzler2001spea2} sử dụng cơ chế đánh giá độ thích nghi mịn hơn NSGA-II nhờ kết hợp cường độ trội và ước lượng mật độ $k$-láng giềng gần nhất trong không gian mục tiêu đã chuẩn hóa $[0, 1]^3$.
+
+Với mỗi cá thể $i$ trong tập hợp gộp quần thể và kho lưu trữ ($P_t \cup \bar{P}_t$, kích thước $N = 10$, kích thước kho lưu trữ $\bar{N} = 10$):
+\begin{itemize}
+    \item \textbf{Cường độ trội:} $S(i) = |\{j \in P_t \cup \bar{P}_t \mid i \prec j\}|$ là số cá thể bị $i$ trội.
+    \item \textbf{Độ thích nghi thô:} $R(i) = \sum_{j \prec i} S(j)$ là tổng cường độ của tất cả các cá thể trội hơn $i$ (cá thể không bị trội có $R(i) = 0$).
+    \item \textbf{Mật độ:} $D(i) = \frac{1}{\sigma_i^{(k)} + 2}$, với $\sigma_i^{(k)}$ là khoảng cách Euclid tới láng giềng gần thứ $k = \lfloor \sqrt{|P_t \cup \bar{P}_t|} \rfloor$.
+    \item \textbf{Độ thích nghi tổng hợp:} $F(i) = R(i) + D(i)$ (càng nhỏ càng tốt).
+\end{itemize}
+Khi cập nhật kho lưu trữ $\bar{P}_{t+1}$ có kích thước cố định $\bar{N} = 10$, toàn bộ cá thể có $R(i) = 0$ được đưa vào trước. Nếu số lượng vượt quá $\bar{N}$, thuật toán thực hiện cắt tỉa tuần tự theo khoảng cách láng giềng nhỏ nhất nhằm bảo toàn độ phủ đồng đều của mặt Pareto 3 chiều. Quá trình sinh sản sử dụng chọn lọc giải đấu nhị phân ($k = 2$) trực tiếp trên kho lưu trữ $\bar{P}_t$ kết hợp lai ghép ($p_c = 0{,}8$) và đột biến ($p_m = 0{,}15$).
+
+\subsection{Thuật toán tìm kiếm siêu tham số}
+\label{subsec:hpo}
+
+Sau khi tìm được các kiến trúc Pareto tối ưu với bộ siêu tham số mặc định (\texttt{Adam}, $\text{lr} = 10^{-3}$, không weight decay, không trọng số lớp), nghiên cứu thực hiện giai đoạn hai: tối ưu siêu tham số huấn luyện bằng thuật toán di truyền giá trị thực, chuyển sang bộ tối ưu AdamW~\cite{loshchilov2019adamw} kết hợp hàm mất mát Cross-Entropy có trọng số lớp mềm.
+
+\textbf{Tiêu chí chọn kiến trúc đầu vào:} Ngoài ResNet-18 baseline, từ mỗi phương pháp tìm kiếm kiến trúc (Random Search, NSGA-II, MOEA/D, SPEA2), nhóm nghiên cứu lựa chọn một kiến trúc đại diện thỏa mãn đồng thời ba điều kiện: $\operatorname{AUC}_{\text{val}} > 0{,}935$, số tham số $< 1\text{M}$ và $\text{MACs} < 500\text{M}$, gồm: \texttt{4ef80a59} (Random, $666\text{K}$ params, $325{,}8\text{M}$ MACs), \texttt{af7356ed} (NSGA-II, $895\text{K}$ params, $238{,}7\text{M}$ MACs), \texttt{c888593a} (MOEA/D, $871\text{K}$ params, $409{,}3\text{M}$ MACs) và \texttt{7aa04117} (SPEA2, $904\text{K}$ params, $264{,}6\text{M}$ MACs). Trong suốt quá trình tìm siêu tham số, toàn bộ cấu trúc mạng (số block, số kênh, kích thước kernel và dropout) được giữ cố định.
+
+\textbf{Không gian tìm kiếm liên tục 3 chiều:} Mỗi cá thể là một vector thực $\mathbf{x} = (\log_{10}\text{lr},\; \log_{10}\text{wd},\; \alpha)$ nằm trong miền bị chặn:
+\begin{equation}
+    \log_{10}\text{lr} \in [-4{,}0,\; \log_{10}(3\times 10^{-3})], \qquad
+    \log_{10}\text{wd} \in [-5{,}0,\; -2{,}0], \qquad
+    \alpha \in [0{,}0,\; 0{,}5].
+\end{equation}
+Ví dụ, nhiễm sắc thể $(-3{,}0,\; -3{,}0,\; 0{,}5)$ được giải mã thành $\text{lr} = 10^{-3}$, $\text{wd} = 10^{-3}$ và $\alpha = 0{,}5$. Trong đó, $\alpha$ điều khiển độ mạnh của trọng số lớp nghịch đảo tần suất tính hoàn toàn trên tập huấn luyện:
+\begin{equation}
+    w_c = \left(\frac{N_{\text{train}}}{K \cdot N_c}\right)^{\alpha}, \quad c \in \{0, \dots, 6\}.
+\end{equation}
+Khi $\alpha = 0$, hàm mất mát trở về Cross-Entropy không trọng số; khi $\alpha = 0{,}5$, trọng số tỷ lệ với căn bậc hai nghịch đảo tần suất lớp, giúp tăng mức phạt khi phân loại sai các lớp hiếm (DF, VASC) mà không gây mất ổn định gradient như trường hợp nghịch đảo tuyến tính ($\alpha = 1$).
+
+\textbf{Cơ chế tiến hóa:}
+\begin{itemize}
+    \item \textit{Ngân sách và khởi tạo:} Ngân sách $30$ lượt huấn luyện proxy 20 epoch, gồm $1$ lượt đối chứng Adam mặc định ($\text{lr} = 10^{-3}, \text{wd} = 0, \alpha = 0$) và $29$ cấu hình AdamW khác nhau ($10$ cá thể khởi tạo + $10$ cá thể con ở thế hệ 1 + $9$ cá thể con ở thế hệ 2). Trong quần thể ban đầu, 2 cá thể được gieo hạt định trước tại $(-3{,}0, -2{,}0, 0{,}0)$ và $(-3{,}0, -3{,}0, 0{,}5)$, 8 cá thể còn lại lấy mẫu đều.
+    \item \textit{Toán tử lai ghép và đột biến liên tục:} Chọn lọc giải đấu có hoàn lại ($k = 3$), lai ghép Bounded SBX~\cite{deb1995sbx} với $p_c = 0{,}9$, chỉ số phân bố $\eta_c = 15$, và đột biến đa thức với $p_m = 1/3$ mỗi gene, $\eta_m = 20$.
+    \item \textit{Chọn lọc cuối:} Hàm mục tiêu tối đa hóa \texttt{val\_macro\_auc\_ovr} sau proxy $20$ epoch. Top $k = 3$ ứng viên AdamW cao nhất được huấn luyện lại đủ $60$ epoch với \texttt{StepLR(step\_size=20, gamma=0.1)} để chọn ra bộ siêu tham số tốt nhất theo validation AUC rồi đánh giá trên tập test.
+\end{itemize}
+Nghiên cứu khảo sát hai kịch bản áp dụng: (i) Shared GA HPO -- tối ưu siêu tham số một lần trên ResNet-18 baseline rồi áp dụng lại cho toàn bộ 12 kiến trúc Pareto của Random Search và NSGA-II; và (ii) Per-Architecture GA HPO -- chạy riêng quy trình GA HPO cho ResNet-18 baseline và 4 kiến trúc đại diện đã chọn ở trên.
+
+\subsection{Thuật toán tìm kiếm hàm kích hoạt}
+\label{subsec:activation-search}
+
+Nhằm đánh giá liệu việc đưa hàm kích hoạt vào không gian tiến hóa có giúp tìm được các kiến trúc ResNet đạt AUC cao hơn với chi phí tính toán thấp hơn hay không, nghiên cứu mở rộng nhiễm sắc thể 13 gene gốc bằng cách bổ sung gene thứ 14 chọn hàm kích hoạt dùng chung cho tất cả các khối \texttt{BasicBlock} trong tập:
+\begin{equation}
+    \text{activation} \in \{\text{ReLU},\; \text{LeakyReLU},\; \text{SiLU},\; \text{GELU}\},
+\end{equation}
+trong khi tầng stem vẫn giữ cố định \texttt{ReLU}. Việc thêm gene thứ 14 làm kích thước không gian tìm kiếm tăng gấp $4$ lần, từ $524\,880$ lên $2\,099\,520$ kiến trúc duy nhất. Toán tử lai ghép đồng nhất và đột biến rời rạc được mở rộng trực tiếp sang gene thứ 14.
+
+Thực nghiệm được thiết kế theo ba bước trên DermaMNIST $64\times 64$ với \texttt{seed = 42}:
+\begin{enumerate}
+    \item \textbf{Đối chứng cùng kiến trúc trên ResNet-18:} Giữ cố định kiến trúc ResNet-18 và huấn luyện lần lượt với 4 hàm kích hoạt để đo sự thay đổi của Validation Macro AUC và Macro F1 tại epoch đạt AUC cao nhất.
+    \item \textbf{Tìm kiếm đa mục tiêu 14 gene:} Thực hiện ba lượt tìm kiếm 3 mục tiêu ($\max \text{AUC}_{\text{val}}, \min \text{Params}, \min \text{MACs}$) cùng cấu hình batch size $16$, ngân sách $60$ kiến trúc $\times$ $20$ epoch và quần thể $N = 10$: (a) GA 13 gene (ReLU cố định) để đánh giá hiệu quả của việc mở rộng không gian gene, (b) GA 14 gene, và (c) Random Search 14 gene để đánh giá hiệu quả cơ chế tìm kiếm.
+    \item \textbf{Đánh giá trên tập Test:} Lấy kiến trúc đạt Validation Macro AUC cao nhất từ lượt GA 14 gene để huấn luyện lại từ đầu $60$ epoch với giao thức chuẩn (batch size $64$, \texttt{Adam} $\text{lr} = 10^{-3}$, \texttt{StepLR(step\_size=20, gamma=0.1)}), chọn checkpoint đạt \texttt{val\_macro\_auc\_ovr} cao nhất để đánh giá trên $2\,005$ ảnh của tập test.
+\end{enumerate}
+
+\subsection{Mô phỏng suy luận trên thiết bị biên}
+\label{subsec:edge-simulation}
+
+Do số tham số và MACs chỉ là các đại lượng ước lượng độc lập với phần cứng, nghiên cứu xây dựng quy trình kiểm chứng suy luận mức chu kỳ trên bộ mô phỏng vi kiến trúc gem5 v25.0.0.0~\cite{lowepower2020gem5} nhằm đo độ trễ thực thi, hiệu suất đường ống CPU và lưu lượng bộ nhớ trên nền tảng phần cứng biên.
+
+\textbf{Cấu hình phần cứng mục tiêu:} Hệ thống mô phỏng chạy trên Ubuntu 24.04 qua WSL2 ở chế độ ARM AArch64 Syscall Emulation (SE) cấu hình tham chiếu Raspberry Pi 5:
+\begin{itemize}
+    \item \textbf{CPU:} 1 nhân thực thi ngoài thứ tự \texttt{O3CPU} xung nhịp $2{,}4\text{ GHz}$ (quy trình được kiểm tra sơ bộ bằng chế độ \texttt{atomic} trên mô hình có ít MACs nhất trước khi chạy phép đo chính thức trên \texttt{O3}).
+    \item \textbf{Hệ thống bộ nhớ đệm:} L1I $64\text{ KiB}$, L1D $64\text{ KiB}$, L2 riêng $512\text{ KiB}$ (so với Raspberry Pi 5 thực tế dùng Cortex-A76, LPDDR4X-4267 và có thêm L3 dùng chung $2\text{ MiB}$).
+    \item \textbf{Bộ nhớ chính:} $4\text{ GiB}$ DDR4-2400 một kênh.
+\end{itemize}
+
+\textbf{Quy trình biên dịch và đo đạc:}
+\begin{enumerate}
+    \item \textbf{Xuất mô hình:} Chọn 6 kiến trúc không bị trội 3 chiều từ mặt Pareto của 4 phương pháp (1 Random, 1 NSGA-II, 3 MOEA/D và 1 SPEA2) theo tiêu chí $\text{Test AUC} \ge 0{,}935$ và để tự do tham số/MACs nhằm kiểm chứng các chế độ tải đa dạng; các checkpoint PyTorch được chuyển sang định dạng tối ưu của thư viện suy luận nhúng ncnn (phiên bản 20250503).
+    \item \textbf{Biên dịch chéo và xác thực số học:} Chương trình suy luận C++ tại tệp \nolinkurl{tools/gem5/inference.cpp} được biên dịch chéo cho kiến trúc Armv8-A, liên kết tĩnh với \texttt{ncnn}, chạy độ chính xác FP32 trên 1 luồng CPU. Trước khi ghi nhận số đo, chương trình đối chiếu trực tiếp 7 giá trị logit đầu ra của \texttt{ncnn} với PyTorch trên cùng ảnh test chỉ số 0 ($64\times 64$ RGB đã chuẩn hóa) để bảo đảm tính tương đương số học.
+    \item \textbf{Đo đạc chính xác vùng suy luận (ROI):} Sử dụng các lệnh đặc biệt \texttt{m5ops} (\texttt{m5\_reset\_stats} và \texttt{m5\_dump\_stats}) bao quanh duy nhất một lệnh gọi \nolinkurl{ncnn::Extractor::extract} sau khi trọng số và ảnh đã nạp sẵn vào RAM. Độ trễ suy luận được tính bằng $1000 \times \text{simTicks} / \text{simFreq}$ (ms), kèm theo các bộ đếm phần cứng: số lệnh kiến trúc, số chu kỳ CPU, IPC/CPI, lượng dữ liệu đọc/ghi DRAM (MiB), băng thông DRAM (MiB/s) và tỷ lệ sử dụng bus DRAM (\%).
+\end{enumerate}
+
+Hình~\ref{fig:gem5-pipeline} tóm tắt luồng chuyển đổi mô hình và đo đạc vi kiến trúc mức chu kỳ trên gem5.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        node distance=0.42cm,
+        step/.style={rectangle, rounded corners=4pt, draw=#1!75!black, fill=#1!10, thick, minimum height=1.35cm, text width=2.45cm, align=center, font=\footnotesize},
+        arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+    ]
+        \node[step=blue] (p1) {\textbf{1. Checkpoint}\\6 kiến trúc Pareto\\(PyTorch FP32)};
+        \node[step=cyan, right=of p1] (p2) {\textbf{2. Xuất ncnn}\\Chuyển đổi sang\\\texttt{.param} / \texttt{.bin}};
+        \node[step=orange, right=of p2] (p3) {\textbf{3. Biên dịch chéo}\\C++ Armv8-A tĩnh\\+ đối chiếu 7 logit};
+        \node[step=teal, right=of p3] (p4) {\textbf{4. Mô phỏng gem5}\\ARM O3 ($2{,}4\text{ GHz}$)\\L1/L2 + DDR4-2400};
+        \node[step=green!65!black, right=of p4] (p5) {\textbf{5. Thống kê ROI}\\\texttt{m5ops} $\rightarrow$ Trễ (ms),\\IPC, DRAM, Bus (\%)};
+
+        \draw[arr] (p1) -- (p2);
+        \draw[arr] (p2) -- (p3);
+        \draw[arr] (p3) -- (p4);
+        \draw[arr] (p4) -- (p5);
+    \end{tikzpicture}%
+    }
+    \caption{Quy trình kiểm chứng suy luận mức chu kỳ từ mô hình PyTorch đến bộ mô phỏng vi kiến trúc gem5 ARM O3 (tham chiếu Raspberry Pi 5).}
+    \label{fig:gem5-pipeline}
+\end{figure}
+
+\section{Kết quả}
+\label{sec:results}
+
+\subsection{Các chỉ số đánh giá}
+\label{subsec:metrics}
+
+Hiệu quả của các thuật toán được đánh giá theo ba nhóm chỉ số:
+\begin{enumerate}
+    \item \textbf{Chất lượng phân loại:} Macro ROC AUC OvR (chỉ số chính, không nhạy với ngưỡng quyết định và phân bố lệch lớp), Accuracy, Macro F1, Macro Precision và Macro Recall.
+    \item \textbf{Chất lượng tối ưu đa mục tiêu (3D):}
+    \begin{itemize}
+        \item \textit{3D Hypervolume (HV):} Thể tích vùng không gian mục tiêu chuẩn hóa $[0, 1]^3$ (đưa cả ba mục tiêu về chiều tối đa hóa dựa trên cận min/max toàn cục của không gian tìm kiếm) bị trội bởi mặt Pareto của thuật toán so với điểm gốc $(0, 0, 0)$. HV càng lớn thì mặt Pareto càng hội tụ tốt và đa dạng.
+        \item \textit{Two-set Coverage $C(A, B)$:} Tỷ lệ các điểm trên mặt Pareto của $B$ bị trội bởi ít nhất một điểm trên mặt Pareto của $A$. Giá trị $C(A, B) > C(B, A)$ cho thấy $A$ ưu thế hơn $B$.
+    \end{itemize}
+    \item \textbf{Hiệu quả phần cứng thực tế:} Số tham số, MACs, độ trễ suy luận (ms), IPC, lưu lượng đọc/ghi DRAM (MiB) và mức sử dụng bus DRAM (\%) trên gem5 ARM O3.
+\end{enumerate}
+
+\subsection{Kết quả bài toán tiền đề 2 mục tiêu (AUC và Tham số)}
+\label{subsec:two-obj-results}
+
+Trước khi mở rộng lên 3 mục tiêu nhận thức phần cứng, nhóm nghiên cứu thực hiện thực nghiệm tiền đề 2 mục tiêu ($\max \text{AUC}_{\text{val}}, \min \text{Params}$) so sánh ResNet-18 baseline với Random Search và GA (NSGA-II) khi chỉ chọn 1 điểm có validation AUC cao nhất để huấn luyện lại $60$ epoch (Bảng~\ref{tab:two-obj-results}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Kết quả bài toán tiền đề 2 mục tiêu trên tập Test (chọn điểm max Val AUC, huấn luyện lại 60 epoch)}
+    \label{tab:two-obj-results}
+    \renewcommand{\arraystretch}{1.2}
+    \small
+    \begin{tabular}{l c c c}
+        \toprule
+        \textbf{Chỉ số} & \textbf{GA (NSGA-II)} & \textbf{Random Search} & \textbf{ResNet-18 Baseline} \\
+        \midrule
+        Test Macro AUC OvR & $0{,}9364$ & $\mathbf{0{,}9401}$ & $0{,}9374$ \\
+        Test Macro F1 & $\mathbf{0{,}5919}$ & $0{,}5866$ & $0{,}5519$ \\
+        Test Accuracy & $78{,}80\%$ & $\mathbf{79{,}10\%}$ & $77{,}71\%$ \\
+        Số tham số & $\mathbf{2{,}77\text{M}}$ ($-75{,}2\%$) & $5{,}82\text{M}$ ($-47{,}9\%$) & $11{,}17\text{M}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Kết quả tiền đề cho thấy GA giảm được $75{,}2\%$ số tham số và cải thiện Macro F1 thêm $0{,}040$ so với ResNet-18. Tuy nhiên, thực nghiệm này cũng bộc lộ hai hạn chế dẫn đến việc mở rộng sang bài toán 3 mục tiêu: (i) kiến trúc do GA lựa chọn vẫn sử dụng kernel $5\times 5$ ở ba stage đầu ($k = [5,5,5,3]$), dẫn đến thời gian huấn luyện và số phép tính cao dù số tham số thấp; và (ii) việc chỉ đánh giá một điểm cực trị \texttt{max\_val\_auc} bỏ qua các điểm cân bằng khác trên mặt Pareto.
+
+\subsection{Kết quả tìm kiếm kiến trúc 3 mục tiêu trên tập Validation}
+\label{subsec:val-results}
+
+Bảng~\ref{tab:val-search-summary} tổng hợp hiệu quả tìm kiếm 3 mục tiêu trên tập validation (proxy 20 epoch, ngân sách $B = 60$, seed 42) của phép đối chứng Random Search và ba thuật toán tiến hóa đa mục tiêu (NSGA-II, MOEA/D, SPEA2). Bảng~\ref{tab:coverage-matrix} trình bày ma trận Coverage hai chiều giữa 4 phương pháp.
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh 4 phương pháp tìm kiếm 3 mục tiêu trên tập Validation (ngân sách $B = 60$, seed 42)}
+    \label{tab:val-search-summary}
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l r r r r r r r}
+        \toprule
+        \textbf{Phương pháp} & \textbf{Budget} & \textbf{3D HV $\uparrow$} & \textbf{Best Val AUC $\uparrow$} & \textbf{|Front|} & \textbf{Min Params $\downarrow$} & \textbf{Min MACs $\downarrow$} & \textbf{Thời gian} \\
+        \midrule
+        Random (đối chiếu) & 60 & $0{,}9204$ & $0{,}943950$ & 7 & $666\,007$ & $226{,}17\text{M}$ & $2{,}43\text{h}$ \\
+        NSGA-II & 60 & $0{,}9181$ & $0{,}943528$ & 5 & $740\,199$ & $233{,}51\text{M}$ & $7{,}61\text{h}$ \\
+        MOEA/D & 60 & $0{,}9257$ & $\mathbf{0{,}946080}$ & 10 & $487\,047$ & $228{,}98\text{M}$ & $2{,}43\text{h}$ \\
+        SPEA2 & 60 & $\mathbf{0{,}9376}$ & $0{,}944709$ & 8 & $\mathbf{327\,911}$ & $\mathbf{128{,}32\text{M}}$ & $3{,}14\text{h}$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Ma trận Two-set Coverage $C(\text{Hàng}, \text{Cột})$ trên mặt Pareto Validation 3 mục tiêu}
+    \label{tab:coverage-matrix}
+    \renewcommand{\arraystretch}{1.2}
+    \small
+    \begin{tabular}{l cccc}
+        \toprule
+        \textbf{Thuật toán} & \textbf{Random} & \textbf{NSGA-II} & \textbf{MOEA/D} & \textbf{SPEA2} \\
+        \midrule
+        \textbf{Random} & -- & $0{,}400$ & $0{,}200$ & $0{,}125$ \\
+        \textbf{NSGA-II} & $0{,}429$ & -- & $0{,}100$ & $0{,}000$ \\
+        \textbf{MOEA/D} & $0{,}571$ & $0{,}600$ & -- & $0{,}500$ \\
+        \textbf{SPEA2} & $0{,}571$ & $0{,}600$ & $0{,}500$ & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_val_comparison.png}
+    \caption{Trực quan hóa ma trận Two-set Coverage $C(A, B)$ giữa 4 phương pháp (trái) và tỷ lệ chọn kernel $5\times 5$ trên từng stage của mặt Pareto (phải).}
+    \label{fig:val-comparison}
+\end{figure}
+
+Từ hai bảng trên và Hình~\ref{fig:val-comparison}, có thể rút ra các nhận xét sau:
+\begin{itemize}
+    \item \textbf{SPEA2 và MOEA/D vượt trội so với đối chứng Random Search:} Cả SPEA2 ($C(\text{SPEA2}, \text{Random}) = 0{,}571$ so với chiều ngược lại chỉ $0{,}125$) và MOEA/D ($C(\text{MOEA/D}, \text{Random}) = 0{,}571$ so với $0{,}200$) đều cho thấy hiệu quả của cơ chế tiến hóa đa mục tiêu. Cụ thể, SPEA2 đạt 3D Hypervolume cao nhất ($0{,}9376$) cùng mức nén mạnh nhất ($327\,911$ tham số và $128{,}32$M MACs), trong khi MOEA/D đạt Best Val AUC cao nhất ($0{,}946080$) và kích thước mặt Pareto lớn nhất ($10$ điểm) với cùng thời gian chạy $2{,}43$ giờ như Random Search.
+    \item \textbf{Hạn chế của NSGA-II trong không gian 3 mục tiêu với quần thể nhỏ:} Với kích thước quần thể $N = 10$ trong không gian 3 mục tiêu, NSGA-II bị suy giảm áp lực chọn lọc do phần lớn cá thể nhanh chóng thuộc tầng không bị trội $\mathcal{F}_0$ và phải dựa vào crowding distance, vốn kém ổn định trong không gian 3 chiều. Do đó, 3D HV của NSGA-II ($0{,}9181$) thấp hơn đôi chút so với đối chứng Random Search ($0{,}9204$), và $60\%$ số điểm trên mặt Pareto của NSGA-II bị trội bởi MOEA/D cũng như SPEA2 ($C = 0{,}600$).
+    \item \textbf{Phân tích cấu trúc kernel $5\times 5$ theo stage:} Thống kê tỷ lệ chọn kernel $5\times 5$ trên mặt Pareto theo 4 stage $[s_1, s_2, s_3, s_4]$ cho thấy sự phân hóa rõ rệt:
+    \begin{itemize}
+        \item Random Search ($[0{,}86,\; 0{,}43,\; 0{,}29,\; 0{,}43]$) và NSGA-II ($[1{,}00,\; 0{,}80,\; 0{,}00,\; 0{,}20]$) vẫn giữ tỷ lệ lớn kernel $5\times 5$ ở stage 1 ($64\times 64$); riêng NSGA-II hội tụ về cực tiểu cục bộ với $100\%$ kernel $5\times 5$ tại stage 1, làm thời gian chạy kéo dài tới $7{,}61$ giờ và khó giảm MACs xuống dưới $233$M.
+        \item MOEA/D ($[0{,}10,\; 0{,}30,\; 0{,}70,\; 0{,}00]$) và SPEA2 ($[0{,}00,\; 0{,}50,\; 0{,}88,\; 0{,}75]$) đều hội tụ về nguyên lý thiết kế nhận thức phần cứng: tránh đặt kernel $5\times 5$ ở stage 1 có độ phân giải cao và chuyển trường tiếp nhận lớn ($5\times 5$) sang stage 3--4 ($16\times 16$, $8\times 8$), nơi chi phí MACs thấp hơn nhiều lần.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Kết quả đánh giá trên tập Test của toàn bộ Pareto front}
+\label{subsec:test-results}
+
+Toàn bộ $30$ kiến trúc nằm trên mặt Pareto validation của 4 phương pháp (7 Random, 5 NSGA-II, 10 MOEA/D và 8 SPEA2) được huấn luyện lại độc lập $60$ epoch và đánh giá trên tập $\mathcal{D}_{\text{test}}$. Sau khi gộp tất cả 30 lượt đánh giá và lọc theo quan hệ trội Pareto 3 chiều (tối đa hóa Test AUC, tối thiểu hóa Params và MACs), thu được mặt Pareto hợp nhất toàn cục gồm 12 kiến trúc trình bày trong Bảng~\ref{tab:global-test-pareto}, đặt cạnh đối chứng ResNet-18 baseline.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Mặt Pareto hợp nhất trên tập Test (12 kiến trúc không bị trội từ 30 lượt test của 4 phương pháp) so với ResNet-18 Baseline}
+    \label{tab:global-test-pareto}
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l l r r r r r r}
+        \toprule
+        \textbf{Phương pháp} & \textbf{Mã kiến trúc} & \textbf{Test AUC $\uparrow$} & \textbf{Acc (\%)} & \textbf{Macro F1} & \textbf{Params $\downarrow$} & \textbf{MACs $\downarrow$} & \textbf{Giảm Params / MACs} \\
+        \midrule
+        \textbf{Baseline} & ResNet-18 & $0{,}937435$ & $77{,}71$ & $0{,}5519$ & $11\,172\,423$ & $2\,221{,}67\text{M}$ & $0\%\;/\;0\%$ \\
+        \midrule
+        Random & \texttt{a56a6f3b364c} & $\mathbf{0{,}942952}$ & $\mathbf{79{,}85}$ & $\mathbf{0{,}6057}$ & $8\,911\,303$ & $1\,908{,}15\text{M}$ & $-20{,}2\%\;/\;-14{,}1\%$ \\
+        SPEA2 & \texttt{24b42c394e39} & $0{,}942022$ & $78{,}55$ & $0{,}5605$ & $3\,124\,903$ & $872{,}81\text{M}$ & $-72{,}0\%\;/\;-60{,}7\%$ \\
+        MOEA/D & \texttt{c888593ab6df} & $0{,}938265$ & $78{,}90$ & $0{,}5985$ & $870\,567$ & $409{,}34\text{M}$ & $-92{,}2\%\;/\;-81{,}6\%$ \\
+        MOEA/D & \texttt{3e2b297a9363} & $0{,}937929$ & $78{,}80$ & $0{,}5843$ & $796\,583$ & $333{,}84\text{M}$ & $-92{,}9\%\;/\;-85{,}0\%$ \\
+        MOEA/D & \texttt{53a00827992b} & $0{,}936254$ & $77{,}51$ & $0{,}5260$ & $487\,047$ & $406{,}59\text{M}$ & $-95{,}6\%\;/\;-81{,}7\%$ \\
+        NSGA-II & \texttt{af7356ed6121} & $0{,}935971$ & $77{,}41$ & $0{,}5618$ & $895\,255$ & $238{,}75\text{M}$ & $-92{,}0\%\;/\;-89{,}3\%$ \\
+        SPEA2 & \texttt{e14ef080acba} & $0{,}934900$ & $77{,}91$ & $0{,}5485$ & $852\,199$ & $212{,}21\text{M}$ & $-92{,}4\%\;/\;-90{,}4\%$ \\
+        Random & \texttt{4ef80a59c6f1} & $0{,}933665$ & $78{,}25$ & $0{,}5496$ & $666\,007$ & $325{,}78\text{M}$ & $-94{,}0\%\;/\;-85{,}3\%$ \\
+        SPEA2 & \texttt{baa1fc312c3e} & $0{,}932231$ & $76{,}26$ & $0{,}4798$ & $819\,431$ & $178{,}65\text{M}$ & $-92{,}7\%\;/\;-92{,}0\%$ \\
+        MOEA/D & \texttt{3e8abf470082} & $0{,}931546$ & $77{,}56$ & $0{,}5465$ & $688\,871$ & $314{,}97\text{M}$ & $-93{,}8\%\;/\;-85{,}8\%$ \\
+        MOEA/D & \texttt{2b6b1451941d} & $0{,}927449$ & $75{,}96$ & $0{,}5053$ & $805\,735$ & $258{,}34\text{M}$ & $-92{,}8\%\;/\;-88{,}4\%$ \\
+        SPEA2 & \texttt{51a60b71cba4} & $0{,}924029$ & $74{,}21$ & $0{,}5178$ & $\mathbf{327\,911}$ & $\mathbf{128{,}32\text{M}}$ & $\mathbf{-97{,}1\%\;/\;-94{,}2\%}$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_test_pareto.png}
+    \caption{Mặt Pareto hợp nhất trên tập Test (12 kiến trúc không bị trội) so với ResNet-18 Baseline theo hai mặt cắt: Test Macro AUC với số tham số (trái) và Test Macro AUC với chi phí MACs (phải).}
+    \label{fig:test-pareto}
+\end{figure}
+
+\textbf{Phân tích kết quả trên tập Test (Bảng~\ref{tab:global-test-pareto} và Hình~\ref{fig:test-pareto}):}
+\begin{enumerate}
+    \item \textbf{ResNet-18 Baseline bị trội trên cả 3 mục tiêu:} Có 4 kiến trúc trên mặt Pareto vượt ResNet-18 đồng thời về Test AUC, số tham số và MACs. Cụ thể, hai mẫu MOEA/D (\texttt{c888593ab6df} và \texttt{3e2b297a9363}) đạt Test AUC $0{,}9383$ và $0{,}9379$ (cao hơn baseline $0{,}9374$), đồng thời tăng Macro F1 từ $0{,}5519$ lên $0{,}5985$ (+$4{,}66\%$) trong khi giảm $92{,}2\text{--}92{,}9\%$ số tham số và $81{,}6\text{--}85{,}0\%$ MACs.
+    \item \textbf{Sự phân vùng giữa các thuật toán trên mặt Pareto Test:} Trong 12 điểm không bị trội toàn cục, MOEA/D (5 điểm) và SPEA2 (4 điểm) đóng góp 9/12 điểm ($75\%$):
+    \begin{itemize}
+        \item \textit{Vùng siêu nhẹ ($< 220$M MACs):} SPEA2 chiếm toàn bộ với 3 điểm (\texttt{e14ef080acba}, \texttt{baa1fc312c3e}, \texttt{51a60b71cba4}); trong đó \texttt{51a60b71cba4} giảm tới $97{,}1\%$ tham số ($328\text{K}$) và $94{,}2\%$ MACs ($128{,}3\text{M}$), trong khi \texttt{e14ef080acba} giảm $92{,}4\%$ tham số và $90{,}4\%$ MACs mà vẫn giữ Accuracy $77{,}91\%$ cao hơn baseline.
+        \item \textit{Vùng cân bằng ($230\text{--}410$M MACs):} MOEA/D chiếm ưu thế với 5 điểm, cùng 1 điểm từ NSGA-II (\texttt{af7356ed6121}) và 1 điểm từ Random (\texttt{4ef80a59c6f1}).
+        \item \textit{Vùng hiệu năng đỉnh ($> 0{,}942$ AUC):} SPEA2 (\texttt{24b42c394e39}) đạt Test AUC $0{,}9420$ với chỉ $3{,}12$M tham số và $872{,}8$M MACs, nhẹ hơn khoảng $3\times$ về tham số và $2{,}2\times$ về MACs so với điểm Random cao nhất (\texttt{a56a6f3b364c}, $0{,}9430$ AUC, $8{,}91$M tham số).
+    \end{itemize}
+    \item \textbf{Hiện tượng dịch chuyển thứ hạng từ Proxy sang Test:} Kiến trúc có Val AUC cao nhất trong quá trình tìm kiếm của MOEA/D (\texttt{cda754d575be}, Val AUC $0{,}9461$) khi kiểm tra trên tập test chỉ đạt $0{,}9276$ (giảm $0{,}0185$ điểm), tương tự với NSGA-II (\texttt{2575803a34cf}, Val AUC $0{,}9435 \rightarrow$ Test AUC $0{,}9233$). Nguyên nhân là tập validation chỉ gồm $1\,003$ ảnh nên các kiến trúc lớn hơn có thể ngẫu nhiên khớp tốt với tập này tại một epoch cụ thể. Kết quả này cho thấy sự cần thiết của việc đánh giá toàn bộ mặt Pareto thay vì chỉ chọn duy nhất điểm \texttt{best\_val\_auc}.
+\end{enumerate}
+
+\subsection{Phân tích tác động của tối ưu siêu tham số}
+\label{subsec:hpo-analysis}
+
+Một kết quả đáng chú ý của nghiên cứu thuộc giai đoạn tối ưu siêu tham số (AdamW và trọng số lớp mềm bằng Real-valued GA). Thay vì cải thiện đồng đều mọi chỉ số, HPO tạo ra sự đánh đổi rõ rệt giữa Macro Recall/F1 và Test AUC/Accuracy, thậm chí làm giảm Test AUC ở một số kiến trúc.
+
+\textbf{Kịch bản 1 -- Shared GA HPO:} Áp dụng bộ siêu tham số tối ưu tìm được trên ResNet-18 baseline (Trial 24: $\text{lr} = 5{,}92\times 10^{-4}$, $\text{wd} = 4{,}58\times 10^{-5}$, $\alpha = 0{,}295$) để huấn luyện lại toàn bộ 12 kiến trúc Pareto của Random Search và NSGA-II. Bảng~\ref{tab:hpo-shared} tóm tắt mức thay đổi trung bình trên tập test so với cấu hình Adam mặc định.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tác động trung bình của Shared GA HPO (so với Adam mặc định) trên 12 kiến trúc Pareto}
+    \label{tab:hpo-shared}
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l c c r r r r}
+        \toprule
+        \textbf{Nhóm Pareto} & \textbf{Số mẫu} & \textbf{AUC tăng / giảm} & \textbf{$\Delta$ Test AUC} & \textbf{$\Delta$ Macro F1} & \textbf{$\Delta$ Macro Recall} & \textbf{$\Delta$ Acc (\%)} \\
+        \midrule
+        Random & 7 & 6 / 1 & $+0{,}001712$ & $+0{,}0183$ & $+0{,}0498$ & $-0{,}90\%$ \\
+        NSGA-II & 5 & 3 / 2 & $+0{,}001235$ & $+0{,}0258$ & $+0{,}0514$ & $-1{,}51\%$ \\
+        \midrule
+        \textbf{Tổng hợp} & \textbf{12} & \textbf{9 / 3} & $\mathbf{+0{,}001513}$ & $\mathbf{+0{,}0214}$ & $\mathbf{+0{,}0504}$ & $\mathbf{-1{,}16\%}$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\textbf{Kịch bản 2 -- Per-Architecture GA HPO:} Để kiểm tra liệu hiện tượng giảm Test AUC có chỉ do chuyển giao siêu tham số từ baseline hay không, nhóm nghiên cứu tiếp tục chạy riêng thuật toán Real-valued GA cho ResNet-18 baseline và 4 kiến trúc đại diện từ 4 phương pháp tìm kiếm. Kết quả chi tiết được trình bày trong Bảng~\ref{tab:hpo-per-arch}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh trước (Adam mặc định) và sau (Per-Architecture GA HPO) trên tập Test}
+    \label{tab:hpo-per-arch}
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l l r r r r r r l}
+        \toprule
+        \textbf{Kiến trúc} & \textbf{Nguồn} & \textbf{AUC (Cũ)} & \textbf{AUC (HPO)} & \textbf{$\Delta$ AUC} & \textbf{$\Delta$ F1} & \textbf{$\Delta$ Rec} & \textbf{Best Ep} & \textbf{Siêu tham số ($\text{lr}, \text{wd}, \alpha$)} \\
+        \midrule
+        ResNet-18 & Baseline & $0{,}937435$ & $0{,}938554$ & $+0{,}001119$ & $+0{,}0309$ & $+0{,}0516$ & $21$ & $5{,}9\text{e-}4,\; 4{,}6\text{e-}5,\; 0{,}295$ \\
+        \texttt{4ef80a59c6f1} & Random & $0{,}933665$ & $0{,}939320$ & $+0{,}005655$ & $+0{,}0585$ & $+0{,}0814$ & $21$ & $2{,}1\text{e-}4,\; 1{,}6\text{e-}3,\; 0{,}322$ \\
+        \texttt{af7356ed6121} & NSGA-II & $0{,}935971$ & $0{,}936688$ & $+0{,}000716$ & $+0{,}0006$ & $+0{,}0069$ & $22$ & $1{,}1\text{e-}3,\; 1{,}0\text{e-}4,\; 0{,}073$ \\
+        \texttt{c888593ab6df} & MOEA/D & $0{,}938265$ & $0{,}937426$ & $\mathbf{-0{,}000839}$ & $\mathbf{-0{,}0248}$ & $+0{,}0190$ & $\mathbf{16}$ & $2{,}1\text{e-}4,\; 1{,}6\text{e-}3,\; 0{,}313$ \\
+        \texttt{7aa04117b2b0} & SPEA2 & $0{,}929467$ & $0{,}936454$ & $+0{,}006988$ & $+0{,}0262$ & $+0{,}0335$ & $21$ & $1{,}0\text{e-}3,\; 1{,}0\text{e-}2,\; 0{,}000$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_hpo_tradeoff.png}
+    \caption{Đánh đổi hiệu năng sau Per-Architecture GA HPO (AdamW + trọng số lớp mềm) so với Adam mặc định: thay đổi Test Macro AUC (trái) và thay đổi Macro F1, Macro Recall trên lớp thiểu số (phải).}
+    \label{fig:hpo-tradeoff}
+\end{figure}
+
+\textbf{Phân tích nguyên nhân khiến tối ưu siêu tham số có thể làm giảm Test AUC (Bảng~\ref{tab:hpo-per-arch} và Hình~\ref{fig:hpo-tradeoff}):}
+Ngay cả khi tối ưu riêng cho từng kiến trúc, mẫu MOEA/D mạnh nhất (\texttt{c888593ab6df}) vẫn giảm Test AUC ($0{,}9383 \rightarrow 0{,}9374$) cùng Macro F1 ($-0{,}0248$) và Accuracy ($78{,}90\% \rightarrow 76{,}26\%$); tương tự, $3/12$ kiến trúc ở kịch bản Shared HPO ($2/5$ mẫu NSGA-II và $1/7$ mẫu Random) bị giảm Test AUC, còn trên ResNet-18 baseline hai ứng viên top-2 và top-3 (Trial 27 và Trial 25) dù đạt Val AUC $> 0{,}940$ cũng giảm Test AUC xuống $0{,}9352$ và $0{,}9365$. Hiện tượng này có thể được giải thích bởi bốn nguyên nhân sau:
+\begin{enumerate}
+    \item \textbf{Quá khớp trên tập validation nhỏ:} Tập $\mathcal{D}_{\text{val}}$ chỉ có $1\,003$ ảnh (trong đó lớp 3 chỉ có $12$ ảnh và lớp 6 chỉ có $14$ ảnh). Khi GA thực hiện $30$ lượt đánh giá chọn lọc trực tiếp theo \texttt{val\_macro\_auc\_ovr}, thuật toán dễ khuếch đại nhiễu ngẫu nhiên của tập validation. Ngoài ra, sự chênh lệch thứ hạng giữa giai đoạn proxy 20 epoch (\texttt{StepLR} bước 15) và giai đoạn huấn luyện lại 60 epoch (\texttt{StepLR} bước 20) làm sai lệch việc chọn top-3 ứng viên.
+    \item \textbf{Tác động hai mặt của trọng số lớp mềm ($\alpha \in [0{,}29, 0{,}32]$):} Việc chọn $\alpha \approx 0{,}3$ giúp tăng đáng kể Macro Recall (trung bình $+5{,}04\%$ ở Bảng~\ref{tab:hpo-shared}) và Macro F1 ($+2{,}14\%$) nhờ mô hình chú trọng hơn đến các lớp thiểu số. Tuy nhiên, việc tăng trọng số mất mát ở các lớp hiếm cũng làm dịch chuyển ranh giới quyết định và làm sai lệch hiệu chuẩn xác suất hậu nghiệm trên lớp đa số NV ($67\%$ dữ liệu), khiến Accuracy giảm đồng loạt ($-0{,}90\%$ đến $-1{,}51\%$) và có thể làm giảm nhẹ ROC AUC ở một số kiến trúc nhẹ. Đáng lưu ý, kiến trúc có mức tăng Test AUC lớn nhất (\texttt{7aa04117b2b0}, $+0{,}006988$) lại là mẫu mà GA chọn $\alpha = 0{,}0$ (chỉ dùng AdamW với weight decay $0{,}01$).
+    \item \textbf{Tốc độ học nhỏ dẫn đến hội tụ sớm trước mốc giảm LR:} Ở trường hợp giảm Test AUC trong Bảng~\ref{tab:hpo-per-arch} (\texttt{c888593ab6df}), GA hội tụ về tốc độ học tương đối nhỏ ($\text{lr} \approx 2{,}1\times 10^{-4}$, thấp hơn gần $5\times$ so với mặc định $10^{-3}$). Hệ quả là mô hình đạt đỉnh sớm tại epoch 16 -- trước cả thời điểm \texttt{StepLR} giảm bước học ở epoch 20 -- nên không tận dụng được pha tinh chỉnh sau epoch 20, trong khi các mẫu cải thiện Test AUC đều đạt đỉnh ổn định ở epoch 21--22 ngay sau bước nhảy giảm LR.
+    \item \textbf{Sự phụ thuộc chéo giữa kiến trúc và siêu tham số:} Bộ siêu tham số tìm trên ResNet-18 ($11{,}17$M tham số) vốn cần điều chuẩn mạnh để hạn chế quá khớp; khi áp dụng nguyên trạng sang các mạng đã được nén hơn $10\times$ của NSGA-II ($740\text{K--}895\text{K}$ tham số), bộ siêu tham số này có thể làm giảm độ ổn định xếp hạng ($2/5$ mẫu NSGA-II giảm Test AUC ở kịch bản Shared HPO).
+\end{enumerate}
+
+Tuy nhiên, xét theo góc độ ứng dụng lâm sàng, việc HPO kết hợp trọng số lớp mềm nâng Macro Recall trung bình thêm hơn $5\%$ (giảm tỷ lệ bỏ sót các nhóm tổn thương hiếm và ác tính) với mức đánh đổi dưới $0{,}001$ AUC là một lựa chọn đáng cân nhắc khi ưu tiên độ nhạy sàng lọc hơn việc tối ưu riêng ROC AUC.
+
+\subsection{Kết quả tìm kiếm hàm kích hoạt}
+\label{subsec:activation-results}
+
+Bảng~\ref{tab:act-resnet18} trình bày kết quả đối chứng bước 1 khi cố định kiến trúc ResNet-18 và thay đổi lần lượt 4 hàm kích hoạt. Bảng~\ref{tab:act-search} tổng hợp điểm đạt validation AUC cao nhất của ba lượt tìm kiếm 3 mục tiêu (ngân sách $60$ kiến trúc, batch size $16$, seed $42$).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Đối chứng 4 hàm kích hoạt trên kiến trúc ResNet-18 cố định (tập Validation, seed 42)}
+    \label{tab:act-resnet18}
+    \renewcommand{\arraystretch}{1.2}
+    \small
+    \begin{tabular}{l c c}
+        \toprule
+        \textbf{Hàm kích hoạt} & \textbf{Validation Macro AUC $\uparrow$} & \textbf{Validation Macro F1 $\uparrow$} \\
+        \midrule
+        ReLU & $0{,}936641$ & $0{,}518913$ \\
+        LeakyReLU & $\mathbf{0{,}938050}$ & $0{,}513700$ \\
+        SiLU & $0{,}934009$ & $0{,}525098$ \\
+        GELU & $0{,}937866$ & $\mathbf{0{,}530088}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh 3 lượt tìm kiếm kiến trúc có và không có gene hàm kích hoạt (batch size 16, budget 60)}
+    \label{tab:act-search}
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l l r r r}
+        \toprule
+        \textbf{Lượt tìm kiếm} & \textbf{Activation tốt nhất} & \textbf{Validation AUC $\uparrow$} & \textbf{Tham số $\downarrow$} & \textbf{MACs (M) $\downarrow$} \\
+        \midrule
+        GA 13 gene (ReLU cố định) & ReLU & $0{,}943320$ & $1\,375\,623$ & $\mathbf{635{,}18}$ \\
+        GA 14 gene & LeakyReLU & $0{,}942102$ & $\mathbf{902\,119}$ & $897{,}98$ \\
+        Random Search 14 gene & LeakyReLU & $\mathbf{0{,}943997}$ & $8\,047\,239$ & $1\,480{,}33$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_activation_search.png}
+    \caption{Đối chứng 4 hàm kích hoạt trên ResNet-18 cố định (trái) và hiệu ứng pha loãng ngân sách tìm kiếm giữa GA 13 gene cố định ReLU với tìm kiếm 14 gene (phải).}
+    \label{fig:activation-search}
+\end{figure}
+
+\textbf{Phân tích sự khác biệt giữa đối chứng đơn lẻ và tìm kiếm 14 gene (Hình~\ref{fig:activation-search}):}
+Khi giữ cố định kiến trúc ResNet-18 (Bảng~\ref{tab:act-resnet18}), \texttt{LeakyReLU} đạt Validation AUC cao nhất ($0{,}938050$, vượt \texttt{ReLU} $+0{,}00141$) còn \texttt{GELU} đạt Macro F1 cao nhất ($0{,}530088$). Tuy nhiên, khi đưa hàm kích hoạt vào vòng lặp tìm kiếm đa mục tiêu với cùng ngân sách $60$ đánh giá (Bảng~\ref{tab:act-search}), GA 13 gene cố định ReLU lại cho kết quả tốt hơn GA 14 gene: không chỉ đạt đỉnh AUC cao hơn ($0{,}943320$ vs. $0{,}942102$) mà xét riêng trong nhóm mạng nhẹ dưới $1\text{M}$ tham số, GA 13 gene đạt Val AUC $0{,}942934$ với $952\,167$ tham số và chỉ $187{,}04\text{M}$ MACs -- cao hơn khoảng $0{,}00083$ AUC và giảm $79\%$ MACs so với mẫu tốt nhất của GA 14 gene ($902\,119$ tham số, $897{,}98\text{M}$ MACs).
+
+Nguyên nhân chính là hiệu ứng pha loãng ngân sách tìm kiếm: việc thêm một gene rời rạc 4 trạng thái làm không gian tìm kiếm tăng gấp $4$ lần (từ $524\,880$ lên $2\,099\,520$ cấu hình) trong khi ngân sách đánh giá giữ nguyên ở $60$ ($5$ thế hệ với quần thể $10$). Do đó, GA 14 gene phải phân bổ ngân sách để khảo sát các tổ hợp hàm kích hoạt thay vì tập trung tinh chỉnh cấu trúc block, số kênh và kernel, dẫn đến mặt Pareto hội tụ kém hơn so với việc cố định \texttt{ReLU} trong điều kiện ngân sách hạn chế.
+
+\textbf{Đánh giá trên tập Test của kiến trúc tốt nhất từ GA 14 gene:}
+Để kiểm chứng khả năng tổng quát hóa của kiến trúc tìm được trong không gian 14 gene, mẫu đạt Validation AUC cao nhất của GA 14 gene là \texttt{bc5580700c98} (lượt đánh giá thứ 59, cấu trúc $b = [3, 3, 2, 1]$, $c = [32, 32, 64, 128]$, $k = [5, 5, 5, 3]$, $d = 0{,}0$, hàm kích hoạt \texttt{LeakyReLU}; $902\,119$ tham số và $897{,}98\text{M}$ MACs) được huấn luyện lại từ đầu trong $60$ epoch ở batch size $64$, \texttt{seed = 42}, dùng \texttt{Adam} và \texttt{StepLR(step\_size=20, gamma=0.1)}. Checkpoint tại epoch $36$ đạt Validation Macro AUC cao nhất ($0{,}943897$) được dùng để đánh giá trên $2\,005$ ảnh test (Bảng~\ref{tab:act-test}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Kết quả đánh giá trên tập Test của kiến trúc tốt nhất từ GA 14 gene (\texttt{bc5580700c98}, LeakyReLU, huấn luyện lại 60 epoch, batch size 64, seed 42)}
+    \label{tab:act-test}
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l r r r r r r r}
+        \toprule
+        \textbf{Mô hình} & \textbf{Test AUC $\uparrow$} & \textbf{Acc (\%)} & \textbf{Macro Prec} & \textbf{Macro Rec} & \textbf{Macro F1} & \textbf{Params $\downarrow$} & \textbf{MACs (M) $\downarrow$} \\
+        \midrule
+        GA 14 gene (\texttt{bc5580700c98}) & $\mathbf{0{,}940398}$ & $\mathbf{78{,}45}$ & $0{,}6291$ & $0{,}5462$ & $\mathbf{0{,}5740}$ & $\mathbf{902\,119}$ & $\mathbf{897{,}98}$ \\
+        ResNet-18 Baseline (ReLU) & $0{,}937435$ & $77{,}71$ & -- & -- & $0{,}5519$ & $11\,172\,423$ & $2\,221{,}67$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+Kết quả trong Bảng~\ref{tab:act-test} cho thấy kiến trúc \texttt{bc5580700c98} với hàm kích hoạt \texttt{LeakyReLU} vượt ResNet-18 baseline trên cả hiệu năng lẫn tài nguyên: tăng Test Macro AUC thêm $0{,}002963$ ($0{,}940398$ so với $0{,}937435$), tăng Accuracy thêm $0{,}74\%$ ($78{,}45\%$ so với $77{,}71\%$) và tăng Macro F1 thêm $0{,}0221$ ($0{,}5740$ so với $0{,}5519$), đồng thời giảm $91{,}9\%$ số tham số và $59{,}6\%$ MACs. Đáng chú ý, trong nhóm các kiến trúc dưới $1\text{M}$ tham số, \texttt{bc5580700c98} đạt Test AUC cao hơn toàn bộ các mẫu ReLU 13 gene trên mặt Pareto ở Bảng~\ref{tab:global-test-pareto} (mẫu cao nhất dưới $1\text{M}$ tham số là MOEA/D \texttt{c888593ab6df} đạt $0{,}938265$), đổi lại chi phí MACs cao hơn ($897{,}98\text{M}$ so với $409{,}34\text{M}$) do vẫn giữ kernel $5\times 5$ ở ba stage đầu. Điều này cho thấy việc mở rộng không gian tìm kiếm sang \texttt{LeakyReLU} có tiềm năng cải thiện khả năng tổng quát hóa trên tập test nếu ngân sách tìm kiếm đủ lớn để đồng thời giảm MACs.
+
+\subsection{Kết quả mô phỏng suy luận trên thiết bị biên (gem5 Raspberry Pi 5)}
+\label{subsec:edge-results}
+
+Bảng~\ref{tab:gem5-results} tổng hợp kết quả mô phỏng \texttt{gem5} ARM AArch64 O3 (1 nhân $2{,}4\text{ GHz}$, $4\text{ GiB}$ DDR4-2400) cho 6 kiến trúc đại diện trên mặt Pareto từ 4 phương pháp (Random, NSGA-II, MOEA/D, SPEA2), sắp xếp theo độ trễ suy luận tăng dần. Tất cả 6 mô hình đều vượt qua kiểm tra đối chiếu 7 giá trị logit giữa \texttt{ncnn} và PyTorch.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Kết quả mô phỏng suy luận trên gem5 ARM O3 (tham chiếu Raspberry Pi 5) cho 6 điểm Pareto đại diện}
+    \label{tab:gem5-results}
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l l r r r r r r r r}
+        \toprule
+        \textbf{PP} & \textbf{Mã kiến trúc} & \textbf{Trễ (ms) $\downarrow$} & \textbf{Test AUC $\uparrow$} & \textbf{MACs (M)} & \textbf{Lệnh (M)} & \textbf{Chu kỳ (M)} & \textbf{IPC $\uparrow$} & \textbf{DRAM R/W (MiB)} & \textbf{Bus (\%)} \\
+        \midrule
+        NSGA-II & \texttt{af7356ed6121} & $\mathbf{8{,}511}$ & $0{,}935971$ & $\mathbf{238{,}75}$ & $64{,}60$ & $\mathbf{20{,}41}$ & $\mathbf{3{,}165}$ & $\mathbf{20{,}50\;/\;8{,}68}$ & $\mathbf{18{,}66}$ \\
+        MOEA/D & \texttt{3e2b297a9363} & $14{,}893$ & $0{,}937929$ & $333{,}84$ & $64{,}75$ & $35{,}71$ & $1{,}813$ & $72{,}66\;/\;24{,}17$ & $35{,}40$ \\
+        MOEA/D & \texttt{53a00827992b} & $16{,}422$ & $0{,}936254$ & $406{,}59$ & $\mathbf{48{,}57}$ & $39{,}38$ & $1{,}234$ & $90{,}83\;/\;31{,}03$ & $40{,}46$ \\
+        MOEA/D & \texttt{c888593ab6df} & $17{,}603$ & $0{,}938265$ & $409{,}34$ & $72{,}38$ & $42{,}21$ & $1{,}715$ & $90{,}56\;/\;29{,}07$ & $36{,}98$ \\
+        SPEA2 & \texttt{24b42c394e39} & $34{,}239$ & $0{,}942022$ & $872{,}81$ & $252{,}12$ & $82{,}11$ & $3{,}071$ & $119{,}81\;/\;23{,}53$ & $22{,}83$ \\
+        Random & \texttt{a56a6f3b364c} & $70{,}458$ & $\mathbf{0{,}942952}$ & $1\,908{,}15$ & $449{,}33$ & $168{,}96$ & $2{,}659$ & $282{,}88\;/\;57{,}39$ & $26{,}33$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_gem5_microarch.png}
+    \caption{Đường đánh đổi độ trễ thực tế và Test AUC trên gem5 ARM O3 kèm các dải ngân sách FPS (trái) và nghịch lý vi kiến trúc Memory-bound giữa 4 mô hình nhẹ (phải).}
+    \label{fig:gem5-microarch}
+\end{figure}
+
+\textbf{Phân tích mối quan hệ giữa MACs và độ trễ suy luận thực tế (Bảng~\ref{tab:gem5-results} và Hình~\ref{fig:gem5-microarch}):}
+\begin{itemize}
+    \item \textbf{Thứ hạng MACs trùng khớp với thứ hạng độ trễ thực tế:} Trên cả 6 mô hình đại diện, thứ tự tăng dần của MACs ($238{,}75 \rightarrow 333{,}84 \rightarrow 406{,}59 \rightarrow 409{,}34 \rightarrow 872{,}81 \rightarrow 1\,908{,}15\text{M}$) trùng khớp với thứ tự tăng dần của độ trễ suy luận ($8{,}511 \rightarrow 14{,}893 \rightarrow 16{,}422 \rightarrow 17{,}603 \rightarrow 34{,}239 \rightarrow 70{,}458\text{ ms}$), đạt tương quan hạng Spearman $\rho = 1{,}000$ và tương quan tuyến tính Pearson $r = 0{,}9987$. Kết quả này cho thấy việc bổ sung MACs làm mục tiêu tối ưu thứ ba phản ánh xu hướng độ trễ phần cứng tốt hơn đáng kể so với chỉ sử dụng số tham số.
+    \item \textbf{Độ lệch phi tuyến cục bộ do băng thông bộ nhớ DRAM:} Mặc dù thứ hạng được bảo toàn, độ trễ không tỷ lệ tuyến tính tuyệt đối với MACs. Quy đổi về thời gian thực thi trên mỗi $100\text{M}$ MACs, chi phí biến thiên tới $25{,}1\%$: \texttt{af7356ed6121} đạt hiệu suất cao nhất ($3{,}565\text{ ms/100M MACs}$, tương đương $28{,}05\text{ GMACs/s}$) nhờ lưu lượng DRAM rất thấp ($29{,}18\text{ MiB}$, bus $18{,}66\%$) và $\text{IPC} = 3{,}165$, trong khi ba mẫu MOEA/D nhẹ chịu giới hạn bởi băng thông bộ nhớ ($4{,}039\text{--}4{,}461\text{ ms/100M MACs}$, $\text{IPC} = 1{,}234\text{--}1{,}813$). Cụ thể, \texttt{3e2b297a9363} chỉ có MACs cao hơn $39{,}8\%$ so với \texttt{af7356ed6121} ($333{,}84\text{M}$ vs. $238{,}75\text{M}$) nhưng độ trễ tăng tới $75{,}0\%$ ($14{,}893\text{ ms}$ vs. $8{,}511\text{ ms}$) do lưu lượng DRAM tăng gấp $3{,}3\times$; tương tự, \texttt{c888593ab6df} và \texttt{53a00827992b} có MACs chỉ chênh $0{,}7\%$ nhưng độ trễ chênh $7{,}2\%$.
+    \item \textbf{Quan hệ tuyến tính ổn định hơn ở vùng MACs cao:} Hai mô hình lớn hơn là SPEA2 \texttt{24b42c394e39} ($3{,}923\text{ ms/100M MACs}$, $\text{IPC} = 3{,}071$) và Random \texttt{a56a6f3b364c} ($3{,}692\text{ ms/100M MACs}$, $\text{IPC} = 2{,}659$) khai thác cache tốt hơn với mức sử dụng bus DRAM thấp ($22{,}83\text{--}26{,}33\%$). Nhờ đó, mức giảm $54{,}3\%$ MACs của \texttt{24b42c394e39} so với \texttt{a56a6f3b364c} tương ứng với mức giảm $51{,}4\%$ độ trễ ($34{,}239\text{ ms}$ vs. $70{,}458\text{ ms}$) ở cùng ngưỡng Test AUC $\approx 0{,}942$.
+\end{itemize}
+
+\textbf{Tính khả thi khi triển khai trên thiết bị biên thực tế:}
+\begin{itemize}
+    \item \textbf{Dung lượng bộ nhớ nhỏ:} Ở độ chính xác FP32 (4 byte mỗi tham số), nhóm kiến trúc nhẹ ($487\text{K--}895\text{K}$ tham số) chỉ chiếm $1{,}9\text{--}3{,}6\text{ MiB}$ trọng số, còn mẫu hiệu năng cao \texttt{24b42c394e39} ($3{,}12\text{M}$ tham số) chỉ cần khoảng $12{,}5\text{ MiB}$ -- phù hợp với bộ nhớ hạn chế của máy tính nhúng (Raspberry Pi 4/5, Jetson Nano) hoặc thiết bị di động mà không cần GPU rời.
+    \item \textbf{Khả năng suy luận thời gian thực trong cấu hình bảo thủ:} Mặc dù mô phỏng trên gem5 chỉ sử dụng 1 nhân CPU, độ chính xác FP32, không có cache L3 và dùng RAM DDR4-2400, nhóm mô hình nhẹ đã đạt tốc độ $56\text{--}117$ FPS ($8{,}5\text{--}17{,}6\text{ ms/ảnh}$) và mẫu SPEA2 \texttt{24b42c394e39} đạt $\sim 29{,}2$ FPS ($34{,}2\text{ ms/ảnh}$). Trên Raspberry Pi 5 thực tế (4 nhân Cortex-A76, có thêm cache L3 $2\text{ MiB}$ và RAM LPDDR4X-4267 băng thông cao hơn), khi kết hợp đa luồng \texttt{ncnn}, tập lệnh SIMD ARM NEON và lượng tử hóa FP16/INT8, độ trễ suy luận được kỳ vọng sẽ giảm thêm đáng kể với mức tiêu thụ năng lượng thấp.
+    \item \textbf{Quy trình triển khai đã được kiểm chứng tương đương số học:} Cả 6 kiến trúc được chuyển đổi sang định dạng \texttt{ncnn}, biên dịch chéo tĩnh cho kiến trúc Armv8-A và có 7 giá trị logit khớp với PyTorch, cho thấy khả năng triển khai mô hình lên phần cứng nhúng mà không suy giảm độ chính xác.
+\end{itemize}
+
+\textbf{Khả năng ứng dụng theo kịch bản triển khai lâm sàng:}
+\begin{itemize}
+    \item \textit{Thiết bị soi da cầm tay chạy pin và quét camera thời gian thực ($< 10\text{ ms}$, $> 115$ FPS đơn nhân):} NSGA-II \texttt{af7356ed6121} ($8{,}511\text{ ms}$, Test AUC $0{,}9360$, $895\text{K}$ tham số, lưu lượng DRAM thấp nhất $29{,}2\text{ MiB}$) phù hợp cho ứng dụng sàng lọc liên tục trên luồng video trực tiếp hoặc phần cứng công suất thấp cần tối thiểu hóa truy cập bộ nhớ để tiết kiệm pin.
+    \item \textit{Phòng khám tuyến cơ sở và triển khai ngoại tuyến ($14\text{--}18\text{ ms}$, $\sim 55\text{--}67$ FPS):} MOEA/D \texttt{3e2b297a9363} ($14{,}893\text{ ms}$, Test AUC $0{,}9379$) hoặc MOEA/D \texttt{c888593ab6df} ($17{,}603\text{ ms}$, Test AUC $0{,}9383$, Macro F1 $0{,}5985$) vượt ResNet-18 baseline ở các chỉ số phân loại chính, đồng thời suy luận cục bộ tại thiết bị, qua đó bảo vệ quyền riêng tư dữ liệu y tế và không phụ thuộc kết nối đám mây.
+    \item \textit{Máy trạm hỗ trợ chẩn đoán chuyên sâu ưu tiên độ chính xác ($< 35\text{ ms}$, $\sim 29$ FPS):} SPEA2 \texttt{24b42c394e39} ($34{,}239\text{ ms}$, Test AUC $0{,}9420$, giảm $72\%$ tham số so với baseline) phù hợp cho phân tích ảnh chụp tĩnh tại phòng khám da liễu cần độ tin cậy phân loại cao nhất. Tập mặt Pareto cho phép đơn vị triển khai lựa chọn điểm cân bằng giữa độ chính xác và độ trễ phù hợp với phần cứng sẵn có mà không cần thiết kế lại mô hình.
+\end{itemize}
+
+\section{Hạn chế và hướng phát triển}
+\label{sec:limitations}
+
+Mặc dù đã xây dựng quy trình hoàn chỉnh từ tìm kiếm kiến trúc đa mục tiêu, tối ưu siêu tham số đến kiểm chứng vi kiến trúc trên phần cứng biên, nghiên cứu vẫn tồn tại một số hạn chế cần được khắc phục trong các công trình tiếp theo:
+
+\begin{enumerate}
+    \item \textbf{Giới hạn ở một hạt giống ngẫu nhiên duy nhất:} Các chênh lệch nhỏ ($0{,}001\text{--}0{,}003$ AUC) giữa các điểm trên mặt Pareto chưa được kiểm định ý nghĩa thống kê qua nhiều lần lặp độc lập. \textit{Hướng phát triển:} Chạy lặp lại tối thiểu 3--5 seed và áp dụng kiểm định phi tham số Wilcoxon signed-rank cho 3D Hypervolume và Test AUC.
+    \item \textbf{Nguy cơ quá khớp tập validation và thiếu tăng cường dữ liệu:} Quy trình huấn luyện hiện tại chưa áp dụng các phép biến đổi dữ liệu ảnh da liễu (xoay, lật, biến thiên màu sắc) và sử dụng lịch \texttt{StepLR} cố định, khiến đa số mô hình đạt đỉnh ở epoch 21--22 rồi bị quá khớp. Bên cạnh đó, tập validation chỉ gồm $1\,003$ ảnh là nguyên nhân chính gây dịch chuyển thứ hạng giữa proxy và test, cũng như suy giảm AUC khi thực hiện HPO. \textit{Hướng phát triển:} Bổ sung tăng cường dữ liệu, lịch học \texttt{CosineAnnealingLR}, và sử dụng $k$-fold cross-validation hoặc tập validation lớn hơn trong pha HPO.
+    \item \textbf{Không gian kiến trúc còn bó hẹp trong \texttt{BasicBlock} và ngân sách tìm hàm kích hoạt còn hạn chế:} Không gian tìm kiếm chưa bao gồm các khối hiện đại dành cho thiết bị biên như Depthwise Separable Convolution \texttt{MBConv}, cơ chế chú ý kênh Squeeze-and-Excitation (SE), cũng như ràng buộc đơn điệu số kênh ($c_1 \le c_2 \le c_3 \le c_4$). Đối với thí nghiệm 14 gene hàm kích hoạt, dù kiến trúc dẫn đầu (\texttt{bc5580700c98}) đã được kiểm chứng trên tập test ở batch size $64$, giai đoạn tìm kiếm vẫn thực hiện ở batch size $16$ với ngân sách $60$ và mới đánh giá tập test cho một điểm duy nhất; cần mở rộng ngân sách tìm kiếm tương xứng với không gian lớn gấp $4$ lần và đánh giá tập test cho toàn bộ mặt Pareto 14 gene ở cùng batch size $64$.
+    \item \textbf{Chi phí đánh giá huấn luyện còn cao:} Mỗi lượt tìm kiếm với ngân sách $60$ kiến trúc đòi hỏi huấn luyện đầy đủ 60 mạng ($2{,}4\text{--}7{,}6$ giờ GPU). \textit{Hướng phát triển:} Tích hợp dừng sớm đa độ trung thực hoặc mô hình thay thế nhận thức độ bất định để mở rộng ngân sách tìm kiếm trong cùng quỹ thời gian.
+    \item \textbf{Đưa độ trễ phần cứng trực tiếp vào vòng lặp NAS và đo trên thiết bị thật:} Nghiên cứu mới dùng MACs trong vòng lặp tìm kiếm và đo gem5 ở bước hậu kiểm; ngoài ra mô hình gem5 chưa có bộ nhớ đệm L3 dùng chung $2\text{ MiB}$ như Raspberry Pi 5 thật và mới chạy FP32 đơn nhân. \textit{Hướng phát triển:} Xây dựng bảng tra cứu độ trễ theo tầng trên Raspberry Pi 5 thực tế, kết hợp lượng tử hóa INT8 và đa luồng ARM NEON.
+\end{enumerate}
+
+\section{Kết luận}
+\label{sec:conclusion}
+
+Trong nghiên cứu này, nhóm đã thiết kế, cài đặt và đánh giá một khung tìm kiếm kiến trúc mạng nơ-ron đa mục tiêu nhận thức phần cứng hoàn chỉnh cho bài toán phân loại tổn thương da trên bộ dữ liệu DermaMNIST $64\times 64$. Thông qua việc mở rộng bài toán tối ưu lên 3 mục tiêu đồng thời (Macro ROC AUC OvR, số tham số và MACs) trên không gian $524\,880$ biến thể ResNet, so sánh 4 phương pháp trong cùng điều kiện gồm đối chứng Random Search và ba thuật toán tiến hóa đa mục tiêu (NSGA-II, MOEA/D, SPEA2), đồng thời kiểm chứng suy luận mức chu kỳ trên bộ mô phỏng gem5 ARM O3 tham chiếu Raspberry Pi 5, nghiên cứu thu được các kết quả chính sau:
+
+\begin{itemize}
+    \item \textbf{Hiệu quả nén so với ResNet-18 baseline:} 4 kiến trúc trên mặt Pareto hợp nhất vượt ResNet-18 ($11{,}17$M tham số, $2{,}22$B MACs, Test AUC $0{,}9374$) đồng thời ở cả ba mục tiêu. Cụ thể, MOEA/D \texttt{c888593ab6df} đạt Test AUC $0{,}9383$ và Macro F1 $0{,}5985$ (+$4{,}66\%$) trong khi giảm $92{,}2\%$ tham số và $81{,}6\%$ MACs; SPEA2 \texttt{24b42c394e39} đạt Test AUC $0{,}9420$ với mức giảm $72{,}0\%$ tham số và $60{,}7\%$ MACs; còn SPEA2 \texttt{51a60b71cba4} đạt mức nén lớn nhất, giảm $97{,}1\%$ tham số và $94{,}2\%$ MACs.
+    \item \textbf{Ưu thế của SPEA2 và MOEA/D so với Random Search và NSGA-II:} Trong không gian 3 mục tiêu với ngân sách $B = 60$, SPEA2 đạt 3D Hypervolume cao nhất ($0{,}9376$), MOEA/D đạt Best Val AUC cao nhất ($0{,}9461$), và cả hai đóng góp tới $9/12$ điểm trên mặt Pareto hợp nhất tập test -- tốt hơn đối chứng Random Search và NSGA-II với quần thể nhỏ.
+    \item \textbf{Đặc điểm đánh đổi của tối ưu siêu tham số hậu NAS và của việc mở rộng gene hàm kích hoạt:} Real-valued GA kết hợp AdamW và trọng số lớp mềm làm tăng đáng kể Macro Recall ($+5{,}0\%$) và Macro F1 ($+2{,}1\%$) trên tập dữ liệu lệch lớp; đồng thời, các nguyên nhân kỹ thuật (quá khớp tập validation nhỏ, sai lệch hiệu chuẩn xác suất khi $\alpha > 0$, và hội tụ sớm trước mốc giảm LR) có thể khiến Test AUC suy giảm ở một số kiến trúc. Tương tự, thử nghiệm tìm hàm kích hoạt (14 gene) cho thấy khi ngân sách tìm kiếm bị giới hạn ở $60$, cố định \texttt{ReLU} (13 gene) cho hiệu quả hội tụ và giảm MACs tốt hơn ($-79\%$ MACs trong nhóm $< 1\text{M}$ tham số) so với việc mở rộng không gian gấp 4 lần; tuy nhiên, kiểm chứng trên tập test cho thấy kiến trúc tốt nhất của GA 14 gene (\texttt{bc5580700c98}, \texttt{LeakyReLU}) vẫn đạt Test AUC $0{,}9404$ và Macro F1 $0{,}5740$ với chỉ $902\text{K}$ tham số ($-91{,}9\%$) và $898{,}0\text{M}$ MACs ($-59{,}6\%$), tốt hơn ResNet-18 baseline.
+    \item \textbf{Vai trò của mục tiêu MACs và đánh giá vi kiến trúc phần cứng:} Mô phỏng gem5 cho thấy MACs phản ánh đúng thứ hạng độ trễ suy luận trên cả 6 kiến trúc đại diện (Spearman $\rho = 1{,}000$, Pearson $r = 0{,}9987$), tốt hơn số tham số ($\rho = 0{,}600$) và số lệnh CPU ($\rho = 0{,}829$). Tuy nhiên, độ trễ vẫn không tỷ lệ tuyến tính tuyệt đối với MACs -- chi phí trên mỗi $100\text{M}$ MACs biến thiên tới $25{,}1\%$ ($3{,}565$ đến $4{,}461\text{ ms}$) do giới hạn băng thông bộ nhớ DRAM ở các kiến trúc đặt nhiều kênh tại stage đầu (như nhóm MOEA/D nhẹ có bus DRAM $35{,}4\text{--}40{,}5\%$ và IPC giảm về $1{,}234\text{--}1{,}813$ so với mức $3{,}165$ của \texttt{af7356ed6121}).
+\end{itemize}
+
+\newpage
+\nocite{*}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}
