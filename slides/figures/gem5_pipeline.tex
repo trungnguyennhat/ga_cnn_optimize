@@ -2,13 +2,13 @@
 \begin{tikzpicture}[node distance=0.42cm]
   \node[hust box, minimum width=2.25cm, minimum height=1.35cm] (s1)
     {1. Checkpoint\\{\scriptsize\normalfont 6 kiến trúc Pareto}\\{\scriptsize\normalfont (PyTorch FP32)}};
-  \node[hust box, right=of s1, minimum width=2.2cm, minimum height=1.35cm] (s2)
+  \node[control box, right=of s1, minimum width=2.2cm, minimum height=1.35cm] (s2)
     {2. Xuất ncnn\\{\scriptsize\normalfont Chuyển đổi sang}\\{\scriptsize\normalfont \texttt{.param} / \texttt{.bin}}};
-  \node[control box, right=of s2, minimum width=2.45cm, minimum height=1.35cm] (s3)
+  \node[hust box, right=of s2, minimum width=2.45cm, minimum height=1.35cm] (s3)
     {3. Biên dịch chéo\\{\scriptsize\normalfont C++ Armv8-A tĩnh}\\{\scriptsize\normalfont + khớp 7 logit}};
-  \node[alert box, right=of s3, minimum width=2.45cm, minimum height=1.35cm] (s4)
+  \node[control box, right=of s3, minimum width=2.45cm, minimum height=1.35cm] (s4)
     {4. Mô phỏng gem5\\{\scriptsize\normalfont ARM O3 (2,4 GHz)}\\{\scriptsize\normalfont L1/L2 + DDR4-2400}};
-  \node[result box, right=of s4, minimum width=2.4cm, minimum height=1.35cm] (s5)
+  \node[hust box, right=of s4, minimum width=2.4cm, minimum height=1.35cm] (s5)
     {5. Thống kê ROI\\{\scriptsize\normalfont \texttt{m5ops} $\to$ Trễ (ms),}\\{\scriptsize\normalfont IPC, DRAM, Bus}};
 
   \draw[flow arrow] (s1) -- (s2);

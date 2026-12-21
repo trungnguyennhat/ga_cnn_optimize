@@ -6,9 +6,9 @@
     {Tournament $k=3$\\{\scriptsize\normalfont Crossover $p_c=0{,}8$}\\{\scriptsize\normalfont Mutation $p_m=0{,}15$}};
   \node[hust box, right=of breed, minimum width=2.15cm, minimum height=1.15cm] (merge)
     {Gộp $P_t \cup Q_t$\\{\scriptsize\normalfont $2N = 20$ cá thể}\\{\scriptsize\normalfont không trùng lặp}};
-  \node[alert box, right=of merge, minimum width=2.65cm, minimum height=1.15cm] (sort)
+  \node[control box, right=of merge, minimum width=2.65cm, minimum height=1.15cm] (sort)
     {Phân tầng Pareto 3D\\{\scriptsize\normalfont $F_0 \prec F_1 \prec F_2 \dots$}\\{\scriptsize\normalfont + Crowding Distance}};
-  \node[result box, right=of sort, minimum width=1.95cm, minimum height=1.15cm] (next)
+  \node[hust box, right=of sort, minimum width=1.95cm, minimum height=1.15cm] (next)
     {Chọn $P_{t+1}$\\{\scriptsize\normalfont Giữ $N=10$ tốt nhất}};
 
   \draw[flow arrow] (pt) -- (breed);

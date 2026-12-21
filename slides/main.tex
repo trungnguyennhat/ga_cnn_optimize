@@ -2,6 +2,18 @@
 
 \input{../preamble}
 
+% Tắt thanh tiến độ trên cùng của mỗi slide
+\hustsetup{progressbar=off}
+
+% Đồng bộ toàn bộ textbox (alertblock / exampleblock) sang tông xanh HUST
+\setbeamercolor{block title alerted}{fg=white, bg=hustmain}
+\setbeamercolor{block body alerted}{fg=hustblack, bg=hustmain!7}
+\setbeamercolor{block title example}{fg=white, bg=hustmain}
+\setbeamercolor{block body example}{fg=hustblack, bg=hustmain!7}
+
+% Giữ cỡ chữ mã kiến trúc khớp với cỡ chữ xung quanh
+\renewcommand{\archid}[1]{\texttt{#1}}
+
 % ------------------------------------------------------------------------------
 % Thông tin bài trình bày (chỉ hiển thị trên Trang bìa; footermeta=off ở preamble)
 % ------------------------------------------------------------------------------
@@ -58,7 +70,7 @@
 \begin{frame}{Nghiên cứu nền tảng và đề xuất hướng đi}
   \begin{columns}[T, totalwidth=\textwidth]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Nghiên cứu gốc: Su và cộng sự (2021)}
+      \begin{block}{Nghiên cứu gốc: Convolutional Neural Network Optimization Using Modified NSGA-II (2021)}
         \footnotesize
         \begin{itemize}\setlength{\itemsep}{2.5pt}
           \item Ứng dụng \navyb{Modified NSGA-II} tối ưu kiến trúc CNN đa mục tiêu (cùng nền tảng \textit{NSGA-Net}, Lu et al., 2019).
@@ -72,25 +84,25 @@
     \end{column}
 
     \begin{column}{0.49\textwidth}
-      \begin{alertblock}{Vấn đề thực tế khi nhóm triển khai}
+      \begin{block}{Vấn đề thực tế khi nhóm triển khai}
         \footnotesize
         \begin{itemize}\setlength{\itemsep}{2.5pt}
           \item \navyb{Cấu hình máy khác nhau:} Thực nghiệm chạy trên nhiều máy $\Rightarrow$ \highlight{Inference Time dao động, không đáng tin cậy} để so sánh công bằng giữa các lần chạy.
           \item \navyb{Lệch lớp $58{,}7 : 1$:} \textbf{Accuracy} bị chi phối bởi lớp đa số NV (66,95\%), che khuất lỗi ở lớp hiếm.
         \end{itemize}
-      \end{alertblock}
+      \end{block}
     \end{column}
   \end{columns}
 
   \vspace{0.4em}
-  \begin{exampleblock}{Đề xuất hướng đi: Bài toán NAS 3 mục tiêu độc lập phần cứng}
+  \begin{block}{Đề xuất hướng đi: Bài toán NAS 3 mục tiêu độc lập phần cứng}
     \footnotesize
     Thay cặp $(\text{Accuracy},\ \text{Inference Time})$ bằng 3 mục tiêu đo nhất quán trên mọi cấu hình máy:
     \begin{itemize}\footnotesize\setlength{\itemsep}{1.5pt}
       \item \navyb{$\uparrow$ Validation Macro ROC AUC OvR:} Đánh giá công bằng trên dữ liệu mất cân bằng lớp nghiêm trọng.
       \item \navyb{$\downarrow$ Số tham số (Params) \& $\downarrow$ MACs:} Kiểm soát đồng thời dung lượng bộ nhớ mô hình và chi phí tính toán thực tế theo độ phân giải \textit{feature map} (tránh bẫy ít tham số nhưng nặng tính toán).
     \end{itemize}
-  \end{exampleblock}
+  \end{block}
 \end{frame}
 
 % ==============================================================================
@@ -168,14 +180,14 @@
     \end{column}
 
     \begin{column}{0.46\textwidth}
-      \begin{exampleblock}{Phương pháp 1 — Random Search (Đối chứng)}
+      \begin{block}{Phương pháp 1 — Random Search (Đối chứng)}
         \footnotesize
         \begin{itemize}\setlength{\itemsep}{2.5pt}
           \item Lấy mẫu \textbf{độc lập, phân bố đều} từng gene trên không gian 13 gene với cùng ngân sách $B=60$ và \texttt{seed = 42}.
           \item Lọc không trội 3 chiều trên toàn bộ 60 điểm đã đánh giá.
           \item \navyb{Vai trò:} Kiểm định liệu mặt Pareto cải thiện nhờ \textbf{chọn lọc tiến hóa} hay chỉ do thử nhiều cấu hình.
         \end{itemize}
-      \end{exampleblock}
+      \end{block}
     \end{column}
   \end{columns}
 \end{frame}
@@ -209,8 +221,7 @@
     \end{column}
 
     \begin{column}{0.59\textwidth}
-      \footnotesize
-      \navyb{Hàm tổng hợp Tchebycheff có chuẩn hóa:}
+      {\small\navyb{Hàm tổng hợp Tchebycheff có chuẩn hóa:}}
       {\scriptsize
       \[
         g^{\mathrm{te}}\!\bigl(a \mid \vect{w}^{(i)}, \vect{z}^*, \vect{z}^{\mathrm{nad}}\bigr)
@@ -218,6 +229,7 @@
           \max\!\bigl(w_m^{(i)}, 10^{-6}\bigr) \cdot \frac{f_m(a) - z_m^*}{\max(z_m^{\mathrm{nad}} - z_m^*,\, 1)}
         \right\}
       \]}
+      \footnotesize
       \begin{itemize}\setlength{\itemsep}{2.5pt}
         \item \navyb{1. Khởi tạo $N=10$ hướng trọng số:} Giữ cố định \textbf{3 hướng cực trị} (mỗi mục tiêu đơn lẻ) + 7 hướng cân bằng tối đa hóa khoảng cách tối thiểu trên đơn hình 3D; mỗi hướng có lân cận $B(i)$ gồm \textbf{$T=4$} hướng gần nhất.
         \item \navyb{2. Lai tạo trong lân cận:} Chọn 2 cha mẹ từ $B(i)$ $\to$ sinh con chưa trùng lặp $\to$ cập nhật động điểm lý tưởng $\vect{z}^*$ và điểm cận trên $\vect{z}^{\mathrm{nad}}$.
@@ -247,14 +259,14 @@
     \end{column}
 
     \begin{column}{0.47\textwidth}
-      \begin{exampleblock}{Cơ chế Archive ($\bar{N}=10$) \& Sinh sản}
+      \begin{block}{Cơ chế Archive ($\bar{N}=10$) \& Sinh sản}
         \footnotesize
         \begin{itemize}\setlength{\itemsep}{3.5pt}
           \item \navyb{Cập nhật archive $\bar{P}_{t+1}$:} Đưa toàn bộ cá thể không bị trội ($R(i)=0$) vào archive.
           \item \navyb{Cắt tỉa bảo toàn độ phủ (Truncation):} Nếu số nghiệm không trội $> \bar{N}=10$, loại tuần tự cá thể có khoảng cách tới láng giềng gần nhất nhỏ nhất $\Rightarrow$ mặt Pareto 3D trải đều hơn \textit{Crowding Distance}.
           \item \navyb{Chọn lọc \& Biến dị:} \textit{Binary Tournament Selection} ($k=2$) trực tiếp trên $\bar{P}_t$ theo $F(i)$, kết hợp \textit{crossover} $p_c=0{,}8$ và \textit{mutation} $p_m=0{,}15$.
         \end{itemize}
-      \end{exampleblock}
+      \end{block}
     \end{column}
   \end{columns}
 \end{frame}
@@ -278,8 +290,8 @@
 
   \vspace{0.55em}
   \raggedright
+  {\small\navyb{Hai chỉ số đánh giá mặt Pareto 3 chiều (trên không gian chuẩn hóa $[0,1]^3$):}}
   \footnotesize
-  \navyb{Hai chỉ số đánh giá mặt Pareto 3 chiều (trên không gian chuẩn hóa $[0,1]^3$):}
   \begin{itemize}\setlength{\itemsep}{2.5pt}
     \item \navyb{3D Hypervolume (HV $\uparrow$):} Thể tích vùng không gian mục tiêu bị trội bởi mặt Pareto so với gốc $(0,0,0)$ — đo đồng thời độ hội tụ và độ rộng của mặt Pareto.
     \item \navyb{Two-set Coverage $C(A, B)$:} Tỷ lệ nghiệm trên mặt Pareto của $B$ bị ít nhất một nghiệm của $A$ trội; $C(A,B) > C(B,A)$ chứng tỏ $A$ ưu thế hơn $B$.
@@ -377,15 +389,15 @@
 \begin{frame}{Tối ưu siêu tham số hậu NAS bằng Real-valued GA}
   \begin{columns}[T, totalwidth=\textwidth]
     \begin{column}{0.49\textwidth}
-      \navyb{1. Kiến trúc đầu vào (từ Validation):}
-      \footnotesize
+      {\small\navyb{1. Kiến trúc đầu vào (từ Validation):}}
+      {\footnotesize
       \begin{itemize}\setlength{\itemsep}{2pt}
         \item Điều kiện: $\mathrm{Val\ AUC} > 0{,}935$, $\mathrm{Params} < 1\text{M}$, $\mathrm{MACs} < 500\text{M}$.
         \item Gồm \textbf{ResNet-18} và 4 đại diện từ 4 PP: \archid{4ef80a59} (Random), \archid{af7356ed} (NSGA-II), \archid{c888593a} (MOEA/D), \archid{7aa04117} (SPEA2).
-      \end{itemize}
+      \end{itemize}}
 
-      \vspace{0.35em}
-      \navyb{2. Không gian liên tục 3 gene:}
+      \vspace{0.45em}
+      {\small\navyb{2. Không gian liên tục 3 gene:}}\par\vspace{0.25em}
       {\scriptsize
       \setlength{\tabcolsep}{4pt}
       \renewcommand{\arraystretch}{1.20}
@@ -401,18 +413,19 @@
     \end{column}
 
     \begin{column}{0.48\textwidth}
-      \navyb{3. Trọng số lớp mềm (tính từ $D_{\text{train}}$):}
+      {\small\navyb{3. Trọng số lớp mềm (tính từ $D_{\text{train}}$):}}
       {\small
       \[w_c = \left(\frac{N_{\text{train}}}{7 \cdot N_c}\right)^{\!\alpha}, \quad c \in \{0,\dots,6\}\]}
-      \footnotesize
-      ($\alpha=0$: đồng đều; $\alpha=0{,}5$: căn bậc hai nghịch đảo tần suất, tăng phạt lớp hiếm DF/VASC mà giữ ổn định gradient).
+      {\footnotesize
+      ($\alpha=0$: đồng đều; $\alpha=0{,}5$: căn bậc hai nghịch đảo tần suất, tăng phạt lớp hiếm DF/VASC mà giữ ổn định gradient).\par}
 
-      \vspace{0.3em}
-      \navyb{4. Quy trình Real-valued GA \& 2 kịch bản:}
+      \vspace{0.45em}
+      {\small\navyb{4. Quy trình Real-valued GA \& 2 kịch bản:}}
+      {\footnotesize
       \begin{itemize}\setlength{\itemsep}{2pt}
         \item \textbf{30 lượt proxy 20 ep:} 1 Adam đối chứng + 29 AdamW (10 + 10 + 9); Tournament $k=3$, Bounded SBX 90\% ($\eta_c=15$), đột biến đa thức $1/3$ ($\eta_m=20$).
         \item Retrain top-3 đủ 60 ep; thử \textbf{Shared HPO} (12 mẫu) và \textbf{Per-Architecture HPO} (5 mẫu).
-      \end{itemize}
+      \end{itemize}}
     \end{column}
   \end{columns}
 \end{frame}
@@ -472,14 +485,14 @@
     \end{column}
 
     \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Đảm bảo tính chính xác phép đo}
+      \begin{block}{Đảm bảo tính chính xác phép đo}
         \footnotesize
         \begin{itemize}\setlength{\itemsep}{2.5pt}
           \item \navyb{6 đại diện Pareto Test} ($\mathrm{Test\ AUC} \ge 0{,}935$): 1 NSGA-II, 3 MOEA/D, 1 SPEA2, 1 Random.
           \item \navyb{Tương đương số học:} Xuất sang \texttt{ncnn} FP32 (1 luồng) và đối chiếu khớp hoàn toàn \textbf{7 logit} với PyTorch trước khi đo.
           \item \navyb{Cô lập vùng đo (ROI):} Bọc đúng 1 lệnh \texttt{extract} bằng \texttt{m5\_reset\_stats} / \texttt{m5\_dump\_stats}.
         \end{itemize}
-      \end{exampleblock}
+      \end{block}
     \end{column}
   \end{columns}
 \end{frame}
@@ -557,14 +570,14 @@
     \end{column}
 
     \begin{column}{0.49\textwidth}
-      \begin{exampleblock}{Hướng phát triển tiếp theo}
+      \begin{block}{Hướng phát triển tiếp theo}
         \footnotesize
         \begin{itemize}\setlength{\itemsep}{3.5pt}
           \item \navyb{Tăng độ ổn định thực nghiệm:} Chạy lặp lại với nhiều \texttt{seed} (như \texttt{seed 43, 44}), bổ sung \textit{Data Augmentation} và mở rộng ngân sách tìm kiếm.
           \item \navyb{Mở rộng không gian kiến trúc:} Thử nghiệm thêm các block gọn nhẹ hơn (như \texttt{MBConv}, \texttt{SE block}) và tăng ngân sách khi tìm \textit{activation}.
           \item \navyb{Triển khai thực tế:} Chạy thử trực tiếp các mô hình tối ưu trên \textbf{Raspberry Pi 5 thật} để đo tốc độ xử lý, tài nguyên thực tế và đối chiếu với kết quả mô phỏng \texttt{gem5}.
         \end{itemize}
-      \end{exampleblock}
+      \end{block}
     \end{column}
   \end{columns}
 \end{frame}

@@ -6,9 +6,9 @@
     {Khử trùng lặp\\{\scriptsize\normalfont Chuẩn hóa JSON}\\{\scriptsize\normalfont + băm SHA-256}};
   \node[hust box, right=of hash, minimum width=2.35cm, minimum height=1.18cm] (proxy)
     {Proxy Training\\{\scriptsize\normalfont 20 epoch · Adam}\\{\scriptsize\normalfont StepLR(15), seed 42}};
-  \node[alert box, right=of proxy, minimum width=2.45cm, minimum height=1.18cm] (obj)
+  \node[control box, right=of proxy, minimum width=2.45cm, minimum height=1.18cm] (obj)
     {Đánh giá 3D\\{\scriptsize\normalfont $\uparrow$Val AUC · $\downarrow$Params}\\{\scriptsize\normalfont $\downarrow$MACs (ngân sách 60)}};
-  \node[result box, right=of obj, minimum width=2.30cm, minimum height=1.18cm] (test)
+  \node[hust box, right=of obj, minimum width=2.30cm, minimum height=1.18cm] (test)
     {Retrain \& Test\\{\scriptsize\normalfont Toàn bộ Pareto}\\{\scriptsize\normalfont 60 ep $\to$ đo $D_{\text{test}}$}};
 
   \draw[flow arrow] (gen) -- (hash);

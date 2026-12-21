@@ -5,11 +5,11 @@
   \draw[->, line width=0.9pt, draw=TextDark] (0,0) -- (0,3.2) node[above right, font=\scriptsize, text=TextDark] {$1 - \mathrm{AUC}_{\mathrm{val}}$};
 
   % Điểm lý tưởng z*
-  \fill[AccentCrimson] (0.25, 0.25) circle (2.6pt);
-  \node[font=\scriptsize\bfseries, text=AccentCrimson, below right] at (0.22, 0.30) {$\vect{z}^*$};
+  \fill[PrimaryNavy] (0.25, 0.25) circle (2.6pt);
+  \node[font=\scriptsize\bfseries, text=PrimaryNavy, below right] at (0.22, 0.30) {$\vect{z}^*$};
 
   % Các tia hướng trọng số w^(i)
-  \foreach \ang/\col in {12/PrimaryNavy!45, 28/AccentTeal, 45/AccentTeal, 62/AccentTeal, 78/PrimaryNavy!45} {
+  \foreach \ang/\col in {12/PrimaryNavy!45, 28/AccentAmber, 45/AccentAmber, 62/AccentAmber, 78/PrimaryNavy!45} {
     \draw[dashed, line width=0.8pt, draw=\col] (0.25, 0.25) -- +(\ang:3.35);
   }
 
@@ -18,15 +18,15 @@
 
   % Các điểm đại diện trên tia trọng số
   \fill[PrimaryNavy] (0.85, 2.38) circle (2.4pt);
-  \fill[AccentTeal]  (1.42, 1.55) circle (2.8pt);
-  \fill[AccentTeal]  (1.88, 1.15) circle (2.8pt);
-  \fill[AccentTeal]  (2.45, 0.85) circle (2.8pt);
+  \fill[AccentAmber] (1.42, 1.55) circle (2.8pt);
+  \fill[AccentAmber] (1.88, 1.15) circle (2.8pt);
+  \fill[AccentAmber] (2.45, 0.85) circle (2.8pt);
   \fill[PrimaryNavy] (3.25, 0.62) circle (2.4pt);
 
   % Vùng lân cận B(i) quanh 3 hướng gần nhau
-  \draw[rounded corners=6pt, draw=AccentTeal, fill=TealTint, fill opacity=0.35, line width=0.85pt]
+  \draw[rounded corners=6pt, draw=AccentAmber, fill=AmberTint, fill opacity=0.45, line width=0.85pt]
     (1.15, 0.65) rectangle (2.75, 1.85);
-  \node[font=\scriptsize\bfseries, text=AccentTeal, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt, anchor=west] at (2.05, 2.02) {Lân cận $B(i)$ ($T=4$)};
+  \node[font=\scriptsize\bfseries, text=AccentAmber, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt, anchor=west] at (2.05, 2.02) {Lân cận $B(i)$ ($T=4$)};
 
   % Chú thích hướng cực trị
   \node[font=\tiny, text=TextMuted, anchor=west] at (3.20, 0.92) {Hướng cực trị};

@@ -1,19 +1,19 @@
 % Sơ đồ vector TikZ: Khung mạng ResNet 4 stage & Mã hóa nhiễm sắc thể 13 gene
 \begin{tikzpicture}[node distance=0.35cm and 0.36cm]
-  % Hàng trên: Kiến trúc ResNet 4 stage
-  \node[control box, minimum width=1.45cm, minimum height=1.05cm] (inp)
+  % Hàng trên: Kiến trúc ResNet 4 stage (xanh biển & cam xen kẽ)
+  \node[hust box, minimum width=1.45cm, minimum height=1.05cm] (inp)
     {Input\\{\scriptsize\normalfont $64\times 64\times 3$}};
-  \node[hust box, right=of inp, minimum width=1.65cm, minimum height=1.05cm] (stem)
+  \node[control box, right=of inp, minimum width=1.65cm, minimum height=1.05cm] (stem)
     {Stem\\{\scriptsize\normalfont Conv $3\times 3$, s1}\\{\scriptsize\normalfont BN + ReLU}};
   \node[hust box, right=of stem, minimum width=2.05cm, minimum height=1.05cm] (s1)
     {Stage 1\\{\scriptsize\normalfont $64\times 64$, s1}\\{\scriptsize\normalfont $b_1\times\text{Blk}(c_1, k_1)$}};
-  \node[hust box, right=of s1, minimum width=2.05cm, minimum height=1.05cm] (s2)
+  \node[control box, right=of s1, minimum width=2.05cm, minimum height=1.05cm] (s2)
     {Stage 2\\{\scriptsize\normalfont $32\times 32$, s2}\\{\scriptsize\normalfont $b_2\times\text{Blk}(c_2, k_2)$}};
   \node[hust box, right=of s2, minimum width=2.05cm, minimum height=1.05cm] (s3)
     {Stage 3\\{\scriptsize\normalfont $16\times 16$, s2}\\{\scriptsize\normalfont $b_3\times\text{Blk}(c_3, k_3)$}};
-  \node[hust box, right=of s3, minimum width=2.05cm, minimum height=1.05cm] (s4)
+  \node[control box, right=of s3, minimum width=2.05cm, minimum height=1.05cm] (s4)
     {Stage 4\\{\scriptsize\normalfont $8\times 8$, s2}\\{\scriptsize\normalfont $b_4\times\text{Blk}(c_4, k_4)$}};
-  \node[result box, right=of s4, minimum width=1.85cm, minimum height=1.05cm] (cls)
+  \node[hust box, right=of s4, minimum width=1.85cm, minimum height=1.05cm] (cls)
     {Classifier\\{\scriptsize\normalfont GAP $\to$ Drop($d$)}\\{\scriptsize\normalfont FC (7 lớp)}};
 
   \draw[flow arrow] (inp) -- (stem);
@@ -23,7 +23,7 @@
   \draw[flow arrow] (s3) -- (s4);
   \draw[flow arrow] (s4) -- (cls);
 
-  % Hàng dưới: Nhiễm sắc thể 13 gene
+  % Hàng dưới: Nhiễm sắc thể 13 gene (xanh biển & cam xen kẽ)
   \node[font=\footnotesize\bfseries, text=PrimaryNavy, anchor=west] (chlabel)
     at ($(inp.south west) + (0,-0.88)$) {Nhiễm sắc thể 13 gene:};
 
@@ -32,27 +32,27 @@
     \node[gene cell, fill=NavyTint, draw=PrimaryNavy, anchor=west] (b\i)
       at ($(chlabel.east) + (0.25 + \idx*0.68, 0)$) {$b_\i$};
   }
-  % 4 gene Kênh (TealTint)
+  % 4 gene Kênh (AmberTint)
   \foreach \i [count=\idx from 0] in {1,2,3,4} {
-    \node[gene cell, fill=TealTint, draw=AccentTeal, anchor=west] (c\i)
+    \node[gene cell, fill=AmberTint, draw=AccentAmber, anchor=west] (c\i)
       at ($(b4.east) + (0.22 + \idx*0.68, 0)$) {$c_\i$};
   }
-  % 4 gene Kernel (AmberTint)
+  % 4 gene Kernel (NavyTint)
   \foreach \i [count=\idx from 0] in {1,2,3,4} {
-    \node[gene cell, fill=AmberTint, draw=AccentAmber, anchor=west] (k\i)
+    \node[gene cell, fill=NavyTint, draw=PrimaryNavy, anchor=west] (k\i)
       at ($(c4.east) + (0.22 + \idx*0.68, 0)$) {$k_\i$};
   }
-  % 1 gene Dropout (CrimsonTint)
-  \node[gene cell, fill=CrimsonTint, draw=AccentCrimson, anchor=west] (drp)
+  % 1 gene Dropout (AmberTint)
+  \node[gene cell, fill=AmberTint, draw=AccentAmber, anchor=west] (drp)
     at ($(k4.east) + (0.22, 0)$) {$d$};
 
   % Nhãn nhóm dưới từng đoạn gene
   \node[font=\scriptsize, text=PrimaryNavy, anchor=north] at ($(b2.south)!0.5!(b3.south) + (0,-0.08)$)
     {Số BasicBlock $\in\{1,2,3\}$};
-  \node[font=\scriptsize, text=AccentTeal, anchor=north] at ($(c2.south)!0.5!(c3.south) + (0,-0.08)$)
+  \node[font=\scriptsize, text=AccentAmber, anchor=north] at ($(c2.south)!0.5!(c3.south) + (0,-0.08)$)
     {Số kênh $c_i$ theo stage};
-  \node[font=\scriptsize, text=AccentAmber, anchor=north] at ($(k2.south)!0.5!(k3.south) + (0,-0.08)$)
+  \node[font=\scriptsize, text=PrimaryNavy, anchor=north] at ($(k2.south)!0.5!(k3.south) + (0,-0.08)$)
     {Kernel $\in\{3\times 3,\,5\times 5\}$};
-  \node[font=\scriptsize, text=AccentCrimson, anchor=north] at ($(drp.south) + (0,-0.08)$)
+  \node[font=\scriptsize, text=AccentAmber, anchor=north] at ($(drp.south) + (0,-0.08)$)
     {Dropout};
 \end{tikzpicture}

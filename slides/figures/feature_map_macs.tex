@@ -1,9 +1,9 @@
 % Sơ đồ vector TikZ: Minh họa vì sao cùng tham số nhưng MACs chênh lệch 64x giữa Stage 1 và Stage 4
 \begin{tikzpicture}
   % Khối trái: Feature map 64x64 (Stage 1)
-  \draw[rounded corners=4pt, draw=AccentCrimson, fill=CrimsonTint!55, line width=0.9pt]
+  \draw[rounded corners=4pt, draw=AccentAmber, fill=AmberTint!70, line width=0.9pt]
     (0,0) rectangle (4.6, 3.05);
-  \node[font=\small\bfseries, text=AccentCrimson] at (2.3, 2.72) {Stage 1: Feature map $64\times 64$};
+  \node[font=\small\bfseries, text=AccentAmber] at (2.3, 2.72) {Stage 1: Feature map $64\times 64$};
 
   % Lưới 8x8 minh họa độ phân giải lớn
   \begin{scope}[shift={(1.42, 0.86)}, scale=0.22]
@@ -11,9 +11,9 @@
       \foreach \y in {0,...,7} {
         \pgfmathtruncatemacro{\diag}{mod(\x+\y,3)==0 ? 1 : 0}
         \ifnum\diag=1
-          \fill[AccentCrimson!75] (\x,\y) rectangle ++(0.92,0.92);
+          \fill[AccentAmber!75] (\x,\y) rectangle ++(0.92,0.92);
         \else
-          \fill[AccentCrimson!25] (\x,\y) rectangle ++(0.92,0.92);
+          \fill[AccentAmber!25] (\x,\y) rectangle ++(0.92,0.92);
         \fi
       }
     }
