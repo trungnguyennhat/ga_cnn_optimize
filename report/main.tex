@@ -417,47 +417,40 @@ Thực nghiệm được thiết kế theo ba bước trên DermaMNIST $64\times
 \subsection{Mô phỏng suy luận trên thiết bị biên}
 \label{subsec:edge-simulation}
 
-Do số tham số và MACs chỉ là các đại lượng ước lượng độc lập với phần cứng, nghiên cứu xây dựng quy trình kiểm chứng suy luận mức chu kỳ trên bộ mô phỏng vi kiến trúc gem5 v25.0.0.0~\cite{lowepower2020gem5} nhằm đo độ trễ thực thi, hiệu suất đường ống CPU và lưu lượng bộ nhớ trên nền tảng phần cứng biên.
+Do số tham số và MACs chỉ là các đại lượng ước lượng độc lập với thiết bị, nghiên cứu bổ sung bước mô phỏng suy luận nhằm đánh giá trực tiếp độ trễ và hành vi thực thi của các kiến trúc tìm được trong điều kiện gần với phần cứng biên.
 
-\textbf{Cấu hình phần cứng mục tiêu:} Hệ thống mô phỏng chạy trên Ubuntu 24.04 qua WSL2 ở chế độ ARM AArch64 Syscall Emulation (SE) cấu hình tham chiếu Raspberry Pi 5:
-\begin{itemize}
-    \item \textbf{CPU:} 1 nhân thực thi ngoài thứ tự \texttt{O3CPU} xung nhịp $2{,}4\text{ GHz}$ (quy trình được kiểm tra sơ bộ bằng chế độ \texttt{atomic} trên mô hình có ít MACs nhất trước khi chạy phép đo chính thức trên \texttt{O3}).
-    \item \textbf{Hệ thống bộ nhớ đệm:} L1I $64\text{ KiB}$, L1D $64\text{ KiB}$, L2 riêng $512\text{ KiB}$ (so với Raspberry Pi 5 thực tế dùng Cortex-A76, LPDDR4X-4267 và có thêm L3 dùng chung $2\text{ MiB}$).
-    \item \textbf{Bộ nhớ chính:} $4\text{ GiB}$ DDR4-2400 một kênh.
-\end{itemize}
+\textbf{Công cụ và phương thức mô phỏng:} Nghiên cứu sử dụng bộ mô phỏng hệ thống \texttt{gem5} (phiên bản v25.0.0.0)~\cite{lowepower2020gem5} chạy ở chế độ giả lập lời gọi hệ thống (\textit{Syscall Emulation -- SE}) cho kiến trúc ARM 64-bit (AArch64). Chế độ SE cho phép thực thi trực tiếp chương trình suy luận trên mô hình bộ xử lý và bộ nhớ giả lập mà không cần khởi chạy toàn bộ hệ điều hành, giúp phép đo tập trung vào quá trình suy luận và bảo đảm tính lặp lại. Đối tượng mô phỏng gồm 6 kiến trúc đại diện không bị trội 3 chiều trên mặt Pareto hợp nhất của 4 phương pháp (1 Random, 1 NSGA-II, 3 MOEA/D và 1 SPEA2) thỏa mãn $\text{Test AUC} \ge 0{,}935$. Các mô hình được chuyển từ PyTorch sang thư viện suy luận nhúng \texttt{ncnn} (độ chính xác FP32, chạy đơn luồng) và được đối chiếu 7 giá trị logit đầu ra với PyTorch trước khi đo nhằm bảo đảm tính tương đương số học.
 
-\textbf{Quy trình biên dịch và đo đạc:}
-\begin{enumerate}
-    \item \textbf{Xuất mô hình:} Chọn 6 kiến trúc không bị trội 3 chiều từ mặt Pareto của 4 phương pháp (1 Random, 1 NSGA-II, 3 MOEA/D và 1 SPEA2) theo tiêu chí $\text{Test AUC} \ge 0{,}935$ và để tự do tham số/MACs nhằm kiểm chứng các chế độ tải đa dạng; các checkpoint PyTorch được chuyển sang định dạng tối ưu của thư viện suy luận nhúng ncnn (phiên bản 20250503).
-    \item \textbf{Biên dịch chéo và xác thực số học:} Chương trình suy luận C++ tại tệp \nolinkurl{tools/gem5/inference.cpp} được biên dịch chéo cho kiến trúc Armv8-A, liên kết tĩnh với \texttt{ncnn}, chạy độ chính xác FP32 trên 1 luồng CPU. Trước khi ghi nhận số đo, chương trình đối chiếu trực tiếp 7 giá trị logit đầu ra của \texttt{ncnn} với PyTorch trên cùng ảnh test chỉ số 0 ($64\times 64$ RGB đã chuẩn hóa) để bảo đảm tính tương đương số học.
-    \item \textbf{Đo đạc chính xác vùng suy luận (ROI):} Sử dụng các lệnh đặc biệt \texttt{m5ops} (\texttt{m5\_reset\_stats} và \texttt{m5\_dump\_stats}) bao quanh duy nhất một lệnh gọi \nolinkurl{ncnn::Extractor::extract} sau khi trọng số và ảnh đã nạp sẵn vào RAM. Độ trễ suy luận được tính bằng $1000 \times \text{simTicks} / \text{simFreq}$ (ms), kèm theo các bộ đếm phần cứng: số lệnh kiến trúc, số chu kỳ CPU, IPC/CPI, lượng dữ liệu đọc/ghi DRAM (MiB), băng thông DRAM (MiB/s) và tỷ lệ sử dụng bus DRAM (\%).
-\end{enumerate}
+\textbf{Cấu hình mô phỏng và thiết bị đối chiếu:} Hệ thống mô phỏng trên \texttt{gem5} được cấu hình dựa trên tham chiếu máy tính nhúng Raspberry Pi 5 -- một nền tảng biên phổ biến dùng kiến trúc ARM 64-bit. Để đơn giản hóa môi trường giả lập và thu được ước lượng độ trễ mang tính bảo thủ (cận trên), cấu hình mô phỏng chỉ dùng 1 nhân CPU, bỏ qua bộ nhớ đệm dùng chung cấp 3 (L3) và sử dụng cấu hình RAM có băng thông thấp hơn thiết bị thực tế. Bảng~\ref{tab:edge-sim-spec} đối chiếu trực tiếp thông số giữa cấu hình mô phỏng và thiết bị tham chiếu.
 
-Hình~\ref{fig:gem5-pipeline} tóm tắt luồng chuyển đổi mô hình và đo đạc vi kiến trúc mức chu kỳ trên gem5.
-
-\begin{figure}[H]
+\begin{table}[H]
     \centering
-    \resizebox{\textwidth}{!}{%
-    \begin{tikzpicture}[
-        node distance=0.42cm,
-        step/.style={rectangle, rounded corners=4pt, draw=#1!75!black, fill=#1!10, thick, minimum height=1.35cm, text width=2.45cm, align=center, font=\footnotesize},
-        arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
-    ]
-        \node[step=blue] (p1) {\textbf{1. Checkpoint}\\6 kiến trúc Pareto\\(PyTorch FP32)};
-        \node[step=cyan, right=of p1] (p2) {\textbf{2. Xuất ncnn}\\Chuyển đổi sang\\\texttt{.param} / \texttt{.bin}};
-        \node[step=orange, right=of p2] (p3) {\textbf{3. Biên dịch chéo}\\C++ Armv8-A tĩnh\\+ đối chiếu 7 logit};
-        \node[step=teal, right=of p3] (p4) {\textbf{4. Mô phỏng gem5}\\ARM O3 ($2{,}4\text{ GHz}$)\\L1/L2 + DDR4-2400};
-        \node[step=green!65!black, right=of p4] (p5) {\textbf{5. Thống kê ROI}\\\texttt{m5ops} $\rightarrow$ Trễ (ms),\\IPC, DRAM, Bus (\%)};
-
-        \draw[arr] (p1) -- (p2);
-        \draw[arr] (p2) -- (p3);
-        \draw[arr] (p3) -- (p4);
-        \draw[arr] (p4) -- (p5);
-    \end{tikzpicture}%
+    \caption{Đối chiếu cấu hình mô phỏng trên gem5 (chế độ SE) với thiết bị tham chiếu Raspberry Pi 5}
+    \label{tab:edge-sim-spec}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabularx}{\textwidth}{
+        >{\raggedright\arraybackslash}p{0.23\textwidth}
+        >{\raggedright\arraybackslash}X
+        >{\raggedright\arraybackslash}X
     }
-    \caption{Quy trình kiểm chứng suy luận mức chu kỳ từ mô hình PyTorch đến bộ mô phỏng vi kiến trúc gem5 ARM O3 (tham chiếu Raspberry Pi 5).}
-    \label{fig:gem5-pipeline}
-\end{figure}
+        \toprule
+        \textbf{Thông số} & \textbf{Cấu hình mô phỏng (gem5 SE)} & \textbf{Thiết bị đối chiếu (Raspberry Pi 5)} \\
+        \midrule
+        Kiến trúc \& CPU & 1 nhân ARM 64-bit (mô hình O3), xung nhịp $2{,}4\text{ GHz}$ & 4 nhân ARM Cortex-A76, xung nhịp $2{,}4\text{ GHz}$ \\
+        Bộ nhớ đệm (Cache) & L1 $64\text{ KiB}$ (lệnh/dữ liệu), L2 $512\text{ KiB}$ (không có L3) & L1 $64\text{ KiB}$, L2 $512\text{ KiB}$/nhân, L3 dùng chung $2\text{ MiB}$ \\
+        Bộ nhớ chính (RAM) & $4\text{ GiB}$ DDR4-2400 & $4\text{--}8\text{ GiB}$ LPDDR4X-4267 \\
+        Chế độ thực thi & Đơn luồng CPU, độ chính xác FP32 & Hỗ trợ đa luồng và lượng tử hóa (FP16/INT8) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\textbf{Các chỉ số đo đạc:} Phép đo chỉ được ghi nhận trong đúng bước suy luận một ảnh đầu vào $64\times 64$ sau khi mô hình và dữ liệu đã được nạp sẵn vào bộ nhớ (loại trừ thời gian khởi tạo), tập trung vào ba nhóm chỉ số sau:
+\begin{itemize}
+    \item \textbf{Độ trễ suy luận (ms):} Thời gian hoàn thành suy luận cho một ảnh, dùng để đánh giá tốc độ xử lý (FPS) và đối chiếu mức độ tương quan với MACs.
+    \item \textbf{Hiệu quả thực thi trên CPU:} Tổng số lệnh thực thi, số chu kỳ CPU và số lệnh trung bình trên mỗi chu kỳ (IPC -- \textit{Instructions Per Cycle}), phản ánh mức độ tận dụng năng lực tính toán của bộ xử lý.
+    \item \textbf{Mức độ sử dụng bộ nhớ (DRAM):} Lượng dữ liệu đọc/ghi với bộ nhớ chính (MiB) và tỷ lệ sử dụng đường truyền bộ nhớ (Bus, \%), giúp nhận diện các kiến trúc bị giới hạn bởi băng thông bộ nhớ thay vì khối lượng tính toán.
+\end{itemize}
 
 \subsection{Các chỉ số đánh giá}
 \label{subsec:metrics}

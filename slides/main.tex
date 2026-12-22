@@ -113,17 +113,24 @@
 % Slide 5: Phát biểu bài toán NAS 3 mục tiêu & Vai trò của MACs
 \begin{frame}{Phát biểu bài toán NAS 3 mục tiêu (AUC, Params, MACs)}
   \centering
-  \resizebox{0.70\textwidth}{!}{\input{figures/feature_map_macs}}
+  \resizebox{0.52\textwidth}{!}{\input{figures/feature_map_macs}}
 
-  \vspace{0.2em}
+  \vspace{-0.15em}
   {\small
   \[\min_{a \in \mathcal{A}}\ F(a) = \Bigl(\, 1 - \mathrm{AUC}_{\mathrm{val}}(a),\ \ \mathrm{Params}(a),\ \ \mathrm{MACs}(a) \,\Bigr)\]}
 
+  \vspace{-0.35em}
   \raggedright
   \footnotesize
-  \begin{itemize}\setlength{\itemsep}{2.5pt}
-    \item \navyb{Vì sao cần cả Params và MACs?} \textbf{Params} kiểm soát bộ nhớ trọng số, còn \textbf{MACs} (tổng phép nhân--cộng của \texttt{Conv2d} và \texttt{Linear} cho 1 ảnh $1\times 3\times 64\times 64$) phạt trực tiếp kernel lớn / nhiều kênh ở các stage đầu có \textit{feature map} lớn.
-    \item \navyb{Giao thức đánh giá chặt chẽ:} Ngân sách chung $B=60$ kiến trúc duy nhất, proxy 20 epoch (Adam $\text{lr}=10^{-3}$, batch 64, \texttt{seed 42}); sau đó retrain \textbf{toàn bộ mặt Pareto} đủ 60 epoch trước khi đo trên $D_{\text{test}}$.
+  \begin{itemize}\setlength{\itemsep}{2pt}
+    \item \navyb{Biến quyết định ($a \in \mathcal{A}$):} Một cấu hình kiến trúc ResNet rời rạc cho bài toán phân loại 7 lớp ảnh $64\times 64\times 3$.
+    \item \navyb{Ba hàm mục tiêu xung đột:}
+      \begin{itemize}\footnotesize\setlength{\itemsep}{1pt}
+        \item $1 - \mathrm{AUC}_{\mathrm{val}}(a)$: sai số phân loại (Macro ROC AUC OvR trên tập $D_{\mathrm{val}}$);
+        \item $\mathrm{Params}(a)$: tổng số tham số huấn luyện được (đại diện bộ nhớ mô hình);
+        \item $\mathrm{MACs}(a)$: tổng phép nhân--cộng của \texttt{Conv2d} và \texttt{Linear} cho 1 ảnh $1\times 3\times 64\times 64$ (chi phí tính toán theo kích thước \textit{feature map}).
+      \end{itemize}
+    \item \navyb{Nghiệm mục tiêu:} Xấp xỉ \textbf{mặt Pareto 3 chiều} gồm các kiến trúc \textit{không bị trội} để đáp ứng nhiều mức ràng buộc phần cứng, thay vì một mô hình đơn lẻ.
   \end{itemize}
 \end{frame}
 
@@ -155,41 +162,56 @@
       \begin{itemize}\setlength{\itemsep}{2.5pt}
         \item \navyb{Không gian:} $3^4\!\times\!3^4\!\times\!2^4\!\times\!5 = \mathbf{524.880}$ cấu hình ($308\text{K}$–$48{,}1\text{M}$ params).
         \item \navyb{ResNet-18 Baseline:} $b=[2,2,2,2]$, $c=[64,128,256,512]$, $k=[3,3,3,3]$, $d=0$ (\textbf{11,17M} params; \textbf{2,22B} MACs).
-        \item \navyb{Khử trùng lặp:} Chuỗi JSON + băm SHA-256 bảo đảm ngân sách $B$ không lặp.
       \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
-% Slide 8: Giao thức chung, Toán tử di truyền & Đối chứng Random Search
-\begin{frame}{Giao thức đánh giá chung, toán tử di truyền và Random Search}
+% Slide 6: Giao thức đánh giá chung & Toán tử di truyền
+\begin{frame}{Giao thức đánh giá chung và toán tử di truyền}
   \centering
   \resizebox{0.96\textwidth}{!}{\input{figures/nas_common_protocol}}
 
   \vspace{0.55em}
   \begin{columns}[T, totalwidth=\textwidth]
-    \begin{column}{0.51\textwidth}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Giao thức huấn luyện \& đánh giá chung}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item \navyb{Ngân sách \& tái lập:} Cố định $B=60$ kiến trúc duy nhất, \texttt{seed = 42}, bộ tối ưu Adam ($\text{lr}=10^{-3}$), Cross-Entropy không trọng số, batch size $64$.
+          \item \navyb{Pha tìm kiếm (Proxy 20 ep):} Huấn luyện mỗi ứng viên 20 epoch với \texttt{StepLR(15, 0.1)} để đo nhanh $(\mathrm{AUC}_{\mathrm{val}},\ \mathrm{Params},\ \mathrm{MACs})$.
+          \item \navyb{Pha kiểm chứng (Retrain 60 ep):} Huấn luyện lại \textbf{toàn bộ mặt Pareto} đủ 60 epoch với \texttt{StepLR(20, 0.1)}, chọn checkpoint đạt Val AUC cao nhất đo trên $D_{\text{test}}$.
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
       \begin{block}{Toán tử biến dị chung (3 thuật toán tiến hóa)}
         \footnotesize
         \begin{itemize}\setlength{\itemsep}{2.5pt}
           \item \navyb{Lai ghép đồng nhất ($p_c = 0{,}8$):} Từng vị trí trong 13 gene chọn độc lập xác suất 50\% từ cha hoặc mẹ.
           \item \navyb{Đột biến rời rạc ($p_m = 0{,}15$/gene):} Thay thế đều bằng một giá trị hợp lệ khác giá trị hiện tại.
-          \item \navyb{Khử trùng lặp SHA-256:} Chuẩn hóa JSON + cache bảo đảm 60 lượt đều là kiến trúc khác nhau.
-        \end{itemize}
-      \end{block}
-    \end{column}
-
-    \begin{column}{0.46\textwidth}
-      \begin{block}{Phương pháp 1 — Random Search (Đối chứng)}
-        \footnotesize
-        \begin{itemize}\setlength{\itemsep}{2.5pt}
-          \item Lấy mẫu \textbf{độc lập, phân bố đều} từng gene trên không gian 13 gene với cùng ngân sách $B=60$ và \texttt{seed = 42}.
-          \item Lọc không trội 3 chiều trên toàn bộ 60 điểm đã đánh giá.
-          \item \navyb{Vai trò:} Kiểm định liệu mặt Pareto cải thiện nhờ \textbf{chọn lọc tiến hóa} hay chỉ do thử nhiều cấu hình.
+          \item \navyb{Khử trùng lặp SHA-256:} Chuẩn hóa chuỗi JSON + bộ nhớ đệm bảo đảm cả 60 lượt đánh giá đều là kiến trúc khác nhau.
         \end{itemize}
       \end{block}
     \end{column}
   \end{columns}
+\end{frame}
+
+% Slide 7: Phương pháp 1 — Random Search (Đối chứng)
+\begin{frame}{Phương pháp 1 — Thuật toán Random Search (Đối chứng)}
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/random_search_flow}}
+
+  \vspace{0.5em}
+  \raggedright
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \navyb{Vai trò đối chứng (Baseline tìm kiếm):} Kiểm định liệu chất lượng mặt Pareto được cải thiện nhờ \textbf{cơ chế chọn lọc tiến hóa} hay chỉ đơn thuần do thử nhiều cấu hình trong không gian tìm kiếm.
+    \item \navyb{Cơ chế lấy mẫu độc lập:} Mỗi lượt chọn ngẫu nhiên độc lập, \textbf{phân bố đều} từng gene trên miền giá trị hợp lệ của không gian 13 gene ($|\mathcal{A}|=524.880$), không sử dụng phản hồi từ các kiến trúc trước đó.
+    \item \navyb{Điều kiện so sánh công bằng:} Sử dụng cùng ngân sách $B=60$ kiến trúc duy nhất (khử trùng lặp SHA-256), cùng \texttt{seed = 42}, cùng giao thức proxy 20 epoch và retrain 60 epoch như NSGA-II, MOEA/D và SPEA2.
+    \item \navyb{Đặc trưng hành vi:} Phủ đều toàn không gian và tránh mắc kẹt sớm ở cực tiểu cục bộ, nhưng không tập trung ngân sách vào vùng kiến trúc nhẹ MACs và giàu hiệu năng.
+  \end{itemize}
 \end{frame}
 
 % Slide 9: Phương pháp 2 — NSGA-II

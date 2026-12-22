@@ -1,0 +1,21 @@
+% Sơ đồ vector TikZ: Quy trình tìm kiếm ngẫu nhiên đối chứng (Random Search)
+\begin{tikzpicture}[node distance=0.38cm]
+  \node[hust box, minimum width=2.20cm, minimum height=1.15cm] (sample)
+    {Lấy mẫu đều\\{\scriptsize\normalfont Độc lập từng gene}\\{\scriptsize\normalfont trên 13 gene rời rạc}};
+  \node[control box, right=of sample, minimum width=2.20cm, minimum height=1.15cm] (hash)
+    {Khử trùng lặp\\{\scriptsize\normalfont Chuẩn hóa JSON}\\{\scriptsize\normalfont + băm SHA-256}};
+  \node[hust box, right=of hash, minimum width=2.30cm, minimum height=1.15cm] (proxy)
+    {Proxy Training\\{\scriptsize\normalfont 20 epoch · Adam}\\{\scriptsize\normalfont StepLR(15), seed 42}};
+  \node[control box, right=of proxy, minimum width=2.30cm, minimum height=1.15cm] (archive)
+    {Lưu kho 60 điểm\\{\scriptsize\normalfont Đo 3 mục tiêu:}\\{\scriptsize\normalfont AUC, Params, MACs}};
+  \node[hust box, right=of archive, minimum width=2.25cm, minimum height=1.15cm] (pareto)
+    {Lọc Pareto 3D\\{\scriptsize\normalfont Sắp xếp không trội}\\{\scriptsize\normalfont toàn bộ 60 điểm}};
+
+  \draw[flow arrow] (sample) -- (hash);
+  \draw[flow arrow] (hash) -- (proxy);
+  \draw[flow arrow] (proxy) -- (archive);
+  \draw[flow arrow] (archive) -- (pareto);
+
+  % Vòng lặp độc lập đủ 60 kiến trúc duy nhất
+  \draw[dashed arrow] (archive.south) -- ++(0,-0.46) -| node[pos=0.25, below, font=\scriptsize, text=TextMuted] {Lặp độc lập cho tới đủ ngân sách $B = 60$ kiến trúc duy nhất (không dùng chọn lọc hay biến dị)} (sample.south);
+\end{tikzpicture}

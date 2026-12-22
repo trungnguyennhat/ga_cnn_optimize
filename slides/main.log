@@ -1,8 +1,7 @@
-This is LuaHBTeX, Version 1.24.0 (MiKTeX 25.12) (format=lualatex 2026.12.19)  21 DEC 2026 21:16
+This is LuaHBTeX, Version 1.24.0 (MiKTeX 25.12) (format=lualatex 2026.12.19)  23 DEC 2026 01:51
  restricted system commands enabled.
- file:line:error style messages enabled.
-**main.tex
-(./main.tex
+**D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.tex
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.tex
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
 Lua module: luaotfload 2024-12-03 v3.29 Lua based OpenType font support
@@ -790,10 +789,10 @@ default.sty
 )
 (C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/tex/latex/beamer/beameroutertheme
 default.sty))) (../preamble.tex
-(D:/Downloads/slide-ga/slides/../source/beamerthemeHUST.sty
+(D:/Downloads/slide-ga/source/beamerthemeHUST.sty
 Package: beamerthemeHUST 2026/10/26 HUST Beamer theme
 
-(D:/Downloads/slide-ga/slides/../source/hust-core.sty
+(D:/Downloads/slide-ga/source/hust-core.sty
 Package: hust-core 2026/10/26 HUST Beamer theme: options, colours, geometry
 
 (C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/tex/latex/fontspec/fontspec.sty
@@ -983,10 +982,10 @@ lig;"
 \hust@wm@vnbox=\box96
 \hust@wm@enbox=\box97
 )
-(D:/Downloads/slide-ga/slides/../source/beamerinnerthemeHUST.sty
+(D:/Downloads/slide-ga/source/beamerinnerthemeHUST.sty
 Package: beamerinnerthemeHUST 2026/10/26 HUST Beamer inner theme
 )
-(D:/Downloads/slide-ga/slides/../source/beamerouterthemeHUST.sty
+(D:/Downloads/slide-ga/source/beamerouterthemeHUST.sty
 Package: beamerouterthemeHUST 2026/10/26 HUST Beamer outer theme
 \hust@sec@w=\dimen324
 \hust@bar@w=\dimen325
@@ -1050,10 +1049,10 @@ Package: beamerouterthemeHUST 2026/10/26 HUST Beamer outer theme
 \hust@cite@onecol@w=\dimen350
 \hust@cite@twocol@w=\dimen351
 )
-(D:/Downloads/slide-ga/slides/../source/beamercolorthemeHUST.sty
+(D:/Downloads/slide-ga/source/beamercolorthemeHUST.sty
 Package: beamercolorthemeHUST 2026/10/26 HUST Beamer color theme
 )
-(D:/Downloads/slide-ga/slides/../source/beamerfontthemeHUST.sty
+(D:/Downloads/slide-ga/source/beamerfontthemeHUST.sty
 Package: beamerfontthemeHUST 2026/10/26 HUST Beamer font theme
 
 Package fontspec Info: 
@@ -1757,7 +1756,7 @@ Package fontspec Info:
 )
 Package translations Info: No language package found. I am going to use `englis
 h' as default language. on input line 31.
- (./main.aux)
+ (D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.aux)
 \openout1 = main.aux
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 31.
@@ -1842,7 +1841,8 @@ fg
 File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 ))
 Package hyperref Info: Link coloring OFF on input line 31.
- (./main.out) (./main.out)
+ (D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.out)
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.out)
 \@outlinefile=\write5
 
 \openout5 = main.out
@@ -1993,27 +1993,28 @@ or `english'. on input line 31.
 Package pgfplots notification 'compat/show suggested version=true': document ha
 s been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 
-(./main.nav)
-<../assets/footer-mark.png, id=32, 50.3481pt x 75.6426pt>
-File: ../assets/footer-mark.png Graphic file (type png)
-<use ../assets/footer-mark.png>
-Package luatex.def Info: ../assets/footer-mark.png  used on input line 31.
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.nav)
+<footer-mark.png, id=32, 50.3481pt x 75.6426pt>
+File: footer-mark.png Graphic file (type png)
+<use footer-mark.png>
+Package luatex.def Info: footer-mark.png  used on input line 31.
 (luatex.def)             Requested size: 11.87846pt x 17.84526pt.
-<../assets/hust-shield.png, id=34, 115.1502pt x 172.4844pt>
-File: ../assets/hust-shield.png Graphic file (type png)
-<use ../assets/hust-shield.png>
-Package luatex.def Info: ../assets/hust-shield.png  used on input line 40.
+<hust-shield.png, id=34, 115.1502pt x 172.4844pt>
+File: hust-shield.png Graphic file (type png)
+<use hust-shield.png>
+Package luatex.def Info: hust-shield.png  used on input line 40.
 (luatex.def)             Requested size: 18.99193pt x 28.4497pt.
-<../assets/bg-cover-blue-169.png, id=36, 1927.2pt x 1084.05pt>
-File: ../assets/bg-cover-blue-169.png Graphic file (type png)
-<use ../assets/bg-cover-blue-169.png>
-Package luatex.def Info: ../assets/bg-cover-blue-169.png  used on input line 40
-.
+<bg-cover-blue-169.png, id=36, 1927.2pt x 1084.05pt>
+File: bg-cover-blue-169.png Graphic file (type png)
+<use bg-cover-blue-169.png>
+Package luatex.def Info: bg-cover-blue-169.png  used on input line 40.
 (luatex.def)             Requested size: 455.2446pt x 256.07509pt.
  [1
 
-{C:/Users/ADMIN/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}<../assets/hust
--shield.png><../assets/bg-cover-blue-169.png>] (./main.toc
+{C:/Users/ADMIN/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}<D:/Downloads/s
+lide-ga/assets/hust-shield.png><D:/Downloads/slide-ga/assets/bg-cover-blue-169.p
+ng>]
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.toc
 LaTeX Font Info:    Trying to load font information for U+msa on input line 1.
 
 (C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/tex/latex/amsfonts/umsa.fd
@@ -2024,125 +2025,140 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 1.
 (C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ))
-(./main.toc) [2
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.toc) [2
 
-<../assets/footer-mark.png>]
-<../assets/bg-panel-blue-169.png, id=68, 1927.2pt x 1084.05pt>
-File: ../assets/bg-panel-blue-169.png Graphic file (type png)
-<use ../assets/bg-panel-blue-169.png>
-Package luatex.def Info: ../assets/bg-panel-blue-169.png  used on input line 52
-.
+<D:/Downloads/slide-ga/assets/footer-mark.png>]
+<bg-panel-blue-169.png, id=68, 1927.2pt x 1084.05pt>
+File: bg-panel-blue-169.png Graphic file (type png)
+<use bg-panel-blue-169.png>
+Package luatex.def Info: bg-panel-blue-169.png  used on input line 52.
 (luatex.def)             Requested size: 455.2446pt x 256.07509pt.
- (./main.toc) [3
 
-<../assets/bg-panel-blue-169.png>]
-<figures/fig_dermamnist.png, id=77, 2138.74031pt x 962.09438pt>
-File: figures/fig_dermamnist.png Graphic file (type png)
-<use figures/fig_dermamnist.png>
-Package luatex.def Info: figures/fig_dermamnist.png  used on input line 67.
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.toc) [3
+
+<D:/Downloads/slide-ga/assets/bg-panel-blue-169.png>]
+<fig_dermamnist.png, id=77, 2138.74031pt x 962.09438pt>
+File: fig_dermamnist.png Graphic file (type png)
+<use fig_dermamnist.png>
+Package luatex.def Info: fig_dermamnist.png  used on input line 67.
 (luatex.def)             Requested size: 207.84917pt x 93.4992pt.
  [4
 
-<./figures/fig_dermamnist.png>] [5
-
-] (./main.toc) [6
-
-]
-(./figures/feature_map_macs.tex) [7
-
-] (./figures/resnet_chromosome.tex) [8
+<D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/fig_dermamnist.png>] [
+5
 
 ]
-(./figures/nas_common_protocol.tex) [9
-
-] (./figures/nsga2_flow.tex) [10
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.toc) [6
 
 ]
-(./figures/moead_mechanism.tex) [11
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/feature_map_macs.tex)
+Overfull \vbox (7.57617pt too high) detected at line 135
+ []
 
-] [12
+[7
+
+]
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/resnet_chromosome.tex) [8
+
+]
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/nas_common_protocol.te
+x) [9
+
+]
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/random_search_flow.tex
+) [10
+
+] (D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/nsga2_flow.tex) [11
+
+]
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/moead_mechanism.tex)
+[12
 
 ] [13
 
 ] [14
 
+] [15
+
 ]
-<figures/fig_coverage_kernel.png, id=158, 2439.1125pt x 958.3303pt>
-File: figures/fig_coverage_kernel.png Graphic file (type png)
-<use figures/fig_coverage_kernel.png>
-Package luatex.def Info: figures/fig_coverage_kernel.png  used on input line 33
-9.
+<fig_coverage_kernel.png, id=161, 2439.1125pt x 958.3303pt>
+File: fig_coverage_kernel.png Graphic file (type png)
+<use fig_coverage_kernel.png>
+Package luatex.def Info: fig_coverage_kernel.png  used on input line 361.
 (luatex.def)             Requested size: 266.29344pt x 104.62701pt.
- [15
+ [16
 
-<./figures/fig_coverage_kernel.png>] [16
+<D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/fig_coverage_kernel.png
+>] [17
 
 ]
-<figures/fig_pareto_test.png, id=169, 2297.58376pt x 1013.28563pt>
-File: figures/fig_pareto_test.png Graphic file (type png)
-<use figures/fig_pareto_test.png>
-Package luatex.def Info: figures/fig_pareto_test.png  used on input line 381.
+<fig_pareto_test.png, id=172, 2297.58376pt x 1013.28563pt>
+File: fig_pareto_test.png Graphic file (type png)
+<use fig_pareto_test.png>
+Package luatex.def Info: fig_pareto_test.png  used on input line 403.
 (luatex.def)             Requested size: 237.23924pt x 104.62779pt.
- [17
+ [18
 
-<./figures/fig_pareto_test.png>] (./main.toc) [18
+<D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/fig_pareto_test.png>]
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.toc) [19
+
+] [20
 
 ]
-[19
-
-]
-<figures/fig_hpo_tradeoff.png, id=187, 2232.08907pt x 926.71219pt>
-File: figures/fig_hpo_tradeoff.png Graphic file (type png)
-<use figures/fig_hpo_tradeoff.png>
-Package luatex.def Info: figures/fig_hpo_tradeoff.png  used on input line 446.
+<fig_hpo_tradeoff.png, id=190, 2232.08907pt x 926.71219pt>
+File: fig_hpo_tradeoff.png Graphic file (type png)
+<use fig_hpo_tradeoff.png>
+Package luatex.def Info: fig_hpo_tradeoff.png  used on input line 468.
 (luatex.def)             Requested size: 241.2732pt x 100.1711pt.
 LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <7> not available
-(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 446.
- [20
-
-<./figures/fig_hpo_tradeoff.png>]
-<figures/fig_activation.png, id=194, 2448.14626pt x 959.08313pt>
-File: figures/fig_activation.png Graphic file (type png)
-<use figures/fig_activation.png>
-Package luatex.def Info: figures/fig_activation.png  used on input line 461.
-(luatex.def)             Requested size: 255.69946pt x 100.17255pt.
+(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 468.
  [21
 
-<./figures/fig_activation.png>]
-(./main.toc) [22
+<D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/fig_hpo_tradeoff.png>]
+<fig_activation.png, id=198, 2448.14626pt x 959.08313pt>
+File: fig_activation.png Graphic file (type png)
+<use fig_activation.png>
+Package luatex.def Info: fig_activation.png  used on input line 483.
+(luatex.def)             Requested size: 255.69946pt x 100.17255pt.
 
-] (./figures/gem5_pipeline.tex) [23
+[22
 
-] [24
+<D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/fig_activation.png>] (D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.toc) [23
 
 ]
-<figures/fig_gem5_latency_fps.png, id=217, 1566.85374pt x 1329.96875pt>
-File: figures/fig_gem5_latency_fps.png Graphic file (type png)
-<use figures/fig_gem5_latency_fps.png>
-Package luatex.def Info: figures/fig_gem5_latency_fps.png  used on input line 5
-51.
-(luatex.def)             Requested size: 173.0956pt x 146.92612pt.
- [25
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/gem5_pipeline.tex)
+[24
 
-<./figures/fig_gem5_latency_fps.png>] (./main.toc) [26
+] [25
+
+]
+<fig_gem5_latency_fps.png, id=220, 1566.85374pt x 1329.96875pt>
+File: fig_gem5_latency_fps.png Graphic file (type png)
+<use fig_gem5_latency_fps.png>
+Package luatex.def Info: fig_gem5_latency_fps.png  used on input line 573.
+(luatex.def)             Requested size: 173.0956pt x 146.92612pt.
+ [26
+
+<D:/Downloads/code_D_disk/ga_cnn_optimize/slides/figures/fig_gem5_latency_fps.pn
+g>] (D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.toc)
+[27
 
 ]
 LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <8> not available
-(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 583.
- [27
+(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 605.
+ [28
 
-] [28
+] [29
 
 ]
-<../assets/bg-dark-blue-169.png, id=239, 1927.2pt x 1084.05pt>
-File: ../assets/bg-dark-blue-169.png Graphic file (type png)
-<use ../assets/bg-dark-blue-169.png>
-Package luatex.def Info: ../assets/bg-dark-blue-169.png  used on input line 605
-.
+<bg-dark-blue-169.png, id=242, 1927.2pt x 1084.05pt>
+File: bg-dark-blue-169.png Graphic file (type png)
+<use bg-dark-blue-169.png>
+Package luatex.def Info: bg-dark-blue-169.png  used on input line 627.
 (luatex.def)             Requested size: 455.2446pt x 256.07509pt.
- [29
+ [30
 
-<../assets/bg-dark-blue-169.png>]
+<D:/Downloads/slide-ga/assets/bg-dark-blue-169.png>]
 \tf@nav=\write6
 
 \openout6 = main.nav
@@ -2152,7 +2168,8 @@ Package luatex.def Info: ../assets/bg-dark-blue-169.png  used on input line 605
 \tf@snm=\write8
 
 \openout8 = main.snm
- (./main.aux)
+
+(D:/Downloads/code_D_disk/ga_cnn_optimize/slides/main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2022/08/05>
@@ -2162,16 +2179,17 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 )
 
 Here is how much of LuaTeX's memory you used:
- 51740 strings out of 476081
- 100000,1977958 words of node,token memory allocated
+ 51760 strings out of 476081
+ 156260,1977958 words of node,token memory allocated
  1758 words of node memory still in use:
    24 hlist, 6 vlist, 7 rule, 4 local_par, 51 glue, 6 kern, 14 penalty, 30 glyph
 , 66 attribute, 72 glue_spec, 66 attribute_list, 4 write, 2 pdf_action, 12 pdf_c
 olorstack nodes
-   avail lists: 2:7411,3:4277,4:970,5:426,6:53,7:4884,8:85,9:1406,10:29,11:96
- 72705 multiletter control sequences out of 65536+600000
- 132 fonts using 45198023 bytes
- 128i,14n,131p,744b,1191s stack positions out of 10000i,1000n,20000p,200000b,200000s
+   avail lists: 1:1,2:13725,3:10121,4:2182,5:426,6:53,7:7320,8:85,9:1385,10:29,1
+1:96
+ 72727 multiletter control sequences out of 65536+600000
+ 125 fonts using 44269671 bytes
+ 128i,14n,131p,792b,1191s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <c:/users/admin/appdata/local/programs/miktex/fonts/opentype/public/lm/lmmonolt1
 0-bold.otf><C:/WINDOWS/Fonts/segoeuiz.ttf><c:/users/admin/appdata/local/programs
 /miktex/fonts/opentype/public/lm/lmmono8-regular.otf><C:/WINDOWS/Fonts/segoeuii.
@@ -2186,22 +2204,20 @@ cm/cmmi6.pfb><C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/public/am
 sfonts/cm/cmmi7.pfb><C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/pu
 blic/amsfonts/cm/cmmi8.pfb><C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/t
 ype1/public/amsfonts/cm/cmmi9.pfb><C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/
-fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/ADMIN/AppData/Local/Programs/
-MiKTeX/fonts/type1/public/amsfonts/cm/cmr5.pfb><C:/Users/ADMIN/AppData/Local/Pro
-grams/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/ADMIN/AppData/Loc
-al/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/ADMIN/AppDa
-ta/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/ADMIN
-/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb><C:/Users
-/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><
-C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy
-5.pfb><C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/
-cm/cmsy6.pfb><C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/public/am
-sfonts/cm/cmsy7.pfb><C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/pu
-blic/amsfonts/cm/cmsy8.pfb><C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/t
-ype1/public/amsfonts/cm/cmsy9.pfb>
-Output written on main.pdf (29 pages, 2906149 bytes).
+fonts/type1/public/amsfonts/cm/cmr5.pfb><C:/Users/ADMIN/AppData/Local/Programs/M
+iKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/ADMIN/AppData/Local/Prog
+rams/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/ADMIN/AppData/Loca
+l/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/ADMIN/AppDat
+a/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb><C:/Users/ADMIN/
+AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy5.pfb><C:/Users
+/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C
+:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7
+.pfb><C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/c
+m/cmsy8.pfb><C:/Users/ADMIN/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
+fonts/cm/cmsy9.pfb>
+Output written on main.pdf (30 pages, 2899588 bytes).
 
-PDF statistics: 362 PDF objects out of 1000 (max. 8388607)
- 64 named destinations out of 1000 (max. 1048576)
+PDF statistics: 360 PDF objects out of 1000 (max. 8388607)
+ 66 named destinations out of 1000 (max. 1048576)
  96 words of extra memory for PDF output out of 10000 (max. 100000000)
 
