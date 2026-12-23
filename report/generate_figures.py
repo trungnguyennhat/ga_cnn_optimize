@@ -377,8 +377,8 @@ def make_fig4_hpo_tradeoff():
 
 
 def make_fig5_activation_search():
-    """Fig 5: Activation control on ResNet-18 + 13-gene vs 14-gene search budget dilution."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 4.4), gridspec_kw={"wspace": 0.44})
+    """Fig 5: Activation control on ResNet-18 + 13-gene vs 14-gene 3D HV dilution across 3 algorithms."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 4.4), gridspec_kw={"wspace": 0.42})
 
     # Left: 4 activations on fixed ResNet-18
     acts = ["ReLU", "LeakyReLU", "SiLU", "GELU"]
@@ -412,45 +412,42 @@ def make_fig5_activation_search():
     h2, l2 = ax1_r.get_legend_handles_labels()
     ax1.legend(h1 + h2, l1 + l2, loc="lower left", frameon=True, facecolor="white")
 
-    # Right: Search budget dilution (Val AUC vs MACs, bubble size ~ Params)
-    pts = [
-        ("GA 13 gene (<1M P)\nReLU cố định", 187.04, 0.942934, 0.952, "#059669", "D"),
-        ("GA 13 gene (Best)\nReLU cố định",  635.18, 0.943320, 1.376, "#10B981", "o"),
-        ("GA 14 gene (Best)\nLeakyReLU",     897.98, 0.942102, 0.902, "#E67E22", "^"),
-        ("Random 14 gene\nLeakyReLU",       1480.33, 0.943997, 8.047, "#6B7280", "s"),
-    ]
-    for name, macs, auc, params, col, mk in pts:
-        sz = 90 + params * 35
-        ax2.scatter(macs, auc, s=sz, c=col, marker=mk, edgecolors="#1E293B", linewidths=1.0, zorder=4)
+    # Right: 3D Hypervolume comparison (13-gene fixed ReLU vs 14-gene activation search)
+    algos = ["NSGA-II\n(Batch 16)", "MOEA/D\n(Batch 64)", "SPEA2\n(Batch 64)"]
+    hv_13 = [0.9317, 0.9257, 0.9376]
+    hv_14 = [0.9206, 0.9230, 0.9294]
+    cov_13_14 = ["C(13g,14g)=80%", "C(13g,14g)=67%", "C(13g,14g)=55%"]
 
-    offsets = [
-        (187.04, 0.942934, (110, 0.94375)),
-        (635.18, 0.943320, (560, 0.94385)),
-        (897.98, 0.942102, (980, 0.94135)),
-        (1480.33, 0.943997, (1060, 0.94315)),
-    ]
-    for (name, macs, auc, params, col, mk), (_, _, xytext) in zip(pts, offsets):
-        ax2.annotate(
-            f"{name}\n({params:.2f}M P; {macs:.0f}M MACs)",
-            xy=(macs, auc), xytext=xytext, fontsize=7.9, color="#1E293B",
-            arrowprops=dict(arrowstyle="-", color="#94A3B8", lw=0.8)
+    x2 = np.arange(len(algos))
+    w = 0.34
+    b13 = ax2.bar(x2 - w / 2, hv_13, width=w, label="13 gene (ReLU cố định)", color="#059669", edgecolor="white")
+    b14 = ax2.bar(x2 + w / 2, hv_14, width=w, label="14 gene (4 hàm kích hoạt)", color="#E67E22", edgecolor="white")
+
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(algos, fontweight="bold")
+    ax2.set_ylim(0.910, 0.9465)
+    ax2.set_ylabel("3D Hypervolume trên Validation (↑)")
+    ax2.set_title("Hiệu ứng pha loãng ngân sách (B=60): 13 gene vs. 14 gene")
+    ax2.grid(axis="y", linestyle="--", alpha=0.35)
+    ax2.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.95)
+
+    for b, v in zip(b13, hv_13):
+        ax2.text(b.get_x() + b.get_width() / 2, v + 0.0005, f"{v:.4f}".replace(".", ","),
+                 ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#065F46")
+    for b, v in zip(b14, hv_14):
+        ax2.text(b.get_x() + b.get_width() / 2, v + 0.0005, f"{v:.4f}".replace(".", ","),
+                 ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#9A3412")
+
+    # Coverage callout badges above each pair
+    for xi, v13, v14, c_txt in zip(x2, hv_13, hv_14, cov_13_14):
+        diff = (v14 - v13) * 1000
+        y_top = max(v13, v14) + 0.0036
+        ax2.text(
+            xi, y_top,
+            f"ΔHV = {diff:.1f}×10⁻³\n{c_txt}".replace(".", ","),
+            ha="center", va="bottom", fontsize=7.6, color="#1E293B",
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.8),
         )
-
-    # Highlight arrow from GA 14-gene to GA 13-gene (<1M)
-    ax2.annotate(
-        "Tiết kiệm 79% MACs\n& +0,00083 AUC",
-        xy=(220, 0.94285), xytext=(220, 0.94165),
-        arrowprops=dict(arrowstyle="->", color="#059669", lw=1.6),
-        fontsize=8.2, color="#065F46", fontweight="bold",
-        bbox=dict(boxstyle="round,pad=0.3", facecolor="#ECFDF5", edgecolor="#10B981", lw=0.8)
-    )
-
-    ax2.set_xlim(50, 1750)
-    ax2.set_ylim(0.9410, 0.9447)
-    ax2.set_xlabel("Chi phí tính toán — MACs (Triệu) (↓)")
-    ax2.set_ylabel("Validation Macro AUC (↑)")
-    ax2.set_title("Hiệu ứng pha loãng ngân sách: 13 gene vs. 14 gene")
-    ax2.grid(True, linestyle="--", alpha=0.4)
 
     out_path = os.path.join(OUT_DIR, "fig_activation_search.png")
     fig.savefig(out_path)
