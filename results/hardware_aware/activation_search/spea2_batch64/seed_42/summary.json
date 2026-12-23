@@ -1,0 +1,2881 @@
+{
+  "experiment": "spea2_search",
+  "config": {
+    "epochs": 20,
+    "learning_rate": 0.001,
+    "batch_size": 64,
+    "optimizer": "Adam",
+    "seed": 42,
+    "device": "cuda",
+    "scheduler": {
+      "name": "StepLR",
+      "step_size": 15,
+      "gamma": 0.1
+    },
+    "loss": "unweighted_cross_entropy",
+    "normalization": {
+      "mean": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "std": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "architecture_space": "resnet_residual_activation_v1",
+    "train_val_sha256": "9b52e5af2a28cefe8ec8cfec61a346da000c433d23abdb650c2abe5585b41a7d",
+    "training_version": 4,
+    "objectives": {
+      "val_macro_auc_ovr": "max",
+      "parameter_count": "min",
+      "macs": "min"
+    },
+    "mac_convention": "conv2d_linear_macs_per_64x64_rgb_image_no_bias",
+    "activation_choices": [
+      "relu",
+      "leaky_relu",
+      "silu",
+      "gelu"
+    ],
+    "budget": 60,
+    "population_size": 10,
+    "archive_size": 10,
+    "tournament_size": 2,
+    "crossover_rate": 0.8,
+    "mutation_probability": 0.15,
+    "distance_normalization": "min_max_over_population_and_archive"
+  },
+  "evaluations": 60,
+  "generations": 5,
+  "new_trainings": 60,
+  "cache_hits": 0,
+  "runtime_seconds": 22946.097617599997,
+  "selection_archive": [
+    {
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9413004999120298,
+      "parameter_count": 601639,
+      "pareto_rank": 0,
+      "crowding_distance": 0.4592882260232847,
+      "macs": 549847936,
+      "spea2_fitness": 0.45690234068367663
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          3,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9397266123424656,
+      "parameter_count": 991703,
+      "pareto_rank": 0,
+      "crowding_distance": 0.1986987454800171,
+      "macs": 173737728,
+      "spea2_fitness": 0.46824624348057287
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          3
+        ],
+        "stage_channels": [
+          16,
+          128,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9420438930123273,
+      "parameter_count": 2741911,
+      "pareto_rank": 0,
+      "crowding_distance": 0.5247787975991708,
+      "macs": 707462016,
+      "spea2_fitness": 0.43909026872483947
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9324893880942101,
+      "parameter_count": 942039,
+      "pareto_rank": 0,
+      "crowding_distance": null,
+      "macs": 161154816,
+      "spea2_fitness": 0.42714261255299446
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          2,
+          2,
+          3,
+          2
+        ],
+        "stage_channels": [
+          16,
+          128,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.94139423312863,
+      "parameter_count": 1726295,
+      "pareto_rank": 0,
+      "crowding_distance": 0.4835568538291837,
+      "macs": 732627840,
+      "spea2_fitness": 0.44673880512738967
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          3,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9441486683225712,
+      "parameter_count": 8293927,
+      "pareto_rank": 0,
+      "crowding_distance": null,
+      "macs": 1072041472,
+      "spea2_fitness": 0.39309943968712774
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9425842412658302,
+      "parameter_count": 3448935,
+      "pareto_rank": 0,
+      "crowding_distance": 1.2688092201053163,
+      "macs": 891684608,
+      "spea2_fitness": 0.4260018084686088
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          2,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.940005942873864,
+      "parameter_count": 587991,
+      "pareto_rank": 0,
+      "crowding_distance": 0.1906250721946005,
+      "macs": 298517376,
+      "spea2_fitness": 0.4758786727377042
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          3,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9386780705703863,
+      "parameter_count": 826199,
+      "pareto_rank": 0,
+      "crowding_distance": 0.7008060286101864,
+      "macs": 232457088,
+      "spea2_fitness": 0.46735266159012867
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9410722108126209,
+      "parameter_count": 1054183,
+      "pareto_rank": 0,
+      "crowding_distance": 0.48164138695361614,
+      "macs": 342229888,
+      "spea2_fitness": 0.46735266159012867
+    }
+  ],
+  "pareto_front": [
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9410722108126209,
+      "parameter_count": 1054183,
+      "pareto_rank": 0,
+      "crowding_distance": 0.48164138695361614,
+      "macs": 342229888
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          2,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.940005942873864,
+      "parameter_count": 587991,
+      "pareto_rank": 0,
+      "crowding_distance": 0.1906250721946005,
+      "macs": 298517376
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          3,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9386780705703863,
+      "parameter_count": 826199,
+      "pareto_rank": 0,
+      "crowding_distance": 0.7008060286101864,
+      "macs": 232457088
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          3,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9441486683225712,
+      "parameter_count": 8293927,
+      "pareto_rank": 0,
+      "crowding_distance": null,
+      "macs": 1072041472
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9425842412658302,
+      "parameter_count": 3448935,
+      "pareto_rank": 0,
+      "crowding_distance": 1.2688092201053163,
+      "macs": 891684608
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9387704640925315,
+      "parameter_count": 536103,
+      "pareto_rank": 0,
+      "crowding_distance": null,
+      "macs": 281412480
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          3
+        ],
+        "stage_channels": [
+          16,
+          128,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9420438930123273,
+      "parameter_count": 2741911,
+      "pareto_rank": 0,
+      "crowding_distance": 0.5247787975991708,
+      "macs": 707462016
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9324893880942101,
+      "parameter_count": 942039,
+      "pareto_rank": 0,
+      "crowding_distance": null,
+      "macs": 161154816
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          2,
+          2,
+          3,
+          2
+        ],
+        "stage_channels": [
+          16,
+          128,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.94139423312863,
+      "parameter_count": 1726295,
+      "pareto_rank": 0,
+      "crowding_distance": 0.4835568538291837,
+      "macs": 732627840
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9413004999120298,
+      "parameter_count": 601639,
+      "pareto_rank": 0,
+      "crowding_distance": 0.4592882260232847,
+      "macs": 549847936
+    },
+    {
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          3,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9397266123424656,
+      "parameter_count": 991703,
+      "pareto_rank": 0,
+      "crowding_distance": 0.1986987454800171,
+      "macs": 173737728
+    }
+  ],
+  "evaluated": [
+    {
+      "evaluation": 1,
+      "status": "trained",
+      "result": "evaluations/89d65f21a4e450d28f02b5685e753159798d36f58148d6e641775a717e4d5b4e.json",
+      "best_auc_so_far": 0.9410722108126209,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 1,
+      "macs": 342229888,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9410722108126209,
+      "parameter_count": 1054183,
+      "pareto_rank": 0,
+      "crowding_distance": 0.48164138695361614
+    },
+    {
+      "evaluation": 2,
+      "status": "trained",
+      "result": "evaluations/0065a888a852350113daf09bf13998bcfbdcf09b198f05d7f42f4e214c508306.json",
+      "best_auc_so_far": 0.9422152333012895,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 2563444224,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          3,
+          3
+        ],
+        "stage_channels": [
+          16,
+          128,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.0,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9422152333012895,
+      "parameter_count": 34538647,
+      "pareto_rank": 3,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 3,
+      "status": "trained",
+      "result": "evaluations/c64a3fe3e12e54c2ecc3ba8fd17205dab53c966b8b89bb72c21b3de703f0fc3f.json",
+      "best_auc_so_far": 0.9422152333012895,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 380306304,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          2,
+          2
+        ],
+        "stage_channels": [
+          16,
+          32,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          3,
+          5
+        ],
+        "dropout": 0.2,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9271397746465393,
+      "parameter_count": 2246487,
+      "pareto_rank": 2,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 4,
+      "status": "trained",
+      "result": "evaluations/8d01a7b217c626a72e21510255a7e253fd0c01d43f7d84c6a53d9b2dbf834841.json",
+      "best_auc_so_far": 0.9422152333012895,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 1420496384,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          3,
+          2,
+          3
+        ],
+        "stage_channels": [
+          16,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          5,
+          3,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9359735206498758,
+      "parameter_count": 12839959,
+      "pareto_rank": 5,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 5,
+      "status": "trained",
+      "result": "evaluations/06edeaea8b4943e274f0f549878cc9f400e95fddb1741a44ea5deb0ab0c7dd8c.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 1169559040,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          128,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9434556914808553,
+      "parameter_count": 9048871,
+      "pareto_rank": 1,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 6,
+      "status": "trained",
+      "result": "evaluations/c938f1357abf39a315b338a4fbb0e6c0a3e35bfe230fa8b5f81c05e447b1e99e.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 2411466240,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          3,
+          1
+        ],
+        "stage_channels": [
+          64,
+          128,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.2,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9417200890405117,
+      "parameter_count": 9182919,
+      "pareto_rank": 2,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 7,
+      "status": "trained",
+      "result": "evaluations/29c52806a8c6b2cf4c8f5273b5d7cf15063bb26ff670c63cbfab99b07bb0932b.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 400230144,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          64,
+          128,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.3,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9357846657740941,
+      "parameter_count": 1680151,
+      "pareto_rank": 2,
+      "crowding_distance": 0.39264233652255326
+    },
+    {
+      "evaluation": 8,
+      "status": "trained",
+      "result": "evaluations/2c979ce101058f74e63c2ac85a7d2e6ba9049e576e4963a89d49bf1abc6dcd11.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 2201685504,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          1,
+          2
+        ],
+        "stage_channels": [
+          16,
+          32,
+          256,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9381514723163996,
+      "parameter_count": 25059799,
+      "pareto_rank": 5,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 9,
+      "status": "trained",
+      "result": "evaluations/20414f3bdf5b35366aaa6f50dd3e761a755ced90bcc70c6ff40632b5c0f1938d.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 747307904,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.5,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9383480866787189,
+      "parameter_count": 3188311,
+      "pareto_rank": 3,
+      "crowding_distance": 0.2957094375686671
+    },
+    {
+      "evaluation": 10,
+      "status": "trained",
+      "result": "evaluations/6bda1052537455ef17a0411c4fd0c325267480ac503eb62ffb24f091dba0244b.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 4542172672,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          3,
+          1
+        ],
+        "stage_channels": [
+          64,
+          128,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          5,
+          3,
+          5
+        ],
+        "dropout": 0.3,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9403439055784816,
+      "parameter_count": 9739463,
+      "pareto_rank": 4,
+      "crowding_distance": 0.5449147299650376
+    },
+    {
+      "evaluation": 11,
+      "status": "trained",
+      "result": "evaluations/6e984cff2be7368a64ec7450a35d01a8745b2360f605a53234667bcb3eabbee3.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 3069906432,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          3,
+          3
+        ],
+        "stage_channels": [
+          16,
+          128,
+          128,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          3,
+          5
+        ],
+        "dropout": 0.0,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9332516843675908,
+      "parameter_count": 35888791,
+      "pareto_rank": 6,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 12,
+      "status": "trained",
+      "result": "evaluations/c21db17a0bb6e156109384e3e7d74d191395396b83bb99ee902e20fb46c6d3db.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 3839561216,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          3,
+          2
+        ],
+        "stage_channels": [
+          16,
+          32,
+          256,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.5,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9347061181493006,
+      "parameter_count": 31576663,
+      "pareto_rank": 6,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 13,
+      "status": "trained",
+      "result": "evaluations/10ba64d9469764876bc9931820c060c5ecafc3e576275f9e857dad92916e1228.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 2,
+      "macs": 640353152,
+      "smallest_macs_so_far": 342229888,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          2,
+          2
+        ],
+        "stage_channels": [
+          16,
+          64,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          3,
+          5
+        ],
+        "dropout": 0.2,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9396688828242276,
+      "parameter_count": 2531479,
+      "pareto_rank": 2,
+      "crowding_distance": 0.5344127549658989
+    },
+    {
+      "evaluation": 14,
+      "status": "trained",
+      "result": "evaluations/12ebf1c3d0688407916bb133f6a5df727dc7c6ac24b00d99accfc972484d0669.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 333123072,
+      "smallest_macs_so_far": 333123072,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          128,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9352183332374755,
+      "parameter_count": 3258071,
+      "pareto_rank": 1,
+      "crowding_distance": 0.8093530596380736
+    },
+    {
+      "evaluation": 15,
+      "status": "trained",
+      "result": "evaluations/302b70296074544d3f1de31fdf9324b0f7b0b138418b46899cbb9bc1256e57b9.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 5498473984,
+      "smallest_macs_so_far": 333123072,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          3,
+          1
+        ],
+        "stage_channels": [
+          64,
+          128,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.0,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9405035867082436,
+      "parameter_count": 11017927,
+      "pareto_rank": 4,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 16,
+      "status": "trained",
+      "result": "evaluations/06e954c5db4eed985045355b2e8faf78d47d5582b4fada3707c15dbb60c101bc.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 1573588480,
+      "smallest_macs_so_far": 333123072,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          3,
+          2
+        ],
+        "stage_channels": [
+          16,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9431236438376726,
+      "parameter_count": 21201687,
+      "pareto_rank": 2,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 17,
+      "status": "trained",
+      "result": "evaluations/fcd8659a7a0b56cd4b3b3b4edc123e1121f8f026204480194597745594dbd51c.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 3432779264,
+      "smallest_macs_so_far": 333123072,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          64,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.1,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9370645457117596,
+      "parameter_count": 13039431,
+      "pareto_rank": 4,
+      "crowding_distance": 0.4556141351171497
+    },
+    {
+      "evaluation": 18,
+      "status": "trained",
+      "result": "evaluations/3a49279f97a354d98433d98d4dd5a712c563a43a0873a90488dfa1f605c39e56.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 2944798208,
+      "smallest_macs_so_far": 333123072,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          3,
+          3
+        ],
+        "stage_channels": [
+          32,
+          128,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.2,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9403011988284151,
+      "parameter_count": 34892967,
+      "pareto_rank": 4,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 19,
+      "status": "trained",
+      "result": "evaluations/7e037787301d17bb3a79b1f9d31d38dd6b6a286679d175e584c01f861b7570cf.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 3,
+      "macs": 792068992,
+      "smallest_macs_so_far": 333123072,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9365298640662518,
+      "parameter_count": 2996839,
+      "pareto_rank": 3,
+      "crowding_distance": 0.266775972495778
+    },
+    {
+      "evaluation": 20,
+      "status": "trained",
+      "result": "evaluations/c22b3f8e668458039fa5b13558380a576f946b6b699fa2b9b4ca1ead473a3451.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 4,
+      "macs": 1447756672,
+      "smallest_macs_so_far": 333123072,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          2,
+          3,
+          1
+        ],
+        "stage_channels": [
+          16,
+          128,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          3,
+          5
+        ],
+        "dropout": 0.0,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.941317991475658,
+      "parameter_count": 5021079,
+      "pareto_rank": 2,
+      "crowding_distance": 0.4126053270551641
+    },
+    {
+      "evaluation": 21,
+      "status": "trained",
+      "result": "evaluations/dec9d1ec67d19cca817437f780f5c23e4a4f4f365ce5d76d77ce58d51799f38a.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 4,
+      "macs": 573244288,
+      "smallest_macs_so_far": 333123072,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          2,
+          3
+        ],
+        "stage_channels": [
+          16,
+          32,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.2,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9327014242626753,
+      "parameter_count": 3842263,
+      "pareto_rank": 3,
+      "crowding_distance": 0.5921659172093968
+    },
+    {
+      "evaluation": 22,
+      "status": "trained",
+      "result": "evaluations/ab094ef1b06a9cd33d1ca7228579092633e7ed6137ded6ca65883338233bd6dc.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 1054183,
+      "pareto_size_so_far": 4,
+      "macs": 1434127872,
+      "smallest_macs_so_far": 333123072,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          3,
+          1,
+          2
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          3,
+          5
+        ],
+        "dropout": 0.5,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9393601271779086,
+      "parameter_count": 20644183,
+      "pareto_rank": 4,
+      "crowding_distance": 0.9658590323084641
+    },
+    {
+      "evaluation": 23,
+      "status": "trained",
+      "result": "evaluations/7091094443390b05249b456c127dca9c26906357835015bfd9c8a75490c8479b.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 4,
+      "macs": 298517376,
+      "smallest_macs_so_far": 298517376,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.940005942873864,
+      "parameter_count": 587991,
+      "pareto_rank": 0,
+      "crowding_distance": 0.1906250721946005
+    },
+    {
+      "evaluation": 24,
+      "status": "trained",
+      "result": "evaluations/27e97cad64fc49aaa2424818beeefeaeb149c7dfda5166b908df4acbd77676c4.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 4,
+      "macs": 2109476352,
+      "smallest_macs_so_far": 298517376,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          3,
+          1
+        ],
+        "stage_channels": [
+          64,
+          128,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.2,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9410852659381617,
+      "parameter_count": 8887495,
+      "pareto_rank": 3,
+      "crowding_distance": 1.2933222888889273
+    },
+    {
+      "evaluation": 25,
+      "status": "trained",
+      "result": "evaluations/bc5ca51b15ac242c148e45df963afb4647471065429d4ed28ce0ad83d2e8c2ab.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 4,
+      "macs": 1035731840,
+      "smallest_macs_so_far": 298517376,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          64,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.2,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9345614840500704,
+      "parameter_count": 1231623,
+      "pareto_rank": 2,
+      "crowding_distance": 0.1777706997420737
+    },
+    {
+      "evaluation": 26,
+      "status": "trained",
+      "result": "evaluations/7325085971125ec7373fb1f7e1c7674b5afdbfbc84c614e518345f8a3a7e77a7.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 232457088,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          3,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9386780705703863,
+      "parameter_count": 826199,
+      "pareto_rank": 0,
+      "crowding_distance": 0.7008060286101864
+    },
+    {
+      "evaluation": 27,
+      "status": "trained",
+      "result": "evaluations/603e3b8f61aa2ac09f41179efb1113d75edb7cb21778c0a90ead2c06a51d7d2a.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 975897472,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          1,
+          2
+        ],
+        "stage_channels": [
+          16,
+          64,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9355792393825234,
+      "parameter_count": 2858903,
+      "pareto_rank": 3,
+      "crowding_distance": 0.40613272988122906
+    },
+    {
+      "evaluation": 28,
+      "status": "trained",
+      "result": "evaluations/fd6e6cae2df88a165b7e1e99d7d0be248ab529810a956f0e19711bcac5cfc709.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 1521159680,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          2
+        ],
+        "stage_channels": [
+          16,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.2,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9417723638545469,
+      "parameter_count": 20996631,
+      "pareto_rank": 2,
+      "crowding_distance": 0.747566362884775
+    },
+    {
+      "evaluation": 29,
+      "status": "trained",
+      "result": "evaluations/136905c599b88c094704d590b9854e4ed4bed7c3ccfcfc47347fde805a2380e2.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 1513819648,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          2
+        ],
+        "stage_channels": [
+          16,
+          32,
+          128,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          3,
+          5
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9316273146364817,
+      "parameter_count": 21616215,
+      "pareto_rank": 6,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 30,
+      "status": "trained",
+      "result": "evaluations/c69001a8fd699a291b47df1157b7b8bd04262c5f4022031e44a7dc4e3502d3bc.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 819662336,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          3,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          128,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          5
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9398245599502185,
+      "parameter_count": 9091799,
+      "pareto_rank": 2,
+      "crowding_distance": 0.24806103697324217
+    },
+    {
+      "evaluation": 31,
+      "status": "trained",
+      "result": "evaluations/af2d386b0a435975e918456603ca9ec47a9d0af06e848b13dd8e7cf9b1456f6f.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 1187712512,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          128,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9359042069251979,
+      "parameter_count": 8231191,
+      "pareto_rank": 4,
+      "crowding_distance": 0.5406526384654267
+    },
+    {
+      "evaluation": 32,
+      "status": "trained",
+      "result": "evaluations/75cc6c6db61b73349fa9a07c5719c463a12357b1e61d419839213748c9ad89e6.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 1749746560,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          3,
+          3,
+          1
+        ],
+        "stage_channels": [
+          16,
+          128,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          3,
+          5
+        ],
+        "dropout": 0.5,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9356907691840457,
+      "parameter_count": 5316503,
+      "pareto_rank": 5,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 33,
+      "status": "trained",
+      "result": "evaluations/5e43b65f645202fdca0dce7fc6e6fb8d8243148185171da595b6e5616cbaab11.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 379978624,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9374577493335712,
+      "parameter_count": 1091303,
+      "pareto_rank": 1,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 34,
+      "status": "trained",
+      "result": "evaluations/4b0ed4681ad1104beb7b333d0e2b3d55c3717ca4f215826f997ed3b2802c2f53.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 1507593728,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          3,
+          1
+        ],
+        "stage_channels": [
+          64,
+          32,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          5
+        ],
+        "dropout": 0.2,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9399601058427053,
+      "parameter_count": 7908743,
+      "pareto_rank": 3,
+      "crowding_distance": 0.5534060861432286
+    },
+    {
+      "evaluation": 35,
+      "status": "trained",
+      "result": "evaluations/75ede618f6ede9ccc0c7924a4718cc3d4598a8fa577a86630d7db2aa22938657.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 1475022336,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "stage_channels": [
+          16,
+          128,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.2,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9375237950753753,
+      "parameter_count": 13334743,
+      "pareto_rank": 4,
+      "crowding_distance": 0.7659667922490934
+    },
+    {
+      "evaluation": 36,
+      "status": "trained",
+      "result": "evaluations/3dd87de8abbe0f5d02144a500d76a70cc9974d0c8bd550d452bfd9076cad0614.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 956698112,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.0,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9396761468402003,
+      "parameter_count": 7691495,
+      "pareto_rank": 2,
+      "crowding_distance": 0.3185917437895256
+    },
+    {
+      "evaluation": 37,
+      "status": "trained",
+      "result": "evaluations/37ca88aa99239261bf8a5c03f3fc8562d4597d7882c10c3a2a68f89ea08f9dd0.json",
+      "best_auc_so_far": 0.9434556914808553,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 490079104,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9299601620169985,
+      "parameter_count": 1817191,
+      "pareto_rank": 3,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 38,
+      "status": "trained",
+      "result": "evaluations/964fb8c7cd7820afb9ecb50745e1cc5675663e4ff43a9222eeeed03cccdd95a4.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 1072041472,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          3,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9441486683225712,
+      "parameter_count": 8293927,
+      "pareto_rank": 0,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 39,
+      "status": "trained",
+      "result": "evaluations/2674c1e2afc2110ae3d3f9ae1d7f1036aace2b6964fccb8a8d6fb9b994b86572.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 891684608,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9425842412658302,
+      "parameter_count": 3448935,
+      "pareto_rank": 0,
+      "crowding_distance": 1.2688092201053163
+    },
+    {
+      "evaluation": 40,
+      "status": "trained",
+      "result": "evaluations/e8fd5fdd07681d9f84a69cc2b6a012d1cab248482570ae5f1bd28e6c3bafb618.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 587991,
+      "pareto_size_so_far": 5,
+      "macs": 834014720,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          128,
+          512
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.938885372509267,
+      "parameter_count": 4574375,
+      "pareto_rank": 3,
+      "crowding_distance": 0.24193078657130368
+    },
+    {
+      "evaluation": 41,
+      "status": "trained",
+      "result": "evaluations/e454f8069b9321f9483dc78cb5f5a511109f6e1ca3d4f460a36b4d459aa15654.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 6,
+      "macs": 281412480,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9387704640925315,
+      "parameter_count": 536103,
+      "pareto_rank": 0,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 42,
+      "status": "trained",
+      "result": "evaluations/dbeb5fb8282ab557e9fff9c13f9762e2761458c4ff9a9e9f8dc14fbbc5d183b8.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 7,
+      "macs": 1239811840,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          128,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9415678844696294,
+      "parameter_count": 3220135,
+      "pareto_rank": 1,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 43,
+      "status": "trained",
+      "result": "evaluations/1ae9c94c99039dfb860a6420107ae059d4a1fb36a6f10144a86ce06361aa3815.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 7,
+      "macs": 895880704,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          3,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.941705989342194,
+      "parameter_count": 7826727,
+      "pareto_rank": 1,
+      "crowding_distance": 0.5936675335697988
+    },
+    {
+      "evaluation": 44,
+      "status": "trained",
+      "result": "evaluations/aa1fcefa535e5140cebd9d4ff94156b9152213e392938dd1607f0e7c77ea2815.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 7,
+      "macs": 707462016,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          2,
+          3
+        ],
+        "stage_channels": [
+          16,
+          128,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9420438930123273,
+      "parameter_count": 2741911,
+      "pareto_rank": 0,
+      "crowding_distance": 0.5247787975991708
+    },
+    {
+      "evaluation": 45,
+      "status": "trained",
+      "result": "evaluations/83b4c735c910150d598ee832b9f4495d78ee26dd94b3216f2458622b7ba37e4c.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 7,
+      "macs": 1178993536,
+      "smallest_macs_so_far": 232457088,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          1,
+          3,
+          3
+        ],
+        "stage_channels": [
+          32,
+          128,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "dropout": 0.2,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9403099135663506,
+      "parameter_count": 4556711,
+      "pareto_rank": 2,
+      "crowding_distance": 0.3975240352753763
+    },
+    {
+      "evaluation": 46,
+      "status": "trained",
+      "result": "evaluations/2b914e32663d8a75f7d0b8b19d40242fe54433c00b1552af2ab6ade22a098d93.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 8,
+      "macs": 161154816,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9324893880942101,
+      "parameter_count": 942039,
+      "pareto_rank": 0,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 47,
+      "status": "trained",
+      "result": "evaluations/fdb78ec1ce4ff8a22d0c44c2b78dc995c25f474461a6488bc088e911745fd742.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 8,
+      "macs": 929433344,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          1,
+          3
+        ],
+        "stage_channels": [
+          32,
+          32,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9325500832602458,
+      "parameter_count": 3486055,
+      "pareto_rank": 4,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 48,
+      "status": "trained",
+      "result": "evaluations/0052f62c0a02e233af2612d1ff2437c0fb8b18b3b2a5639c548644380d4c1b8f.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 9,
+      "macs": 732627840,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          2,
+          3,
+          2
+        ],
+        "stage_channels": [
+          16,
+          128,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.94139423312863,
+      "parameter_count": 1726295,
+      "pareto_rank": 0,
+      "crowding_distance": 0.4835568538291837
+    },
+    {
+      "evaluation": 49,
+      "status": "trained",
+      "result": "evaluations/76304335e8a98a451bb60d5540f23e5270263bf417a219d703dad0c6141b872f.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 9,
+      "macs": 3307602816,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          1,
+          3,
+          3,
+          2
+        ],
+        "stage_channels": [
+          32,
+          128,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          5,
+          3,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "leaky_relu"
+      },
+      "val_macro_auc_ovr": 0.9407943020890086,
+      "parameter_count": 6261159,
+      "pareto_rank": 3,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 50,
+      "status": "trained",
+      "result": "evaluations/599164d0252cbe301f579ea53855a23c6639d57ef76c2ac334f00a5d2801c383.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 9,
+      "macs": 785059328,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.0,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9292134399684276,
+      "parameter_count": 7831447,
+      "pareto_rank": 4,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 51,
+      "status": "trained",
+      "result": "evaluations/ce55c560972e79cb9a79595a06fa179b3aee0a1ed1351eb21ad046ba72054480.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 9,
+      "macs": 841354752,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          5,
+          5,
+          5
+        ],
+        "dropout": 0.3,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9412667491937415,
+      "parameter_count": 7815591,
+      "pareto_rank": 1,
+      "crowding_distance": 0.8995695133041506
+    },
+    {
+      "evaluation": 52,
+      "status": "trained",
+      "result": "evaluations/1aa017fcbf02c27489c924a5a87baf1fd9250cecc35a3f440cba6514b4dc3837.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 9,
+      "macs": 1317405568,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          3,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          256,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9370389194195742,
+      "parameter_count": 4642087,
+      "pareto_rank": 4,
+      "crowding_distance": 0.29341187306324057
+    },
+    {
+      "evaluation": 53,
+      "status": "trained",
+      "result": "evaluations/f522b5eb5d1ea3d5b8099d9d498922c5e8e3ddc44e3efe84e75a114beca0e5f6.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 10,
+      "macs": 549847936,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9413004999120298,
+      "parameter_count": 601639,
+      "pareto_rank": 0,
+      "crowding_distance": 0.4592882260232847
+    },
+    {
+      "evaluation": 54,
+      "status": "trained",
+      "result": "evaluations/90bce8c4eafd14ea90de04c43567bf9c63b533901d1d124ac08e61ae17e74597.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 10,
+      "macs": 612762496,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          3,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.1,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9409223529754513,
+      "parameter_count": 1112743,
+      "pareto_rank": 1,
+      "crowding_distance": 0.9404714380107011
+    },
+    {
+      "evaluation": 55,
+      "status": "trained",
+      "result": "evaluations/dd6591bfa24e25269b39d84ba9d970b6fb415e80c7148b1f90cb320f0e202bc2.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 11,
+      "macs": 173737728,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          3,
+          1
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9397266123424656,
+      "parameter_count": 991703,
+      "pareto_rank": 0,
+      "crowding_distance": 0.1986987454800171
+    },
+    {
+      "evaluation": 56,
+      "status": "trained",
+      "result": "evaluations/fb772d6f148d5227e0e5769b05b6d2dd33728bd5c09cac3695ad07c4c38984ac.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 11,
+      "macs": 293275392,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          1,
+          1,
+          3
+        ],
+        "stage_channels": [
+          16,
+          32,
+          64,
+          256
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "relu"
+      },
+      "val_macro_auc_ovr": 0.9229233607095455,
+      "parameter_count": 3298711,
+      "pareto_rank": 1,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 57,
+      "status": "trained",
+      "result": "evaluations/66d543fa9a4b942d6c34999628d0665a198ad171aefdfb1ec6de5b857aa94a3f.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 11,
+      "macs": 996544000,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          2,
+          3,
+          3,
+          1
+        ],
+        "stage_channels": [
+          32,
+          64,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          5,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9396074452557449,
+      "parameter_count": 8275367,
+      "pareto_rank": 3,
+      "crowding_distance": 0.3063191371039484
+    },
+    {
+      "evaluation": 58,
+      "status": "trained",
+      "result": "evaluations/97a9e2247d4d10d9c4b2cd665c98a184b61633e08d05ef5de7a0b0aaedacf850.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 11,
+      "macs": 1569066496,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          3,
+          3,
+          1
+        ],
+        "stage_channels": [
+          32,
+          128,
+          64,
+          512
+        ],
+        "kernel_sizes": [
+          3,
+          3,
+          3,
+          5
+        ],
+        "dropout": 0.1,
+        "activation": "silu"
+      },
+      "val_macro_auc_ovr": 0.9353842401894568,
+      "parameter_count": 8516007,
+      "pareto_rank": 5,
+      "crowding_distance": null
+    },
+    {
+      "evaluation": 59,
+      "status": "trained",
+      "result": "evaluations/728d8287a8e82ef6f9330c68823cd7c680a8f1f9a5af88b636253f7d8e592411.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 11,
+      "macs": 1063650176,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          1,
+          3,
+          3
+        ],
+        "stage_channels": [
+          32,
+          128,
+          64,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.5,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9399659776790142,
+      "parameter_count": 1891879,
+      "pareto_rank": 2,
+      "crowding_distance": 0.12906632535056306
+    },
+    {
+      "evaluation": 60,
+      "status": "trained",
+      "result": "evaluations/f4df7a6514b21dd395e5c3d235b37ff65ac22c9a55d083b07f133229be2cacee.json",
+      "best_auc_so_far": 0.9441486683225712,
+      "smallest_parameters_so_far": 536103,
+      "pareto_size_so_far": 11,
+      "macs": 462095232,
+      "smallest_macs_so_far": 161154816,
+      "architecture": {
+        "stage_blocks": [
+          3,
+          2,
+          1,
+          1
+        ],
+        "stage_channels": [
+          16,
+          64,
+          128,
+          128
+        ],
+        "kernel_sizes": [
+          5,
+          3,
+          5,
+          3
+        ],
+        "dropout": 0.0,
+        "activation": "gelu"
+      },
+      "val_macro_auc_ovr": 0.9342485789529392,
+      "parameter_count": 1096855,
+      "pareto_rank": 2,
+      "crowding_distance": null
+    }
+  ],
+  "compact_limits": {
+    "parameter_count_lt": 1000000,
+    "macs_lt": 500000000
+  },
+  "best_compact": {
+    "evaluation": 23,
+    "status": "trained",
+    "result": "evaluations/7091094443390b05249b456c127dca9c26906357835015bfd9c8a75490c8479b.json",
+    "best_auc_so_far": 0.9434556914808553,
+    "smallest_parameters_so_far": 587991,
+    "pareto_size_so_far": 4,
+    "macs": 298517376,
+    "smallest_macs_so_far": 298517376,
+    "architecture": {
+      "stage_blocks": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "stage_channels": [
+        16,
+        64,
+        64,
+        128
+      ],
+      "kernel_sizes": [
+        5,
+        3,
+        5,
+        3
+      ],
+      "dropout": 0.0,
+      "activation": "relu"
+    },
+    "val_macro_auc_ovr": 0.940005942873864,
+    "parameter_count": 587991,
+    "pareto_rank": 0,
+    "crowding_distance": 0.1906250721946005
+  }
+}

@@ -14,6 +14,7 @@ from src.spea2_search.spea2 import (
 
 def main():
     from src.search_runtime import (
+        ACTIVATION_RESULTS,
         HARDWARE_RESULTS,
         SEARCH_EPOCHS,
         SearchEvaluator,
@@ -31,19 +32,26 @@ def main():
     parser.add_argument("--epochs", type=int, default=SEARCH_EPOCHS)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--device", default="auto")
+    parser.add_argument("--activation-aware", action="store_true",
+                        help="search the activation gene along with the architecture")
     parser.add_argument(
         "--output-dir", type=Path,
-        default=PROJECT_ROOT / "results" / HARDWARE_RESULTS / "spea2_search",
     )
     args = parser.parse_args()
     if min(args.population_size, args.archive_size, args.epochs, args.batch_size) < 1:
         parser.error("population-size, archive-size, epochs and batch-size must be positive")
-    if not 1 <= args.budget <= architecture_count():
-        parser.error(f"budget must be between 1 and {architecture_count()}")
+    maximum = architecture_count(args.activation_aware)
+    if not 1 <= args.budget <= maximum:
+        parser.error(f"budget must be between 1 and {maximum}")
+    if args.output_dir is None:
+        root = PROJECT_ROOT / "results" / HARDWARE_RESULTS
+        if args.activation_aware:
+            root /= ACTIVATION_RESULTS
+        args.output_dir = root / "spea2_search"
 
     evaluator = SearchEvaluator(
         args, experiment="spea2_search", label="SPEA2-NAS", hardware_aware=True,
-        batch_size=args.batch_size,
+        batch_size=args.batch_size, activation_aware=args.activation_aware,
         search_config={
             "budget": args.budget, "population_size": args.population_size,
             "archive_size": args.archive_size, "tournament_size": TOURNAMENT_SIZE,
@@ -54,6 +62,7 @@ def main():
     result = run_spea2(
         evaluator, seed=args.seed, evaluation_budget=args.budget,
         population_size=args.population_size, archive_size=args.archive_size,
+        activation_aware=args.activation_aware,
     )
     evaluated = serialize_evaluated(result["evaluated"], evaluator.records)
     assert len(evaluated) == evaluator.trained + evaluator.hits == args.budget

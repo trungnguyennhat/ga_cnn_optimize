@@ -2,6 +2,7 @@
 
 import json
 from copy import deepcopy
+from itertools import product
 from math import prod
 
 
@@ -24,6 +25,23 @@ def architecture_count(activation_aware: bool = False) -> int:
     count = (len(STAGE_BLOCK_CHOICES) ** 4 * prod(map(len, STAGE_CHANNEL_CHOICES))
              * len(KERNEL_CHOICES) ** 4 * len(DROPOUT_CHOICES))
     return count * len(ACTIVATION_CHOICES) if activation_aware else count
+
+
+def iter_architectures(*, activation_aware: bool = False):
+    """Yield valid architectures for searches that exhaust random proposals."""
+    choices = (STAGE_BLOCK_CHOICES,) * 4 + STAGE_CHANNEL_CHOICES + (KERNEL_CHOICES,) * 4
+    for blocks_channels_kernels in product(*choices):
+        for dropout in DROPOUT_CHOICES:
+            for activation in (ACTIVATION_CHOICES if activation_aware else (None,)):
+                architecture = {
+                    "stage_blocks": list(blocks_channels_kernels[:4]),
+                    "stage_channels": list(blocks_channels_kernels[4:8]),
+                    "kernel_sizes": list(blocks_channels_kernels[8:12]),
+                    "dropout": dropout,
+                }
+                if activation is not None:
+                    architecture["activation"] = activation
+                yield architecture
 
 
 def _valid_choice(value, choices) -> bool:

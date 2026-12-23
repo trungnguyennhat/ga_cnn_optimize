@@ -1,9 +1,8 @@
-"""SPEA2 with a supplied fitness callback and a fixed ReLU search space."""
+"""SPEA2 with a supplied fitness callback and optional activation search."""
 
 import math
 import random
 from copy import deepcopy
-from itertools import product
 
 from src.ga_search.nsga2 import (
     HARDWARE_DIRECTIONS,
@@ -13,12 +12,9 @@ from src.ga_search.nsga2 import (
     nondominated_sort,
 )
 from src.search_space import (
-    DROPOUT_CHOICES,
-    KERNEL_CHOICES,
-    STAGE_BLOCK_CHOICES,
-    STAGE_CHANNEL_CHOICES,
     architecture_count,
     canonical_architecture,
+    iter_architectures,
     mutate_architecture,
     random_architecture,
     uniform_crossover,
@@ -69,35 +65,22 @@ def select_archive(candidates: list[Individual], capacity: int) -> list[tuple[In
     return [(candidates[i], scores[i]) for i in kept]
 
 
-def _enumerate_architectures():
-    # Used only when random proposals cannot find an unused architecture.
-    for blocks, channels, kernels, dropout in product(
-        product(STAGE_BLOCK_CHOICES, repeat=4),
-        product(*STAGE_CHANNEL_CHOICES),
-        product(KERNEL_CHOICES, repeat=4),
-        DROPOUT_CHOICES,
-    ):
-        yield {
-            "stage_blocks": list(blocks), "stage_channels": list(channels),
-            "kernel_sizes": list(kernels), "dropout": dropout,
-        }
-
-
 def run_spea2(
     fitness_callback, *, seed: int, evaluation_budget: int,
     population_size: int = 10, archive_size: int = 10,
+    activation_aware: bool = False,
 ) -> dict:
     """Evaluate unique chromosomes and return both the mating archive and global front."""
     for name, value in (("evaluation_budget", evaluation_budget),
                         ("population_size", population_size), ("archive_size", archive_size)):
         if type(value) is not int or value < 1:
             raise ValueError(f"{name} must be a positive integer")
-    if evaluation_budget > architecture_count():
+    if evaluation_budget > architecture_count(activation_aware):
         raise ValueError("evaluation budget exceeds the number of unique architectures")
 
     rng = random.Random(seed)
     evaluated = {}
-    fallback = _enumerate_architectures()
+    fallback = iter_architectures(activation_aware=activation_aware)
     archive = []
 
     def tournament():
@@ -121,7 +104,7 @@ def run_spea2(
                 child = uniform_crossover(first, second, rng) if rng.random() < CROSSOVER_RATE else first
                 candidate = mutate_architecture(child, rng, MUTATION_PROBABILITY)
             else:
-                candidate = random_architecture(rng)
+                candidate = random_architecture(rng, activation_aware=activation_aware)
             key = canonical_architecture(candidate)
             if key not in evaluated:
                 return evaluate(candidate, key)

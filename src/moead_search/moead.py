@@ -3,7 +3,6 @@
 import math
 import random
 from copy import deepcopy
-from itertools import product
 
 from src.ga_search.nsga2 import (
     HARDWARE_DIRECTIONS,
@@ -12,34 +11,16 @@ from src.ga_search.nsga2 import (
     nondominated_sort,
 )
 from src.search_space import (
-    DROPOUT_CHOICES,
-    KERNEL_CHOICES,
-    STAGE_BLOCK_CHOICES,
-    STAGE_CHANNEL_CHOICES,
+    architecture_count,
     canonical_architecture,
+    iter_architectures,
     mutate_architecture,
     random_architecture,
     uniform_crossover,
 )
 
 
-MAX_EVALUATIONS = (
-    len(STAGE_BLOCK_CHOICES) ** 4
-    * math.prod(map(len, STAGE_CHANNEL_CHOICES))
-    * len(KERNEL_CHOICES) ** 4
-    * len(DROPOUT_CHOICES)
-)
-
-
-def _all_architectures():
-    choices = (STAGE_BLOCK_CHOICES,) * 4 + STAGE_CHANNEL_CHOICES + (KERNEL_CHOICES,) * 4
-    for genes in product(*choices, DROPOUT_CHOICES):
-        yield {
-            "stage_blocks": list(genes[:4]),
-            "stage_channels": list(genes[4:8]),
-            "kernel_sizes": list(genes[8:12]),
-            "dropout": genes[12],
-        }
+MAX_EVALUATIONS = architecture_count()
 
 
 def _objectives(individual):
@@ -84,6 +65,7 @@ def run_moead(
     crossover_rate: float = 0.8,
     mutation_probability: float = 0.15,
     seed: int = 42,
+    activation_aware: bool = False,
 ) -> dict:
     """Evaluate each unique architecture once with callback(architecture, seed).
 
@@ -98,7 +80,7 @@ def run_moead(
     ):
         if type(value) is not int or value <= 0:
             raise ValueError(f"{name} must be a positive integer")
-    if evaluation_budget > MAX_EVALUATIONS:
+    if evaluation_budget > architecture_count(activation_aware):
         raise ValueError("evaluation budget exceeds the number of unique architectures")
     if not 0 <= crossover_rate <= 1 or not 0 <= mutation_probability <= 1:
         raise ValueError("crossover and mutation probabilities must be in [0, 1]")
@@ -113,11 +95,11 @@ def run_moead(
     evaluated = {}
     ideal = [math.inf] * len(HARDWARE_DIRECTIONS)
     upper = [-math.inf] * len(HARDWARE_DIRECTIONS)
-    fallback = _all_architectures()
+    fallback = iter_architectures(activation_aware=activation_aware)
 
     def evaluate_unseen(make_candidate):
         for attempt in range(100):
-            architecture = make_candidate() if attempt < 50 else random_architecture(rng)
+            architecture = make_candidate() if attempt < 50 else random_architecture(rng, activation_aware=activation_aware)
             key = canonical_architecture(architecture)
             if key not in evaluated:
                 break
@@ -154,7 +136,7 @@ def run_moead(
             architecture = uniform_crossover(architecture, population[second].architecture, rng)
         return mutate_architecture(architecture, rng, mutation_probability)
 
-    population = [evaluate_unseen(lambda: random_architecture(rng)) for _ in weights]
+    population = [evaluate_unseen(lambda: random_architecture(rng, activation_aware=activation_aware)) for _ in weights]
     generations = 0
     while len(evaluated) < evaluation_budget:
         order = rng.sample(range(size), size)

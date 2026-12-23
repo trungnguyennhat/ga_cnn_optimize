@@ -4,7 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
-from src.moead_search.moead import MAX_EVALUATIONS, run_moead
+from src.moead_search.moead import run_moead
+from src.search_space import architecture_count
 
 
 def main():
@@ -14,17 +15,24 @@ def main():
     parser.add_argument("--population-size", type=int, default=10)
     parser.add_argument("--neighborhood-size", type=int, default=4)
     parser.add_argument("--epochs", type=int)
+    parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--device", default="auto")
+    parser.add_argument("--activation-aware", action="store_true",
+                        help="search the activation gene along with the architecture")
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
-    if not 1 <= args.budget <= MAX_EVALUATIONS:
-        parser.error(f"budget must be between 1 and {MAX_EVALUATIONS}")
+    maximum = architecture_count(args.activation_aware)
+    if not 1 <= args.budget <= maximum:
+        parser.error(f"budget must be between 1 and {maximum}")
+    if args.batch_size < 1:
+        parser.error("batch-size must be positive")
     if args.population_size <= 0 or args.neighborhood_size <= 0:
         parser.error("population-size and neighborhood-size must be positive")
     if args.epochs is not None and args.epochs <= 0:
         parser.error("epochs must be positive")
 
     from src.search_runtime import (
+        ACTIVATION_RESULTS,
         HARDWARE_RESULTS,
         SEARCH_EPOCHS,
         SearchEvaluator,
@@ -37,7 +45,10 @@ def main():
     if args.epochs is None:
         args.epochs = SEARCH_EPOCHS
     if args.output_dir is None:
-        args.output_dir = PROJECT_ROOT / "results" / HARDWARE_RESULTS / "moead_search"
+        root = PROJECT_ROOT / "results" / HARDWARE_RESULTS
+        if args.activation_aware:
+            root /= ACTIVATION_RESULTS
+        args.output_dir = root / "moead_search"
 
     search_config = {
         "budget": args.budget,
@@ -53,6 +64,8 @@ def main():
         label="MOEA/D-NAS",
         search_config=search_config,
         hardware_aware=True,
+        activation_aware=args.activation_aware,
+        batch_size=args.batch_size,
     )
     result = run_moead(
         evaluator,
@@ -62,6 +75,7 @@ def main():
         neighborhood_size=args.neighborhood_size,
         crossover_rate=search_config["crossover_rate"],
         mutation_probability=search_config["mutation_probability"],
+        activation_aware=args.activation_aware,
     )
     output = evaluator.output / "summary.json"
     summary = {
