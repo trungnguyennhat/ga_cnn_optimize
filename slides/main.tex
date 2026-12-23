@@ -1,6 +1,6 @@
 \documentclass[aspectratio=169, 10pt]{beamer}
 
-\input{../preamble}
+\IfFileExists{../preamble.tex}{\input{../preamble}}{\input{preamble}}
 
 % Tắt thanh tiến độ trên cùng của mỗi slide
 \hustsetup{progressbar=off}
@@ -476,9 +476,9 @@
   \raggedright
   \scriptsize
   \begin{itemize}\setlength{\itemsep}{2pt}
-    \item \navyb{Thiết lập 14 gene:} Thêm gene $\mathrm{activation} \in \{\text{ReLU}, \text{LeakyReLU}, \text{SiLU}, \text{GELU}\}$ cho mọi BasicBlock (stem giữ ReLU) $\Rightarrow$ không gian tăng $4\times$ lên \textbf{2.099.520} kiến trúc.
-    \item \navyb{Đối chứng cố định vs. tìm chung ($B=60$, batch 16):} Trên ResNet-18, \textbf{LeakyReLU} dẫn Val AUC (\textbf{0,9381}), \textbf{GELU} dẫn Macro F1 (\textbf{0,5301}). Khi tìm chung, do \textbf{pha loãng ngân sách}, GA 13 gene cố định ReLU tốt hơn ở nhóm $<1\text{M}$ params (Val AUC 0,9429; \highlight{187,0M MACs, giảm 79\% MACs}).
-    \item \navyb{Kiểm chứng Test (60 ep, batch 64):} Mẫu đỉnh GA 14 gene (\archid{bc5580700c98}, LeakyReLU, 902K params) đạt \highlight{Test AUC 0,9404} \& Macro F1 \textbf{0,5740} — vượt ResNet-18 ($-91{,}9\%$ params) và mọi mẫu $<1\text{M}$ params 13 gene (đổi lại MACs 898,0M).
+    \item \navyb{Thiết lập 14 gene ($4\times$ không gian $\to$ 2.099.520 kiến trúc):} Thêm gene $\mathrm{activation} \in \{\text{ReLU}, \text{LeakyReLU}, \text{SiLU}, \text{GELU}\}$ cho mọi BasicBlock (stem giữ ReLU), mở rộng kiểm chứng trên cả NSGA-II (batch 16), MOEA/D và SPEA2 (batch 64, cùng $B=60$).
+    \item \navyb{Pha loãng ngân sách nhất quán ở cả 3 thuật toán:} Dù trên ResNet-18 cố định LeakyReLU/GELU nhỉnh hơn ReLU, khi tìm chung với $B=60$, cấu hình 13 gene ReLU luôn đạt 3D HV cao hơn và trội \highlight{55--80\%} mặt Pareto 14 gene; trên mặt Pareto 14g của MOEA/D và SPEA2, ReLU vẫn tự chiếm ưu thế (SPEA2: 7/11 điểm; MOEA/D: 4/9 điểm và điểm đỉnh Val AUC).
+    \item \navyb{Tiềm năng trên tập Test (60 ep, batch 64):} Mẫu đỉnh GA 14g (\archid{bc5580700c98}, LeakyReLU, 902K params) đạt \highlight{Test AUC 0,9404} và Macro F1 0,5740 — vượt ResNet-18 ($-91{,}9\%$ params) và mọi mẫu $<1\text{M}$ params 13 gene (đổi lại MACs 898M).
   \end{itemize}
 \end{frame}
 
@@ -610,7 +610,7 @@
   \begin{enumerate}\setlength{\itemsep}{5.5pt}
     \item \navyb{Bài toán NAS 3 mục tiêu độc lập phần cứng (AUC, Params, MACs):} Khắc phục sai lệch đo \textit{Inference Time} giữa các máy, đồng thời kiểm soát bộ nhớ và chi phí tính toán. Trên tập test, \highlight{4 kiến trúc vượt ResNet-18 ở cả 3 mục tiêu} — nổi bật MOEA/D \archid{c888593a} (Test AUC 0,9383, Macro F1 0,5985, \textbf{−92,2\% Params / −81,6\% MACs}) và SPEA2 \archid{51a60b71} (\textbf{−97,1\% / −94,2\%}).
     \item \navyb{Ưu thế của SPEA2 và MOEA/D trong 4 phương pháp:} Với ngân sách $B=60$, SPEA2 dẫn đầu 3D HV (\textbf{0,9376}), MOEA/D dẫn Best Val AUC (\textbf{0,9461}), cùng đóng góp \highlight{9/12 điểm (75\%)} mặt Pareto Test và tự tránh kernel $5\times 5$ ở stage 1.
-    \item \navyb{Đánh đổi từ HPO và Activation:} GA HPO + trọng số lớp mềm nâng \textbf{Macro Recall +5,04\%} (hữu ích cho sàng lọc lớp hiếm); với $B=60$, cố định ReLU (13 gene) hội tụ tốt hơn (−79\% MACs ở nhóm $<1\text{M}$ params), nhưng mẫu 14 gene LeakyReLU (\archid{bc558070}) vẫn đạt Test AUC \textbf{0,9404} với 902K params.
+    \item \navyb{Đánh đổi từ HPO và Activation:} GA HPO + trọng số lớp mềm nâng Macro Recall +5,04\% (hữu ích cho sàng lọc lớp hiếm); với $B=60$, cố định ReLU (13 gene) hội tụ tốt hơn nhất quán ở cả NSGA-II, MOEA/D và SPEA2 (3D HV cao hơn, trội 55--80\% điểm 14g), nhưng mẫu 14 gene LeakyReLU (\archid{bc558070}) vẫn đạt Test AUC 0,9404 với 902K params.
     \item \navyb{Khả thi triển khai trên thiết bị biên (gem5 ARM O3):} MACs phản ánh chính xác thứ hạng độ trễ ($\rho = 1{,}000$), trọng số FP32 chỉ \textbf{1,9--12,5 MiB} (đã xác thực khớp 7 logit trên \texttt{ncnn}) và đạt suy luận thời gian thực \highlight{29--117 FPS} ngay trên cấu hình đơn nhân bảo thủ.
   \end{enumerate}
 \end{frame}
