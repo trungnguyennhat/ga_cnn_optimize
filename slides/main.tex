@@ -40,7 +40,38 @@
 \end{frame}
 
 % ------------------------------------------------------------------------------
-% Slide 2: Nội dung trình bày (chia 2 cột 3+3 chuẩn HUST theme)
+% Slide 2: Phân công công việc nhóm
+% ------------------------------------------------------------------------------
+\begin{frame}{Phân công công việc nhóm}
+  \centering
+  \vspace{0.25em}
+  {\small
+  \setlength{\tabcolsep}{10pt}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{9.3cm} @{}}
+    \toprule
+    \navyb{Thành viên} & \navyb{Công việc đảm nhận} \\
+    \midrule
+    \navyb{Nguyễn Nhật Trung}\newline{\scriptsize\color{TextMuted}MSSV: 20235236}
+      & \textbullet\ Tìm hiểu bài toán ban đầu và nghiên cứu nền tảng.\newline
+        \textbullet\ Triển khai thuật toán đối chứng Random Search.\newline
+        \textbullet\ Triển khai NSGA-II cho bài toán 2 mục tiêu và 3 mục tiêu. \\
+    \midrule
+    \navyb{Vũ Hải Long}\newline{\scriptsize\color{TextMuted}MSSV: 20235146}
+      & \textbullet\ Triển khai thuật toán MOEA/D (3 mục tiêu).\newline
+        \textbullet\ Xây dựng và thực nghiệm tìm kiếm siêu tham số (GA HPO).\newline
+        \textbullet\ Mô phỏng vi kiến trúc suy luận thiết bị biên bằng \texttt{gem5}. \\
+    \midrule
+    \navyb{Trương Minh Trang}\newline{\scriptsize\color{TextMuted}MSSV: 20235233}
+      & \textbullet\ Triển khai thuật toán SPEA2 (3 mục tiêu).\newline
+        \textbullet\ Mở rộng không gian và tìm kiếm hàm kích hoạt (14 gene).\newline
+        \textbullet\ Tổng hợp báo cáo và hoàn thiện slide trình bày. \\
+    \bottomrule
+  \end{tabular}}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Slide 3: Nội dung trình bày (chia 2 cột 3+3 chuẩn HUST theme)
 % ------------------------------------------------------------------------------
 \begin{frame}[noprogressbar]{Nội dung trình bày}
   \tableofcontents[split=4, hideallsubsections]
@@ -613,35 +644,6 @@
     \item \navyb{Đánh đổi từ HPO và Activation:} GA HPO + trọng số lớp mềm nâng Macro Recall +5,04\% (hữu ích cho sàng lọc lớp hiếm); với $B=60$, cố định ReLU (13 gene) hội tụ tốt hơn nhất quán ở cả NSGA-II, MOEA/D và SPEA2 (3D HV cao hơn, trội 55--80\% điểm 14g), nhưng mẫu 14 gene LeakyReLU (\archid{bc558070}) vẫn đạt Test AUC 0,9404 với 902K params.
     \item \navyb{Khả thi triển khai trên thiết bị biên (gem5 ARM O3):} MACs phản ánh chính xác thứ hạng độ trễ ($\rho = 1{,}000$), trọng số FP32 chỉ \textbf{1,9--12,5 MiB} (đã xác thực khớp 7 logit trên \texttt{ncnn}) và đạt suy luận thời gian thực \highlight{29--117 FPS} ngay trên cấu hình đơn nhân bảo thủ.
   \end{enumerate}
-\end{frame}
-
-% Slide 25: Phân công công việc nhóm
-\begin{frame}{Phân công công việc nhóm}
-  \centering
-  \vspace{0.25em}
-  {\small
-  \setlength{\tabcolsep}{10pt}
-  \renewcommand{\arraystretch}{1.35}
-  \begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{9.3cm} @{}}
-    \toprule
-    \navyb{Thành viên} & \navyb{Công việc đảm nhận} \\
-    \midrule
-    \navyb{Nguyễn Nhật Trung}\newline{\scriptsize\color{TextMuted}MSSV: 20235236}
-      & \textbullet\ Tìm hiểu bài toán ban đầu và nghiên cứu nền tảng.\newline
-        \textbullet\ Triển khai thuật toán đối chứng Random Search.\newline
-        \textbullet\ Triển khai NSGA-II cho bài toán 2 mục tiêu và 3 mục tiêu. \\
-    \midrule
-    \navyb{Vũ Hải Long}\newline{\scriptsize\color{TextMuted}MSSV: 20235146}
-      & \textbullet\ Triển khai thuật toán MOEA/D (3 mục tiêu).\newline
-        \textbullet\ Xây dựng và thực nghiệm tìm kiếm siêu tham số (GA HPO).\newline
-        \textbullet\ Mô phỏng vi kiến trúc suy luận thiết bị biên bằng \texttt{gem5}. \\
-    \midrule
-    \navyb{Trương Minh Trang}\newline{\scriptsize\color{TextMuted}MSSV: 20235233}
-      & \textbullet\ Triển khai thuật toán SPEA2 (3 mục tiêu).\newline
-        \textbullet\ Mở rộng không gian và tìm kiếm hàm kích hoạt (14 gene).\newline
-        \textbullet\ Tổng hợp báo cáo và hoàn thiện slide trình bày. \\
-    \bottomrule
-  \end{tabular}}
 \end{frame}
 
 % ------------------------------------------------------------------------------
