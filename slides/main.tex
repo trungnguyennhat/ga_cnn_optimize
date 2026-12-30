@@ -394,27 +394,27 @@
 % Slide 15: Mặt Pareto hợp nhất trên tập Test (Bảng 7 — 12 kiến trúc)
 \begin{frame}{Mặt Pareto hợp nhất trên tập Test (12 kiến trúc không bị trội)}
   \centering
-  {\scriptsize
-  \setlength{\tabcolsep}{4.8pt}
-  \renewcommand{\arraystretch}{1.12}
-  \begin{tabular}{@{} l l r r r r r r @{}}
+  {\footnotesize
+  \setlength{\tabcolsep}{7pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{} l l r r r r @{}}
     \toprule
-    \navyb{Phương pháp} & \navyb{Mã kiến trúc} & \navyb{Test AUC \up} & \navyb{Acc (\%)} & \navyb{Macro F1} & \navyb{Params \down} & \navyb{MACs \down} & \navyb{Giảm P / MACs} \\
+    \navyb{Phương pháp} & \navyb{Mã kiến trúc} & \navyb{Test AUC \up} & \navyb{Params \down} & \navyb{MACs \down} & \navyb{Giảm P / MACs} \\
     \midrule
-    Baseline & ResNet-18             & 0,937435 & 77,71 & 0,5519 & 11.172.423 & 2.221,67M & 0\% / 0\% \\
+    Baseline & ResNet-18             & 0,937435 & 11.172.423 & 2.221,67M & 0\% / 0\% \\
     \midrule
-    Random   & \archid{a56a6f3b364c} & \best{0,942952} & \best{79,85} & \best{0,6057} & 8.911.303 & 1.908,15M & −20,2\% / −14,1\% \\
-    SPEA2    & \archid{24b42c394e39} & \highlight{0,942022} & 78,55 & 0,5605 & 3.124.903 & 872,81M & −72,0\% / −60,7\% \\
-    MOEA/D   & \archid{c888593ab6df} & \highlight{0,938265} & 78,90 & \best{0,5985} & 870.567 & 409,34M & \best{−92,2\% / −81,6\%} \\
-    MOEA/D   & \archid{3e2b297a9363} & \highlight{0,937929} & 78,80 & 0,5843 & 796.583 & 333,84M & \best{−92,9\% / −85,0\%} \\
-    MOEA/D   & \archid{53a00827992b} & 0,936254 & 77,51 & 0,5260 & 487.047 & 406,59M & −95,6\% / −81,7\% \\
-    NSGA-II  & \archid{af7356ed6121} & 0,935971 & 77,41 & 0,5618 & 895.255 & 238,75M & −92,0\% / −89,3\% \\
-    SPEA2    & \archid{e14ef080acba} & 0,934900 & 77,91 & 0,5485 & 852.199 & 212,21M & −92,4\% / −90,4\% \\
-    Random   & \archid{4ef80a59c6f1} & 0,933665 & 78,25 & 0,5496 & 666.007 & 325,78M & −94,0\% / −85,3\% \\
-    SPEA2    & \archid{baa1fc312c3e} & 0,932231 & 76,26 & 0,4798 & 819.431 & 178,65M & −92,7\% / −92,0\% \\
-    MOEA/D   & \archid{3e8abf470082} & 0,931546 & 77,56 & 0,5465 & 688.871 & 314,97M & −93,8\% / −85,8\% \\
-    MOEA/D   & \archid{2b6b1451941d} & 0,927449 & 75,96 & 0,5053 & 805.735 & 258,34M & −92,8\% / −88,4\% \\
-    SPEA2    & \archid{51a60b71cba4} & 0,924029 & 74,21 & 0,5178 & \highlight{327.911} & \highlight{128,32M} & \highlight{−97,1\% / −94,2\%} \\
+    Random   & \archid{a56a6f3b364c} & \best{0,942952} & 8.911.303 & 1.908,15M & −20,2\% / −14,1\% \\
+    SPEA2    & \archid{24b42c394e39} & \highlight{0,942022} & 3.124.903 & 872,81M & −72,0\% / −60,7\% \\
+    MOEA/D   & \archid{c888593ab6df} & \highlight{0,938265} & 870.567 & 409,34M & \best{−92,2\% / −81,6\%} \\
+    MOEA/D   & \archid{3e2b297a9363} & \highlight{0,937929} & 796.583 & 333,84M & \best{−92,9\% / −85,0\%} \\
+    MOEA/D   & \archid{53a00827992b} & 0,936254 & 487.047 & 406,59M & −95,6\% / −81,7\% \\
+    NSGA-II  & \archid{af7356ed6121} & 0,935971 & 895.255 & 238,75M & −92,0\% / −89,3\% \\
+    SPEA2    & \archid{e14ef080acba} & 0,934900 & 852.199 & 212,21M & −92,4\% / −90,4\% \\
+    Random   & \archid{4ef80a59c6f1} & 0,933665 & 666.007 & 325,78M & −94,0\% / −85,3\% \\
+    SPEA2    & \archid{baa1fc312c3e} & 0,932231 & 819.431 & 178,65M & −92,7\% / −92,0\% \\
+    MOEA/D   & \archid{3e8abf470082} & 0,931546 & 688.871 & 314,97M & −93,8\% / −85,8\% \\
+    MOEA/D   & \archid{2b6b1451941d} & 0,927449 & 805.735 & 258,34M & −92,8\% / −88,4\% \\
+    SPEA2    & \archid{51a60b71cba4} & 0,924029 & \highlight{327.911} & \highlight{128,32M} & \highlight{−97,1\% / −94,2\%} \\
     \bottomrule
   \end{tabular}}
 \end{frame}
